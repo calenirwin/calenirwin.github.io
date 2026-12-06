@@ -42,4 +42,7 @@ jobs:
       # Preview on Cloudflare once the account token is configured; skipped until then.
       - name: Upload Cloudflare preview
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npx wrangler versions upload --preview-alias pr-${{ github.event.pull_request.number }}
+        run: |
+          npx wrangler versions upload --preview-alias pr-${{ github.event.pull_request.number }} | tee wrangler-upload.log
+          url=$(grep -oE 'https://pr-[0-9]+-[^ ]+\.workers\.dev' wrangler-upload.log | head -1)
+          if [ -n "$url" ]; then echo "Cloudflare preview: $url" >> "$GITHUB_STEP_SUMMARY"; fi
