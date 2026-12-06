@@ -27,7 +27,8 @@ handle, validated by the `breadcrumbs` collection in `src/content.config.ts`.
   a source, and keep its `feed` identical (`tests/breadcrumbs.test.mjs` checks this).
   Shared ids are how trails "cross" and how taken branches merge.
 - Edges are `[from, to, relation]`. Topics can link to topics.
-- `cale.json` is a starter drawn from the site's own writing; the other three are
+- `cale.json` is Cale's trail: Demis Hassabis and the cast of Sebastian Mallaby's
+  *The Infinity Machine* (DeepMind, the AGI race, AI for science). The other three are
   clearly labelled sample trails so browsing works before there are real accounts.
 
 ## How the feed is built
