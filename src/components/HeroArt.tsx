@@ -1,11 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 
 // The home landscape, gently alive: it leans toward the pointer, sinks as the
 // page scrolls, and a band of mist drifts across the water. Still under reduced motion.
 // No entrance animation here: the server-rendered image must be visible without JavaScript.
 export default function HeroArt() {
-  const still = useReducedMotion();
+  const reduced = useReducedMotion();
+  // Render exactly what the server rendered until hydration finishes, then start moving.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
+  const still = !hydrated || reduced;
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const x = useSpring(px, { stiffness: 60, damping: 20, mass: 0.6 });
@@ -34,7 +38,7 @@ export default function HeroArt() {
         fetchPriority="high"
         style={still ? undefined : { x, y }}
       />
-      {!still && <motion.span className="hero-mist" style={{ x: mistX }} aria-hidden="true" />}
+      <motion.span className="hero-mist" style={still ? undefined : { x: mistX }} aria-hidden="true" />
     </motion.div>
   );
 }
