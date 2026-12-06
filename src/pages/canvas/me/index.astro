@@ -1,0 +1,11 @@
+---
+// Private: Cloudflare Access protects /canvas/me* and /api/canvas/me*.
+import CanvasLayout from '../../../layouts/CanvasLayout.astro';
+import CanvasEditor from '../../../components/canvas/CanvasEditor';
+---
+<CanvasLayout title="My canvas" description="Private canvas.">
+  <CanvasEditor client:only="react" />
+  <noscript>
+    <div class="canvas-noscript"><p>The canvas needs JavaScript. <a href="/canvas/">See the public view</a>.</p></div>
+  </noscript>
+</CanvasLayout>

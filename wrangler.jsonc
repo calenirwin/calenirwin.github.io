@@ -19,5 +19,17 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  // Canvas (and later Breadcrumbs) storage. Wrangler creates the database and
+  // bucket on the first deploy if they do not exist yet.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "calenirwin", "migrations_dir": "api/migrations" }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "calenirwin-media" }],
+  "vars": {
+    // Cloudflare Access for the owner-only Canvas routes; see docs/CANVAS.md.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "OWNER_EMAIL": ""
+  },
   "observability": { "enabled": true }
 }
