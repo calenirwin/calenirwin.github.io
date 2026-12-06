@@ -11,3 +11,7 @@ out/
 
 .visual-evidence/
 .wrangler/
+
+# Rust API Worker
+api/target/
+api/build/
