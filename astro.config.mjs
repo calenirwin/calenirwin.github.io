@@ -12,5 +12,6 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [mdx({ extendMarkdownConfig: false }), react(), sitemap()],
   markdown: { processor: unified({ rehypePlugins: [rehypeSanitize] }) },
-  vite: { plugins: [tailwindcss()] },
+  // In `npm run dev`, /api/* goes to `npx wrangler dev` (the Rust Worker) on port 8787.
+  vite: { plugins: [tailwindcss()], server: { proxy: { '/api': 'http://127.0.0.1:8787' } } },
 });

@@ -19,6 +19,14 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: api
+      - run: cargo test --locked
+        working-directory: api
       - run: npm run type-check
       - run: npm test
       - uses: actions/setup-python@v5

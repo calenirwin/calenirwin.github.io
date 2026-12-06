@@ -26,6 +26,14 @@ jobs:
           cache: npm
       - run: npm ci
         if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: dtolnay/rust-toolchain@stable
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          workspaces: api
       - run: npm run type-check
         if: env.CLOUDFLARE_API_TOKEN != ''
       - run: npm test

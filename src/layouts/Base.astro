@@ -5,6 +5,7 @@ import '@fontsource/cormorant-garamond/400-italic.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import { ClientRouter } from 'astro:transitions';
+import ChatAssistant from '../components/ChatAssistant';
 import '../styles/albion.css';
 import site from '../../content/settings.json';
 import { getEntry } from 'astro:content';
@@ -65,5 +66,6 @@ const blogPage = (await getEntry('pages', 'blog'))!;
         </a>}
       </div>
     </footer>
+    <ChatAssistant client:idle transition:persist="chat-assistant" />
   </body>
 </html>
