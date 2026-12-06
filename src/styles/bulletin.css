@@ -1,5 +1,9 @@
 /* Bulletin: the private board at /bulletin/me/ and its public slice at /bulletin/.
    Albion tokens throughout; tldraw's own chrome is hidden. */
+/* Declare Tailwind's layer order first: when Vite links this file before the
+   shared albion.css chunk, components would otherwise lose to preflight. */
+@layer theme, base, components, utilities;
+
 @layer components {
   .bulletin-body { overflow: hidden; overscroll-behavior: none; height: 100svh; }
   .bulletin-root { position: fixed; inset: 0; }

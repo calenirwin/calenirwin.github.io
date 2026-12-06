@@ -1,4 +1,8 @@
 /* Breadcrumbs: graph, crumb details and feed. Albion tokens only. */
+/* Declare Tailwind's layer order first: when Vite links this file before the
+   shared albion.css chunk, components would otherwise lose to preflight. */
+@layer theme, base, components, utilities;
+
 @layer components {
   .bc-page { padding-block: 16px 120px; }
   .bc-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .9fr); gap: 16px 64px; align-items: end; margin-bottom: 40px; }
