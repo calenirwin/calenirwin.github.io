@@ -38,6 +38,9 @@ jobs:
           workspaces: api
       - run: npm run type-check
         if: env.CLOUDFLARE_API_TOKEN != ''
+      # Real feed items for Breadcrumbs, baked into the static pages; never fails the build.
+      - run: npm run breadcrumbs:snapshot
+        if: env.CLOUDFLARE_API_TOKEN != ''
       - run: npm test
         if: env.CLOUDFLARE_API_TOKEN != ''
       - run: npx wrangler deploy

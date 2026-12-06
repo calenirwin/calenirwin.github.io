@@ -1,0 +1,35 @@
+{
+  "handle": "cale",
+  "name": "Calen Irwin",
+  "blurb": "A starter trail drawn from what this site already writes about: building with AI, Rust, web craft and old board games. Cale will swap in real picks soon.",
+  "sample": false,
+  "nodes": [
+    { "id": "ai-engineering", "kind": "topic", "label": "AI engineering", "note": "Building real products around language models." },
+    { "id": "rust", "kind": "topic", "label": "Rust", "note": "The language behind this site's API Worker." },
+    { "id": "web-craft", "kind": "topic", "label": "Web craft", "note": "Fast, quiet, carefully made websites." },
+    { "id": "board-games", "kind": "topic", "label": "Board games", "note": "Old games with simple rules and deep play, like Hnefatafl." },
+    { "id": "simon-willison", "kind": "person", "label": "Simon Willison", "note": "Daily notes on LLM tools and how to use them well.", "url": "https://simonwillison.net/", "feed": "https://simonwillison.net/atom/everything/" },
+    { "id": "arxiv-cs-ai", "kind": "paper", "label": "arXiv cs.AI", "note": "New artificial intelligence papers, as they land.", "url": "https://arxiv.org/list/cs.AI/recent", "feed": "https://rss.arxiv.org/rss/cs.AI" },
+    { "id": "this-week-in-rust", "kind": "source", "label": "This Week in Rust", "url": "https://this-week-in-rust.org/", "feed": "https://this-week-in-rust.org/rss.xml" },
+    { "id": "rust-blog", "kind": "source", "label": "Rust Blog", "url": "https://blog.rust-lang.org/", "feed": "https://blog.rust-lang.org/feed.xml" },
+    { "id": "cloudflare-blog", "kind": "source", "label": "Cloudflare Blog", "url": "https://blog.cloudflare.com/", "feed": "https://blog.cloudflare.com/rss/" },
+    { "id": "astro-blog", "kind": "source", "label": "Astro Blog", "url": "https://astro.build/blog/", "feed": "https://astro.build/rss.xml" },
+    { "id": "josh-comeau", "kind": "person", "label": "Josh W. Comeau", "note": "Interactive explanations of CSS and React.", "url": "https://www.joshwcomeau.com/", "feed": "https://www.joshwcomeau.com/rss.xml" },
+    { "id": "maggie-appleton", "kind": "person", "label": "Maggie Appleton", "note": "Visual essays on design, tools for thought and AI.", "url": "https://maggieappleton.com/", "feed": "https://maggieappleton.com/rss.xml" },
+    { "id": "shut-up-sit-down", "kind": "source", "label": "Shut Up & Sit Down", "url": "https://www.shutupandsitdown.com/", "feed": "https://www.shutupandsitdown.com/feed/" }
+  ],
+  "edges": [
+    ["simon-willison", "ai-engineering", "writes about"],
+    ["arxiv-cs-ai", "ai-engineering", "feeds"],
+    ["maggie-appleton", "ai-engineering", "writes about"],
+    ["maggie-appleton", "web-craft", "writes about"],
+    ["this-week-in-rust", "rust", "covers"],
+    ["rust-blog", "rust", "covers"],
+    ["cloudflare-blog", "rust", "covers"],
+    ["cloudflare-blog", "web-craft", "covers"],
+    ["astro-blog", "web-craft", "covers"],
+    ["josh-comeau", "web-craft", "writes about"],
+    ["shut-up-sit-down", "board-games", "covers"],
+    ["simon-willison", "web-craft", "writes about"]
+  ]
+}

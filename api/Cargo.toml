@@ -20,6 +20,10 @@ hmac = "0.12"
 sha2 = "0.10"
 base64 = "0.22"
 console_error_panic_hook = "0.1"
+feed-rs = "3"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# feed-rs generates ids with uuid; on wasm it needs the js randomness source.
+uuid = { version = "1", features = ["js"] }
 
 [profile.release]
 opt-level = "s"

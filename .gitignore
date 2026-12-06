@@ -16,3 +16,4 @@ out/
 api/target/
 api/build/
 .dev.vars
+src/data/breadcrumbs-snapshot.json

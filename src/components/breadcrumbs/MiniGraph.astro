@@ -1,0 +1,12 @@
+---
+// A still thumbnail of a trail's graph for the trail index. No JavaScript.
+import { edgePath, layout, type Trail } from '../../lib/breadcrumbs';
+interface Props { trail: Trail }
+const { trail } = Astro.props;
+const nodes = layout(trail, 480, 300);
+const byId = new Map(nodes.map(n => [n.id, n]));
+---
+<svg class="bc-mini" viewBox="0 0 480 300" aria-hidden="true">
+  {trail.edges.map(([a, b]) => byId.has(a) && byId.has(b) && <path d={edgePath(byId.get(a)!, byId.get(b)!)} />)}
+  {nodes.map(n => <circle cx={n.x} cy={n.y} r={n.kind === 'topic' ? 11 : 6} data-kind={n.kind} />)}
+</svg>
