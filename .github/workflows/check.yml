@@ -56,6 +56,12 @@ jobs:
           upload() { npx wrangler versions upload --preview-alias pr-${{ github.event.pull_request.number }} 2>&1 | tee wrangler-upload.log; }
           # Preview versions need the Worker to exist; the very first run creates it on workers.dev only.
           upload || true
+          # A new Durable Object migration can only be applied by `wrangler deploy` (production),
+          # so a PR that adds one gets its first preview after the migration reaches main.
+          if grep -q 'pending Durable Object migration' wrangler-upload.log; then
+            msg="No Cloudflare preview: this PR adds a Durable Object migration, which only a production deploy can apply. Previews resume once it is on main."
+            echo "::warning::$msg"; echo "$msg" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           if grep -q 'does not yet exist' wrangler-upload.log; then
             npx wrangler deploy
             upload
