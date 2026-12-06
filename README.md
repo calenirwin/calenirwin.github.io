@@ -1,6 +1,6 @@
 # Calen Irwin
 
-A personal portfolio and blog using the Albion design system. Astro static site, Markdown/MDX content, Pages CMS editing, and GitHub Pages hosting.
+A personal portfolio and blog using the Albion 2 design system. Astro static site with React islands (shadcn/ui, Tailwind CSS, Motion), Markdown/MDX content, Pages CMS editing, and hosting on GitHub Pages while the move to Cloudflare is prepared.
 
 ## Develop
 
@@ -17,6 +17,14 @@ npm test
 npm run build
 npm run preview
 ```
+
+## Hosting
+
+GitHub Pages remains the live host. `wrangler.jsonc` serves the same `dist/` build from
+Cloudflare Workers static assets. Once the repository has `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` secrets, pull requests upload a preview version and pushes to
+`main` deploy to Cloudflare; without them those steps are skipped. The domain moves only
+after the Cloudflare site is reviewed.
 
 ## Content
 

@@ -9,6 +9,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,3 +39,7 @@ jobs:
           name: portfolio-static-preview
           path: dist/
           retention-days: 14
+      # Preview on Cloudflare once the account token is configured; skipped until then.
+      - name: Upload Cloudflare preview
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler versions upload --preview-alias pr-${{ github.event.pull_request.number }}

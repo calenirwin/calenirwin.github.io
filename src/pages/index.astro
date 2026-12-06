@@ -1,6 +1,9 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import HeroArt from '../components/HeroArt';
+import { buttonVariants } from '../components/ui/button';
+import Arrow from '../components/Arrow.astro';
 import site from '../../content/settings.json';
 const page = (await getEntry('pages', 'home'))!;
 const { Content } = await render(page);
@@ -11,15 +14,13 @@ const { Content } = await render(page);
       <p class="eyebrow role-label">{site.role}</p>
       <h1>{page.data.title}</h1>
       <div class="prose intro"><Content /></div>
+      <div class="hero-actions">
+        <a class={buttonVariants({ size: 'lg' })} href="/blog/">Read the blog <Arrow /></a>
+        <a class={buttonVariants({ size: 'lg', variant: 'outline' })} href="/projects/">See projects</a>
+      </div>
     </div>
     <figure class="hero-landscape" aria-hidden="true">
-      <img
-        src="/images/albion-landscape.webp"
-        alt=""
-        width="1122"
-        height="1402"
-        fetchpriority="high"
-      />
+      <HeroArt client:load />
     </figure>
   </section>
 </Base>

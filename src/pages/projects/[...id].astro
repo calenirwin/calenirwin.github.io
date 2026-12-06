@@ -9,7 +9,7 @@ const { project } = Astro.props;
 <Base title={project.data.title} description={project.data.description}>
   <article class="reading page-section project-page">
     <a class="quiet-link" href="/projects/">← Projects</a>
-    <header class="article-header"><h1>{project.data.title}</h1></header>
+    <header class="article-header"><h1 transition:name={`project-${project.id}`}>{project.data.title}</h1></header>
     <ProjectPreview project={project} />
     <ProjectDetails project={project} />
   </article>

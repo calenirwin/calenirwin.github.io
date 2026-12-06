@@ -1,20 +1,32 @@
-/* Shared starting values; keep product-specific layout and behavior in each app. */
+/* Albion 2 tokens: the single source for the site, Tailwind's theme and shadcn/ui.
+   Related apps can copy this file and keep the colour roles. */
 :root {
-  --sand: #D8CDAA;
-  --ink: #052D46;
-  --mist: #A4D9E5;
-  --paper: #F7F6F2;
-  --surface: #FFFFFF;
-  --muted: #465962;
-  --shadow: 0 24px 80px #052d4618;
-  --ease: 180ms ease;
+  /* Colour roles */
+  --paper: #F6F3EC;   /* page ground */
+  --surface: #FBFAF7; /* cards, reading surfaces */
+  --ink: #12323F;     /* text */
+  --deep: #052D46;    /* primary actions, artwork ground */
+  --muted: #55686B;   /* secondary text */
+  --sand: #DCD3BC;    /* warm accent, code */
+  --mist: #CFE3E3;    /* cool accent, tags, glow */
+  --line: color-mix(in srgb, #12323F 12%, transparent);
+  --shadow: 0 24px 60px -28px #052d4640;
+
+  /* Type */
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: 'Inter', system-ui, sans-serif;
 
+  /* Shape and motion */
+  --radius: 12px;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --dur-fast: 180ms;
+  --dur: 280ms;
+
+  /* Layout */
   --width-page: 1120px;
-  --width-reading: 720px;
-  --gutter-page: 56px;
+  --width-reading: 700px;
+  --gutter-page: 48px;
   --target-size: 44px;
   --focus-width: 2px;
-  --focus-offset: 6px;
+  --focus-offset: 4px;
 }
