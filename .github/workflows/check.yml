@@ -43,6 +43,14 @@ jobs:
       - name: Upload Cloudflare preview
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
-          npx wrangler versions upload --preview-alias pr-${{ github.event.pull_request.number }} | tee wrangler-upload.log
+          set -o pipefail
+          upload() { npx wrangler versions upload --preview-alias pr-${{ github.event.pull_request.number }} 2>&1 | tee wrangler-upload.log; }
+          # Preview versions need the Worker to exist; the very first run creates it on workers.dev only.
+          upload || true
+          if grep -q 'does not yet exist' wrangler-upload.log; then
+            npx wrangler deploy
+            upload
+          fi
           url=$(grep -oE 'https://pr-[0-9]+-[^ ]+\.workers\.dev' wrangler-upload.log | head -1)
-          if [ -n "$url" ]; then echo "Cloudflare preview: $url" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -z "$url" ]; then echo "No preview URL in the upload output" >&2; exit 1; fi
+          echo "Cloudflare preview: $url" >> "$GITHUB_STEP_SUMMARY"
