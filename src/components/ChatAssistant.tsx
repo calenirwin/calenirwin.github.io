@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { hasApi } from '@/lib/api';
 
 // The site assistant: a quiet pill in the corner that opens into a small chat
 // panel. It talks to the Rust Worker at /api/chat and renders nothing when the
@@ -148,6 +149,7 @@ export default function ChatAssistant() {
 
   // Discover whether the API exists here. Cached for the tab's session.
   useEffect(() => {
+    if (!hasApi) return setConfig({ enabled: false });
     const cached = sessionStorage.getItem(CONFIG_STORE);
     if (cached) return setConfig(JSON.parse(cached));
     fetch('/api/chat/config', { headers: { accept: 'application/json' } })

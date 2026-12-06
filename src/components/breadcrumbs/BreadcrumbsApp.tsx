@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import Graph from './Graph';
+import { hasApi } from '../../lib/api';
 import {
   KIND_LABEL, branch, byDay, feedsFor, layout, merge, timeline,
   type Item, type Placed, type Trail,
@@ -236,6 +237,7 @@ export default function BreadcrumbsApp({ trail, placed, items: snapshot, snapsho
 }
 
 async function fetchFeed(ids: string[]): Promise<{ items: Item[]; fetchedAt: string } | null> {
+  if (!hasApi) return null;
   try {
     const r = await fetch(`/api/breadcrumbs/feed?ids=${encodeURIComponent(ids.join(','))}`, { headers: { accept: 'application/json' } });
     if (!r.ok || !r.headers.get('content-type')?.includes('json')) return null;

@@ -25,6 +25,8 @@ pages and React islands:
 - App stylesheets (`breadcrumbs.css`, `bulletin.css`) start with
   `@layer theme, base, components, utilities;` because Vite may link them before the shared
   albion.css chunk, which would otherwise let Tailwind's preflight override them.
+- `src/lib/api.ts` (`hasApi`) is true in dev and when the build sets `PUBLIC_SITE_API=true`
+  (the Cloudflare workflows do). The GitHub Pages build skips every `/api` request.
 - Apps degrade without their setup: the chat widget stays hidden, the public Bulletin and
   the private board show a resting state when there is no API (GitHub Pages) or no tldraw
   licence on a production host, and Breadcrumbs renders from content without a feed snapshot.

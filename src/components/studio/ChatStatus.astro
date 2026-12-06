@@ -1,8 +1,10 @@
 <script>
+  import { hasApi } from '../../lib/api';
   // Shows whether the site assistant is online and opens it from studio cards.
   // Shares the widget's cached config, so this costs at most one request per tab.
   const KEY = 'chat-assistant:config';
   async function chatEnabled(): Promise<boolean> {
+    if (!hasApi) return false;
     const cached = sessionStorage.getItem(KEY);
     if (cached) return Boolean(JSON.parse(cached).enabled);
     try {
