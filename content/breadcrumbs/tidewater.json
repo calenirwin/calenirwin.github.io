@@ -1,0 +1,29 @@
+{
+  "handle": "tidewater",
+  "name": "Tidewater",
+  "blurb": "Sky, sea and the strange physics in between. A sample trail for trying Breadcrumbs.",
+  "sample": true,
+  "nodes": [
+    { "id": "astronomy", "kind": "topic", "label": "Astronomy", "note": "What is up there, and how we know." },
+    { "id": "physics", "kind": "topic", "label": "Physics", "note": "The rules underneath everything." },
+    { "id": "natural-world", "kind": "topic", "label": "Natural world", "note": "Oceans, forests and odd places." },
+    { "id": "mathematics", "kind": "topic", "label": "Mathematics", "note": "Patterns, proofs and the people chasing them." },
+    { "id": "nasa-apod", "kind": "source", "label": "Astronomy Picture of the Day", "url": "https://apod.nasa.gov/apod/", "feed": "https://apod.nasa.gov/apod.rss" },
+    { "id": "quanta", "kind": "source", "label": "Quanta Magazine", "url": "https://www.quantamagazine.org/", "feed": "https://www.quantamagazine.org/feed/" },
+    { "id": "knowable", "kind": "source", "label": "Knowable Magazine", "url": "https://knowablemagazine.org/", "feed": "https://knowablemagazine.org/rss" },
+    { "id": "atlas-obscura", "kind": "source", "label": "Atlas Obscura", "url": "https://www.atlasobscura.com/", "feed": "https://www.atlasobscura.com/feeds/latest" },
+    { "id": "bartosz-ciechanowski", "kind": "person", "label": "Bartosz Ciechanowski", "note": "Long interactive explanations of how things work.", "url": "https://ciechanow.ski/", "feed": "https://ciechanow.ski/atom.xml" },
+    { "id": "arxiv-astro-ph", "kind": "paper", "label": "arXiv astro-ph", "note": "New astrophysics papers.", "url": "https://arxiv.org/list/astro-ph/new", "feed": "https://rss.arxiv.org/rss/astro-ph" }
+  ],
+  "edges": [
+    ["nasa-apod", "astronomy", "pictures"],
+    ["arxiv-astro-ph", "astronomy", "feeds"],
+    ["quanta", "physics", "covers"],
+    ["quanta", "mathematics", "covers"],
+    ["knowable", "natural-world", "covers"],
+    ["knowable", "physics", "covers"],
+    ["atlas-obscura", "natural-world", "covers"],
+    ["bartosz-ciechanowski", "physics", "explains"],
+    ["astronomy", "physics", "part of"]
+  ]
+}

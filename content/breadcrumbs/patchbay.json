@@ -1,0 +1,29 @@
+{
+  "handle": "patchbay",
+  "name": "Patchbay",
+  "blurb": "Tools for thought, explorable explanations and computing that lasts. A sample trail for trying Breadcrumbs.",
+  "sample": true,
+  "nodes": [
+    { "id": "tools-for-thought", "kind": "topic", "label": "Tools for thought", "note": "Software that helps people think better." },
+    { "id": "local-first", "kind": "topic", "label": "Local-first software", "note": "Apps that keep your data on your own devices." },
+    { "id": "explorables", "kind": "topic", "label": "Explorable explanations", "note": "Ideas you can poke at." },
+    { "id": "low-tech", "kind": "topic", "label": "Sustainable computing", "note": "Doing more with less energy and hardware." },
+    { "id": "ink-and-switch", "kind": "source", "label": "Ink & Switch", "url": "https://www.inkandswitch.com/", "feed": "https://www.inkandswitch.com/index.xml" },
+    { "id": "maggie-appleton", "kind": "person", "label": "Maggie Appleton", "note": "Visual essays on design, tools for thought and AI.", "url": "https://maggieappleton.com/", "feed": "https://maggieappleton.com/rss.xml" },
+    { "id": "bartosz-ciechanowski", "kind": "person", "label": "Bartosz Ciechanowski", "note": "Long interactive explanations of how things work.", "url": "https://ciechanow.ski/", "feed": "https://ciechanow.ski/atom.xml" },
+    { "id": "julia-evans", "kind": "person", "label": "Julia Evans", "note": "Zines and posts that make systems feel friendly.", "url": "https://jvns.ca/", "feed": "https://jvns.ca/atom.xml" },
+    { "id": "josh-comeau", "kind": "person", "label": "Josh W. Comeau", "note": "Interactive explanations of CSS and React.", "url": "https://www.joshwcomeau.com/", "feed": "https://www.joshwcomeau.com/rss.xml" },
+    { "id": "low-tech-magazine", "kind": "source", "label": "Low-tech Magazine", "url": "https://solar.lowtechmagazine.com/", "feed": "https://solar.lowtechmagazine.com/posts/index.xml" }
+  ],
+  "edges": [
+    ["ink-and-switch", "local-first", "researches"],
+    ["ink-and-switch", "tools-for-thought", "researches"],
+    ["maggie-appleton", "tools-for-thought", "writes about"],
+    ["bartosz-ciechanowski", "explorables", "makes"],
+    ["josh-comeau", "explorables", "makes"],
+    ["julia-evans", "explorables", "makes"],
+    ["low-tech-magazine", "low-tech", "covers"],
+    ["local-first", "low-tech", "relates to"],
+    ["explorables", "tools-for-thought", "part of"]
+  ]
+}

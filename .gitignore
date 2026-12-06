@@ -15,3 +15,4 @@ out/
 # Rust API Worker
 api/target/
 api/build/
+src/data/breadcrumbs-snapshot.json

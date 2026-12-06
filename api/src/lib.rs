@@ -7,6 +7,7 @@
 
 use worker::*;
 
+mod breadcrumbs;
 mod chat;
 
 #[event(start)]
@@ -18,6 +19,7 @@ fn start() {
 async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     let router = Router::new();
     let router = chat::routes(router);
+    let router = breadcrumbs::routes(router);
     router
         .get("/api/health", |_, _| Response::ok("ok"))
         .run(req, env)

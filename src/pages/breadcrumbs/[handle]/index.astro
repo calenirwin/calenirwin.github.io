@@ -1,0 +1,10 @@
+---
+import TrailPage from '../../../components/breadcrumbs/TrailPage.astro';
+import { OWNER, trails } from '../../../lib/breadcrumbs-data';
+import type { Trail } from '../../../lib/breadcrumbs';
+export async function getStaticPaths() {
+  return (await trails()).filter(t => t.handle !== OWNER).map(trail => ({ params: { handle: trail.handle }, props: { trail } }));
+}
+const { trail } = Astro.props as { trail: Trail };
+---
+<TrailPage trail={trail} />

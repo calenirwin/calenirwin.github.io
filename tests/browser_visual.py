@@ -33,6 +33,8 @@ with sync_playwright() as p:
             "projects/hnefatafl/",
             "about/",
             "cv/",
+            "breadcrumbs/",
+            "breadcrumbs/patchbay/",
         ]:
             page.goto(BASE + "/" + route)
             page.evaluate("document.fonts.ready")
