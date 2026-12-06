@@ -44,6 +44,7 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
           set -o pipefail
+          npx wrangler whoami  # account and token scopes, for diagnosing failed uploads
           upload() { npx wrangler versions upload --preview-alias pr-${{ github.event.pull_request.number }} 2>&1 | tee wrangler-upload.log; }
           # Preview versions need the Worker to exist; the very first run creates it on workers.dev only.
           upload || true
