@@ -1,0 +1,39 @@
+name: Bake image world
+# Downloads the Unsplash plates in content/imagery/world.json, applies the Albion
+# duotone and commits the small AVIF/WebP files back to the branch (docs/IMAGERY.md).
+on:
+  pull_request:
+    paths:
+      - content/imagery/world.json
+      - scripts/imagery.mjs
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: imagery-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  bake:
+    # Forks cannot be pushed to; their plates fall back to generated gradients.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      # Plates that fail (Unsplash+ photo, network) are reported; the rest are still committed.
+      - run: npm run imagery
+        continue-on-error: true
+      - name: Commit baked plates
+        run: |
+          git add public/images/world content/imagery/credits.json
+          if git diff --cached --quiet; then echo "Nothing new to bake."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Bake image world plates"
+          git push
