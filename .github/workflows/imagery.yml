@@ -1,6 +1,6 @@
-name: Bake image world
-# Downloads the Unsplash plates in content/imagery/world.json, applies the Albion
-# duotone and commits the small AVIF/WebP files back to the branch (docs/IMAGERY.md).
+name: Resolve image world
+# Resolves the Unsplash plates in content/imagery/world.json through the Unsplash API
+# and commits their image URLs and credits back to the branch (docs/IMAGERY.md).
 on:
   pull_request:
     paths:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   bake:
-    # Forks cannot be pushed to; their plates fall back to generated gradients.
+    # Forks cannot be pushed to (and get no secrets); their plates stay generated gradients.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
@@ -24,16 +24,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-      - run: npm ci
       # Plates that fail (Unsplash+ photo, network) are reported; the rest are still committed.
-      - run: npm run imagery
+      - id: resolve
+        run: npm run imagery
         continue-on-error: true
-      - name: Commit baked plates
+        env:
+          # Free key from unsplash.com/developers, stored as a repository secret.
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+      - name: Commit resolved plates
         run: |
-          git add public/images/world content/imagery/credits.json
-          if git diff --cached --quiet; then echo "Nothing new to bake."; exit 0; fi
+          git add content/imagery/credits.json
+          if git diff --cached --quiet; then echo "Nothing new to resolve."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Bake image world plates"
+          git commit -m "Resolve image world plates"
           git push
+      - if: steps.resolve.outcome == 'failure'
+        run: echo "::error::Some plates were not resolved; see the resolve step." && exit 1

@@ -303,11 +303,12 @@
   .world-plate { margin: 0; }
   .world-plate-frame { position: relative; overflow: hidden; aspect-ratio: 8 / 5; border-radius: var(--radius); background: var(--deep); isolation: isolate; }
   .world-plate-frame img, .world-plate-generated { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* Grain over every plate, then a deep-blue fall-off for the sigil and caption. */
+  .world-plate-frame::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .5; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
   .world-plate-frame::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, #052d46a6, transparent 55%); }
   .world-plate-generated {
     --light: #A4D9E5;
     background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
       radial-gradient(120% 90% at 70% 15%, color-mix(in srgb, var(--light) 85%, transparent), transparent 60%),
       linear-gradient(180deg, color-mix(in srgb, var(--light) 35%, var(--deep)), var(--deep));
   }
@@ -315,7 +316,7 @@
   .world-plate figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 8px; font-size: .72rem; line-height: 1.4; color: var(--muted); }
   .world-credit a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .2em; }
   .world-credit a:hover { color: var(--ink); text-decoration-color: currentColor; }
-  .world-plate-frame .world-sigil { position: absolute; z-index: 1; left: 14px; bottom: 14px; width: 84px; height: 84px; filter: drop-shadow(0 6px 14px #052d4666); }
+  .world-plate-frame .world-sigil { position: absolute; z-index: 2; left: 14px; bottom: 14px; width: 84px; height: 84px; filter: drop-shadow(0 6px 14px #052d4666); }
   .world-sigil-ground { fill: #F6F3ECeb; }
   .world-sigil-grid path { stroke: #052d4640; stroke-width: .8; }
   .world-stone-black { fill: var(--deep); }

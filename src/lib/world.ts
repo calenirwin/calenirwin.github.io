@@ -11,8 +11,8 @@ export interface Plate {
   tone: Tone;
   alt: string;
   subject: string;
-  /** Set once `npm run imagery` has baked the photo; otherwise the plate renders as a generated gradient. */
-  photo: { src: string; srcset: string; fallback: string; photographer: string | null; profile: string | null; page: string } | null;
+  /** Set once `npm run imagery` has resolved the photo; otherwise the plate renders as a generated gradient. */
+  photo: { src: string; srcset: string; photographer: string | null; profile: string | null; page: string } | null;
 }
 
 interface Manifest {
@@ -20,27 +20,27 @@ interface Manifest {
   trails: Record<string, string>;
   crumbs: Record<string, string>;
 }
-type Credit = { unsplash: string; photographer: string | null; username: string | null };
+type Credit = { unsplash: string; raw: string; photographer: string | null; username: string | null };
 
 const manifest = world as Manifest;
-const baked = credits as Record<string, Credit>;
+const resolved = credits as Record<string, Credit>;
 // Unsplash asks for referral parameters on links back to it.
 const REF = 'utm_source=calenirwin&utm_medium=referral';
 
 function resolve(id: string): Plate | null {
   const p = manifest.plates.find(x => x.id === id);
   if (!p) return null;
-  const c = baked[p.id];
-  const dir = `/images/world/${p.id}`;
+  const c = resolved[p.id];
+  // Hotlinked from Unsplash's image CDN, as its API guidelines require; it serves AVIF or WebP as supported.
+  const at = (w: number) => { const u = new URL(c.raw); for (const [k, v] of Object.entries({ w: String(w), q: '70', auto: 'format', fit: 'crop', ar: '8:5', crop: 'entropy' })) u.searchParams.set(k, v); return u.href; };
   return {
     id: p.id,
     tone: p.tone === 'day' ? 'day' : 'night',
     alt: p.alt,
     subject: p.subject,
-    photo: c && c.unsplash === p.unsplash ? {
-      src: `${dir}-800.avif`,
-      srcset: `${dir}-800.avif 800w, ${dir}-1600.avif 1600w`,
-      fallback: `${dir}-800.webp`,
+    photo: c?.raw && c.unsplash === p.unsplash ? {
+      src: at(800),
+      srcset: `${at(800)} 800w, ${at(1600)} 1600w`,
       photographer: c.photographer,
       profile: c.username ? `https://unsplash.com/@${c.username}?${REF}` : null,
       page: `https://unsplash.com/photos/${p.unsplash}?${REF}`,
