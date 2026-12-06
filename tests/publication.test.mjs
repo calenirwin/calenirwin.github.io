@@ -96,8 +96,11 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
   }
   assert.ok(!locations.some(location => /404|lorem-ipsum|verification-/.test(location)));
   assert.match(read('dist/robots.txt'), /Sitemap: https:\/\/calenirwin.com\/sitemap-index.xml/);
+  // Match the fixture slugs exactly: Breadcrumbs bakes in third-party feed text,
+  // which can legitimately contain words like "age-verification-".
+  const fixtureSlug = /verification-(published|draft|default|mdx|xml|project)\b/;
   for (const f of files('dist').filter(f => /\.(html|js|json|xml|txt)$/.test(f))) {
-    assert.doesNotMatch(readFileSync(f, 'utf8'), /verification-/);
+    assert.doesNotMatch(readFileSync(f, 'utf8'), fixtureSlug);
   }
   for (const f of files('dist').filter(f => f.endsWith('.html'))) {
     const html = readFileSync(f, 'utf8');
