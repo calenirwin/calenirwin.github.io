@@ -168,6 +168,22 @@
   .bulletin-empty p, .bulletin-public-message p { margin: 0 auto; }
   .bulletin-empty-title { font-family: var(--serif); font-size: clamp(36px, 6vw, 56px); line-height: 1; color: var(--deep); letter-spacing: -.03em; margin-bottom: 8px !important; }
 
+  /* Resting state: the board is not set up on this host yet. Two paper notes drift behind the words. */
+  .bulletin-resting { gap: 10px; padding-inline: 24px; }
+  .bulletin-resting::before, .bulletin-resting::after {
+    content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 168px; height: 150px; border-radius: 6px;
+    box-shadow: 0 18px 40px -22px #052d4655, 0 0 0 1px var(--line);
+    animation: bulletin-drift 9s var(--ease-out, ease-in-out) infinite alternate;
+  }
+  .bulletin-resting::before { background: color-mix(in srgb, var(--sand) 38%, var(--surface)); translate: -400px -190px; rotate: -7deg; }
+  .bulletin-resting::after { background: color-mix(in srgb, var(--mist) 60%, var(--surface)); translate: 230px 80px; rotate: 5deg; animation-delay: -4s; }
+  @keyframes bulletin-drift { to { transform: translateY(-14px) rotate(2deg); } }
+  @media (max-width: 640px) {
+    .bulletin-resting::before { translate: -150px -260px; }
+    .bulletin-resting::after { translate: 10px 110px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bulletin-resting::before, .bulletin-resting::after { animation: none; } }
+
   /* ---------- Public view ---------- */
   .bulletin-public-surface { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; }
   .bulletin-public-surface[data-dragging] { cursor: grabbing; }

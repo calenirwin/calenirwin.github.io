@@ -18,6 +18,17 @@ pages and React islands:
   and detail pages through `transition:name`. Lists reveal on scroll with CSS
   scroll-driven animation where supported. All motion is off under reduced motion.
 
+- The home page continues past the hero into the studio and the latest writing. `/studio/`
+  indexes the site's apps (`src/lib/studio.ts`); each card has CSS-animated artwork
+  (`src/components/studio/AppArt.astro`). The assistant card reads the chat config and
+  opens the widget with a `chat:open` window event, or shows "Opening soon" without an API.
+- App stylesheets (`breadcrumbs.css`, `bulletin.css`) start with
+  `@layer theme, base, components, utilities;` because Vite may link them before the shared
+  albion.css chunk, which would otherwise let Tailwind's preflight override them.
+- Apps degrade without their setup: the chat widget stays hidden, the public Bulletin and
+  the private board show a resting state when there is no API (GitHub Pages) or no tldraw
+  licence on a production host, and Breadcrumbs renders from content without a feed snapshot.
+
 The notes below describe the original Albion foundation; where they disagree, Albion 2 wins.
 
 Design reference: the Albion project conversation “Update Albion design system”. Albion is an evolving design reference, not a settled brand. The site name remains Calen Irwin.

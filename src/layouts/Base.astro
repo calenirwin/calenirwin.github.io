@@ -14,7 +14,7 @@ const { title, description = site.description, article, preloadImages = [] } = A
 const current = Astro.url.pathname;
 const canonical = new URL(current, Astro.site);
 const socialImage = new URL('/images/calen-irwin-social.png', Astro.site);
-const links = [['Blog', '/blog/'], ['Projects', '/projects/'], ['About', '/about/'], ['CV', '/cv/']];
+const links = [['Blog', '/blog/'], ['Projects', '/projects/'], ['Studio', '/studio/'], ['About', '/about/'], ['CV', '/cv/']];
 const blogPage = (await getEntry('pages', 'blog'))!;
 ---
 <!doctype html>

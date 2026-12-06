@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import StudioCard from '../../components/studio/StudioCard.astro';
+import ChatStatus from '../../components/studio/ChatStatus.astro';
+import { studioApps } from '../../lib/studio';
+---
+<Base title="Studio" description="Small apps made on this site: Breadcrumbs, Bulletin and a site assistant.">
+  <section class="wrap page-section studio-page">
+    <header class="index-header">
+      <p class="eyebrow">Studio</p>
+      <h1>Small things, made here</h1>
+      <p class="page-deck">Quiet experiments that live on this site. Each one is small on purpose: one idea, built carefully, kept cheap to run.</p>
+    </header>
+    <div class="studio-list">
+      {studioApps.map(app => <StudioCard app={app} />)}
+    </div>
+  </section>
+</Base>
+<ChatStatus />

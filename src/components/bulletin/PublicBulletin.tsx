@@ -20,12 +20,20 @@ export default function PublicBulletin() {
   }, []);
 
   if (state.kind === 'loading') return <div className="bulletin-public-message" aria-busy="true" />;
-  if (state.kind === 'error') return <p className="bulletin-public-message">The board could not be reached just now.</p>;
+  if (state.kind === 'error') {
+    return (
+      <div className="bulletin-public-message bulletin-resting">
+        <p className="bulletin-empty-title">Pinned up soon.</p>
+        <p>Notes, lines worth keeping and images from Calen's board will appear here.</p>
+        <p><a href="/studio/">Back to the studio</a></p>
+      </div>
+    );
+  }
   if (!state.items.length) {
     return (
       <div className="bulletin-public-message">
         <p className="bulletin-empty-title">Nothing shared yet.</p>
-        <p>Notes and images appear here when Cale makes them public.</p>
+        <p>Notes and images appear here when Calen makes them public.</p>
       </div>
     );
   }

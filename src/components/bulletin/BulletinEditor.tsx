@@ -33,7 +33,7 @@ import { assetStore, BulletinApiError, loadDocument, saveDocument } from './api'
 import { localDay, messageForDay, publicItemsFrom, TONES, type ShapeLike, type Tone } from './model';
 import { shapeUtils, type MessageShape } from './shapes';
 
-type Status = 'loading' | 'saved' | 'saving' | 'unsaved' | 'offline' | 'conflict' | 'signed-out' | 'error';
+type Status = 'loading' | 'saved' | 'saving' | 'unsaved' | 'offline' | 'conflict' | 'signed-out' | 'error' | 'unavailable';
 
 const BACKUP_KEY = 'bulletin:backup';
 const CAMERA_KEY = 'bulletin:camera';
@@ -52,11 +52,17 @@ const STATUS_LABEL: Record<Status, string> = {
   conflict: 'Changed elsewhere',
   'signed-out': 'Signed out',
   error: 'Could not save',
+  unavailable: 'Not open yet',
 };
+
+// tldraw hides its editor on production hosts after a few seconds without a licence.
+const isLocalHost = () => ['localhost', '127.0.0.1'].includes(location.hostname);
 
 export default function BulletinEditor() {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [status, setStatus] = useState<Status>('loading');
+
+  if (!licenseKey && !isLocalHost()) return <NotOpenYet />;
 
   return (
     <div className="bulletin-app" data-status={status}>
@@ -70,8 +76,20 @@ export default function BulletinEditor() {
         onMount={setEditor}
       />
       {editor && <Persistence editor={editor} onStatus={setStatus} />}
-      {editor && status !== 'loading' && <Chrome editor={editor} status={status} />}
+      {editor && status !== 'loading' && status !== 'unavailable' && <Chrome editor={editor} status={status} />}
+      {status === 'unavailable' && <NotOpenYet />}
       <AnimatePresence>{status === 'loading' && <Veil />}</AnimatePresence>
+    </div>
+  );
+}
+
+/** Shown where the board's API or editor licence is not set up yet (e.g. on GitHub Pages). */
+function NotOpenYet() {
+  return (
+    <div className="bulletin-public-message bulletin-resting">
+      <p className="bulletin-empty-title">Not open yet.</p>
+      <p>The private board switches on once its storage and sign-in are set up.</p>
+      <p><a href="/bulletin/">See the public view</a> or <a href="/studio/">back to the studio</a>.</p>
     </div>
   );
 }
@@ -178,6 +196,11 @@ function Persistence({ editor, onStatus }: { editor: Editor; onStatus: (s: Statu
       } catch (error) {
         if (error instanceof BulletinApiError && error.status === 401) {
           onStatus('signed-out');
+          return;
+        }
+        // No API on this host (GitHub Pages serves its 404 page): nothing to sync with.
+        if (error instanceof BulletinApiError && (error.status === 404 || typeof error.body === 'string')) {
+          onStatus('unavailable');
           return;
         }
         // No connection: keep working from this device's last copy.
