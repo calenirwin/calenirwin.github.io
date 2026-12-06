@@ -11,7 +11,7 @@
     { "id": "aeon", "kind": "source", "label": "Aeon", "url": "https://aeon.co/", "feed": "https://aeon.co/feed.rss" },
     { "id": "the-marginalian", "kind": "person", "label": "The Marginalian", "note": "Maria Popova on art, science and meaning.", "url": "https://www.themarginalian.org/", "feed": "https://www.themarginalian.org/feed/" },
     { "id": "robin-sloan", "kind": "person", "label": "Robin Sloan", "note": "Novelist, publisher and tinkerer.", "url": "https://www.robinsloan.com/", "feed": "https://www.robinsloan.com/feed.xml" },
-    { "id": "works-in-progress", "kind": "source", "label": "Works in Progress", "url": "https://worksinprogress.co/", "feed": "https://worksinprogress.co/feed/" },
+    { "id": "works-in-progress", "kind": "source", "label": "Works in Progress", "url": "https://worksinprogress.co/", "feed": "https://www.worksinprogress.news/feed" },
     { "id": "maggie-appleton", "kind": "person", "label": "Maggie Appleton", "note": "Visual essays on design, tools for thought and AI.", "url": "https://maggieappleton.com/", "feed": "https://maggieappleton.com/rss.xml" }
   ],
   "edges": [

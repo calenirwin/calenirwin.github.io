@@ -28,8 +28,8 @@ export function layout(trail: Pick<Trail, 'nodes' | 'edges'>, width = WIDTH, hei
   const sim = forceSimulation(nodes)
     .force('link', forceLink<SimNode, SimulationLinkDatum<SimNode>>(links).id(d => d.id).distance(l => ((l.source as SimNode).kind === 'topic' && (l.target as SimNode).kind === 'topic' ? 150 : 92)).strength(0.6))
     .force('charge', forceManyBody<SimNode>().strength(d => (d.kind === 'topic' ? -520 : -240)))
-    .force('collide', forceCollide<SimNode>(d => radius(d.kind) + 34))
-    .force('x', forceX(width / 2).strength(0.05))
+    .force('collide', forceCollide<SimNode>(d => radius(d.kind) + (trail.nodes.length > 18 ? 44 : 34)))
+    .force('x', forceX(width / 2).strength(0.03))
     .force('y', forceY(height / 2).strength(0.08))
     .force('center', forceCenter(width / 2, height / 2))
     .stop();
@@ -42,9 +42,11 @@ export function fit(nodes: Placed[], width = WIDTH, height = HEIGHT, pad = 80): 
   if (!nodes.length) return nodes;
   const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const s = Math.min((width - pad * 2) / Math.max(x1 - x0, 1), (height - pad * 2) / Math.max(y1 - y0, 1), 2.4);
+  // Fill the frame on each axis: a force layout has no meaningful aspect ratio, and labels need width.
+  const sx = Math.min((width - pad * 2) / Math.max(x1 - x0, 1), 2.4);
+  const sy = Math.min((height - pad * 2) / Math.max(y1 - y0, 1), 2.4);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  return nodes.map(n => ({ ...n, x: Math.round(width / 2 + (n.x - cx) * s), y: Math.round(height / 2 + (n.y - cy) * s) }));
+  return nodes.map(n => ({ ...n, x: Math.round(width / 2 + (n.x - cx) * sx), y: Math.round(height / 2 + (n.y - cy) * sy) }));
 }
 
 export function neighbours(edges: Edge[], id: string): Set<string> {
