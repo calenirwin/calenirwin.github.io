@@ -1,9 +1,9 @@
-// Presentational cards shared by the editor shapes and the public canvas.
+// Presentational cards shared by the editor shapes and the public bulletin.
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { parseNote } from './model';
 
 export function toneClass(tone?: string) {
-  return `canvas-tone-${tone || 'paper'}`;
+  return `bulletin-tone-${tone || 'paper'}`;
 }
 
 interface NoteCardProps {
@@ -18,13 +18,13 @@ export function NoteCard({ title, body, tone, isPublic, onToggle }: NoteCardProp
   const lines = parseNote(body);
   const stop = (e: ReactPointerEvent) => e.stopPropagation();
   return (
-    <article className={`canvas-card canvas-note ${toneClass(tone)}`}>
+    <article className={`bulletin-card bulletin-note ${toneClass(tone)}`}>
       {isPublic && <PublicDot />}
-      <h3 className="canvas-note-title">{title || 'Untitled'}</h3>
-      <div className="canvas-note-body">
+      <h3 className="bulletin-note-title">{title || 'Untitled'}</h3>
+      <div className="bulletin-note-body">
         {lines.map((line, i) =>
           line.kind === 'check' ? (
-            <label key={i} className="canvas-check" data-done={line.done || undefined}>
+            <label key={i} className="bulletin-check" data-done={line.done || undefined}>
               <input
                 type="checkbox"
                 checked={line.done}
@@ -46,7 +46,7 @@ export function NoteCard({ title, body, tone, isPublic, onToggle }: NoteCardProp
 export function MessageCard({ text, tone, date, isPublic }: { text: string; tone?: string; date?: string; isPublic?: boolean }) {
   const size = Math.max(22, Math.min(64, 900 / Math.max(14, text.length)));
   return (
-    <figure className={`canvas-card canvas-message ${toneClass(tone)}`}>
+    <figure className={`bulletin-card bulletin-message ${toneClass(tone)}`}>
       {isPublic && <PublicDot />}
       <blockquote style={{ fontSize: `${size}px` }}>{text || 'Write something to come back to.'}</blockquote>
       {date && <figcaption>Resurfaces {formatDay(date)}</figcaption>}
@@ -58,13 +58,13 @@ export function PhotoCaption({ caption, isPublic }: { caption?: string; isPublic
   return (
     <>
       {isPublic && <PublicDot />}
-      {caption && <figcaption className="canvas-photo-caption">{caption}</figcaption>}
+      {caption && <figcaption className="bulletin-photo-caption">{caption}</figcaption>}
     </>
   );
 }
 
 export function PublicDot() {
-  return <span className="canvas-public-dot" title="Public" aria-label="Public" />;
+  return <span className="bulletin-public-dot" title="Public" aria-label="Public" />;
 }
 
 function formatDay(day: string) {

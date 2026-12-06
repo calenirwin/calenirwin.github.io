@@ -1,4 +1,4 @@
-// The private, editable Canvas at /canvas/me/. tldraw does pan, zoom,
+// The private, editable Bulletin at /bulletin/me/. tldraw does pan, zoom,
 // selection, undo, touch and image drops; this file adds the quiet chrome,
 // loading and saving through the API Worker, and the daily message.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -29,15 +29,15 @@ import {
 } from 'tldraw';
 import 'tldraw/tldraw.css';
 import { getAssetUrlsByImport } from '@tldraw/assets/imports.vite';
-import { assetStore, CanvasApiError, loadDocument, saveDocument } from './api';
+import { assetStore, BulletinApiError, loadDocument, saveDocument } from './api';
 import { localDay, messageForDay, publicItemsFrom, TONES, type ShapeLike, type Tone } from './model';
 import { shapeUtils, type MessageShape } from './shapes';
 
 type Status = 'loading' | 'saved' | 'saving' | 'unsaved' | 'offline' | 'conflict' | 'signed-out' | 'error';
 
-const BACKUP_KEY = 'canvas:backup';
-const CAMERA_KEY = 'canvas:camera';
-const TODAY_KEY = 'canvas:today-dismissed';
+const BACKUP_KEY = 'bulletin:backup';
+const CAMERA_KEY = 'bulletin:camera';
+const TODAY_KEY = 'bulletin:today-dismissed';
 const SAVE_DELAY = 900;
 // Fonts and icons ship with the site instead of loading from tldraw's CDN.
 const assetUrls = getAssetUrlsByImport();
@@ -54,12 +54,12 @@ const STATUS_LABEL: Record<Status, string> = {
   error: 'Could not save',
 };
 
-export default function CanvasEditor() {
+export default function BulletinEditor() {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [status, setStatus] = useState<Status>('loading');
 
   return (
-    <div className="canvas-app" data-status={status}>
+    <div className="bulletin-app" data-status={status}>
       <Tldraw
         hideUi
         shapeUtils={shapeUtils}
@@ -78,8 +78,8 @@ export default function CanvasEditor() {
 
 function Veil() {
   return (
-    <motion.div className="canvas-veil" initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.5 } }}>
-      <span>Canvas</span>
+    <motion.div className="bulletin-veil" initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.5 } }}>
+      <span>Bulletin</span>
     </motion.div>
   );
 }
@@ -129,13 +129,13 @@ function Persistence({ editor, onStatus }: { editor: Editor; onStatus: (s: Statu
         backup();
         onStatus(pending ? 'unsaved' : 'saved');
       } catch (error) {
-        if (error instanceof CanvasApiError && error.status === 409) {
+        if (error instanceof BulletinApiError && error.status === 409) {
           blocked = true;
           onStatus('conflict');
-        } else if (error instanceof CanvasApiError && error.status === 401) {
+        } else if (error instanceof BulletinApiError && error.status === 401) {
           blocked = true;
           onStatus('signed-out');
-        } else if (error instanceof CanvasApiError) {
+        } else if (error instanceof BulletinApiError) {
           onStatus('error');
         } else {
           onStatus('offline');
@@ -176,7 +176,7 @@ function Persistence({ editor, onStatus }: { editor: Editor; onStatus: (s: Statu
         if (doc.snapshot) loadSnapshot(editor.store, { document: doc.snapshot as never });
         onStatus('saved');
       } catch (error) {
-        if (error instanceof CanvasApiError && error.status === 401) {
+        if (error instanceof BulletinApiError && error.status === 401) {
           onStatus('signed-out');
           return;
         }
@@ -186,7 +186,7 @@ function Persistence({ editor, onStatus }: { editor: Editor; onStatus: (s: Statu
           revision = local.revision ?? 0;
           loadSnapshot(editor.store, { document: local.document });
         }
-        onStatus(error instanceof CanvasApiError ? 'error' : 'offline');
+        onStatus(error instanceof BulletinApiError ? 'error' : 'offline');
       }
       if (stopped) return;
       editor.updateInstanceState({ isReadonly: false });
@@ -250,9 +250,9 @@ function findFreeSpot(editor: Editor, w: number, h: number) {
   return { x: c.x - w / 2, y: c.y - h / 2 };
 }
 
-function addCard(editor: Editor, type: 'canvas-note' | 'canvas-message') {
+function addCard(editor: Editor, type: 'bulletin-note' | 'bulletin-message') {
   const id = createShapeId();
-  const size = type === 'canvas-note' ? { w: 280, h: 300 } : { w: 420, h: 220 };
+  const size = type === 'bulletin-note' ? { w: 280, h: 300 } : { w: 420, h: 220 };
   editor.markHistoryStoppingPoint(`add ${type}`);
   editor.createShape({ id, type, ...freeSpot(editor, size.w, size.h) });
   editor.select(id);
@@ -267,7 +267,7 @@ function Chrome({ editor, status }: { editor: Editor; status: Status }) {
   const editing = useValue('editing', () => editor.getEditingShapeId(), [editor]);
   const count = useValue('count', () => editor.getCurrentPageShapes().length, [editor]);
   const allPublic = selected.length > 0 && selected.every(s => s.meta.public === true);
-  const toned = selected.filter(s => s.type === 'canvas-note' || s.type === 'canvas-message');
+  const toned = selected.filter(s => s.type === 'bulletin-note' || s.type === 'bulletin-message');
 
   const addImages = useCallback(
     (files: FileList | null) => {
@@ -296,8 +296,8 @@ function Chrome({ editor, status }: { editor: Editor; status: Status }) {
       if (editor.getEditingShapeId() || target?.closest('input, textarea, [contenteditable]')) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const key = e.key.toLowerCase();
-      if (key === 'n') addCard(editor, 'canvas-note');
-      else if (key === 'm') addCard(editor, 'canvas-message');
+      if (key === 'n') addCard(editor, 'bulletin-note');
+      else if (key === 'm') addCard(editor, 'bulletin-message');
       else if (key === 'i') fileInput.current?.click();
       else if (key === 'v') editor.setCurrentTool('select');
       else if (key === 'h') editor.setCurrentTool('hand');
@@ -313,33 +313,33 @@ function Chrome({ editor, status }: { editor: Editor; status: Status }) {
 
   return (
     <>
-      <motion.header className="canvas-topbar" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
-        <a href="/" className="canvas-wordmark">Canvas</a>
-        <span className="canvas-status" data-status={status} role="status" aria-live="polite">
-          <span className="canvas-status-dot" />
+      <motion.header className="bulletin-topbar" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+        <a href="/" className="bulletin-wordmark">Bulletin</a>
+        <span className="bulletin-status" data-status={status} role="status" aria-live="polite">
+          <span className="bulletin-status-dot" />
           {STATUS_LABEL[status]}
         </span>
-        <div className="canvas-topbar-actions">
-          {status === 'conflict' && <button className="canvas-pill" onClick={() => location.reload()}>Reload latest</button>}
-          {status === 'signed-out' && <button className="canvas-pill" onClick={() => location.reload()}>Sign in again</button>}
-          <a className="canvas-pill" href="/canvas/">Public view</a>
+        <div className="bulletin-topbar-actions">
+          {status === 'conflict' && <button className="bulletin-pill" onClick={() => location.reload()}>Reload latest</button>}
+          {status === 'signed-out' && <button className="bulletin-pill" onClick={() => location.reload()}>Sign in again</button>}
+          <a className="bulletin-pill" href="/bulletin/">Public view</a>
         </div>
       </motion.header>
 
       <motion.nav
-        className="canvas-dock"
-        aria-label="Canvas tools"
+        className="bulletin-dock"
+        aria-label="Bulletin tools"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...spring, delay: reduced ? 0 : 0.08 }}
       >
         <DockButton label="Select (V)" active={tool === 'select'} onClick={() => editor.setCurrentTool('select')}><MousePointer2 /></DockButton>
         <DockButton label="Pan (H)" active={tool === 'hand'} onClick={() => editor.setCurrentTool('hand')}><Hand /></DockButton>
-        <span className="canvas-dock-rule" />
-        <DockButton label="Note (N)" onClick={() => addCard(editor, 'canvas-note')}><StickyNote /></DockButton>
-        <DockButton label="Message (M)" onClick={() => addCard(editor, 'canvas-message')}><Quote /></DockButton>
+        <span className="bulletin-dock-rule" />
+        <DockButton label="Note (N)" onClick={() => addCard(editor, 'bulletin-note')}><StickyNote /></DockButton>
+        <DockButton label="Message (M)" onClick={() => addCard(editor, 'bulletin-message')}><Quote /></DockButton>
         <DockButton label="Image (I)" onClick={() => fileInput.current?.click()}><ImagePlus /></DockButton>
-        <span className="canvas-dock-rule" />
+        <span className="bulletin-dock-rule" />
         <DockButton label="Fit everything (Shift+1)" onClick={() => editor.zoomToFit({ animation: { duration: 300 } })}><Maximize /></DockButton>
         <input
           ref={fileInput}
@@ -357,28 +357,28 @@ function Chrome({ editor, status }: { editor: Editor; status: Status }) {
       <AnimatePresence>
         {selected.length > 0 && !editing && (
           <motion.div
-            className="canvas-inspector"
+            className="bulletin-inspector"
             initial={{ opacity: 0, y: 8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={spring}
           >
             <button
-              className="canvas-visibility"
+              className="bulletin-visibility"
               data-public={allPublic || undefined}
               onClick={() => setVisibility(!allPublic)}
               aria-pressed={allPublic}
-              title={allPublic ? 'Visible on /canvas. Click to make private.' : 'Only you can see this. Click to share on /canvas.'}
+              title={allPublic ? 'Visible on /bulletin. Click to make private.' : 'Only you can see this. Click to share on /bulletin.'}
             >
               {allPublic ? <Globe2 /> : <Lock />}
               {allPublic ? 'Public' : 'Private'}
             </button>
             {toned.length > 0 && (
-              <div className="canvas-tones" role="group" aria-label="Colour">
+              <div className="bulletin-tones" role="group" aria-label="Colour">
                 {TONES.map(t => (
                   <button
                     key={t}
-                    className={`canvas-swatch canvas-tone-${t}`}
+                    className={`bulletin-swatch bulletin-tone-${t}`}
                     aria-label={t}
                     aria-pressed={toned.every(s => (s.props as { tone: string }).tone === t)}
                     onClick={() => setTone(t)}
@@ -395,15 +395,15 @@ function Chrome({ editor, status }: { editor: Editor; status: Status }) {
       <Today editor={editor} />
       <AnimatePresence>
         {count === 0 && !editing && status !== 'signed-out' && (
-          <motion.div key="empty" className="canvas-empty" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.6 }}>
-            <p className="canvas-empty-title">An open field.</p>
+          <motion.div key="empty" className="bulletin-empty" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.6 }}>
+            <p className="bulletin-empty-title">An open field.</p>
             <p>Add a note, a line worth coming back to, or drop in an image.</p>
           </motion.div>
         )}
         {status === 'signed-out' && (
-          <motion.div key="signed-out" className="canvas-empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <p className="canvas-empty-title">This canvas is private.</p>
-            <p>Sign in through Cloudflare Access to open it, or see the <a href="/canvas/">public view</a>.</p>
+          <motion.div key="signed-out" className="bulletin-empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <p className="bulletin-empty-title">This board is private.</p>
+            <p>Sign in through Cloudflare Access to open it, or see the <a href="/bulletin/">public view</a>.</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -413,7 +413,7 @@ function Chrome({ editor, status }: { editor: Editor; status: Status }) {
 
 function DockButton({ label, active, onClick, children }: { label: string; active?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button className="canvas-dock-button" aria-label={label} title={label} aria-pressed={active} onClick={onClick}>
+    <button className="bulletin-dock-button" aria-label={label} title={label} aria-pressed={active} onClick={onClick}>
       {children}
     </button>
   );
@@ -423,7 +423,7 @@ function CaptionField({ editor, shape }: { editor: Editor; shape: TLShape }) {
   const alt = (shape.props as { altText?: string }).altText ?? '';
   return (
     <input
-      className="canvas-caption-input"
+      className="bulletin-caption-input"
       placeholder="Caption"
       value={alt}
       onChange={e => editor.updateShape({ id: shape.id, type: 'image', props: { altText: e.currentTarget.value } })}
@@ -447,7 +447,7 @@ function Today({ editor }: { editor: Editor }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => {
-      const messages = editor.getCurrentPageShapes().filter((s): s is MessageShape => s.type === 'canvas-message');
+      const messages = editor.getCurrentPageShapes().filter((s): s is MessageShape => s.type === 'bulletin-message');
       setMessage(messageForDay(messages, day));
       setReady(true);
     }, 600);
@@ -474,17 +474,17 @@ function Today({ editor }: { editor: Editor }) {
     <AnimatePresence>
       {!dismissed && (
         <motion.aside
-          className="canvas-today"
+          className="bulletin-today"
           initial={{ opacity: 0, y: -12, filter: 'blur(6px)' }}
           animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <p className="canvas-today-label"><Sun aria-hidden="true" /> Today</p>
+          <p className="bulletin-today-label"><Sun aria-hidden="true" /> Today</p>
           <blockquote>{message.props.text}</blockquote>
-          <div className="canvas-today-actions">
-            <button className="canvas-pill" onClick={() => go(message.id)}>Show on canvas</button>
-            <button className="canvas-icon-button" aria-label="Dismiss for today" onClick={dismiss}><X /></button>
+          <div className="bulletin-today-actions">
+            <button className="bulletin-pill" onClick={() => go(message.id)}>Show on the board</button>
+            <button className="bulletin-icon-button" aria-label="Dismiss for today" onClick={dismiss}><X /></button>
           </div>
         </motion.aside>
       )}

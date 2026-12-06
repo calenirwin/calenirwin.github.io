@@ -1,10 +1,10 @@
-// Canvas data shared by the editor, the public view and the tests.
+// Bulletin data shared by the editor, the public view and the tests.
 // Plain TypeScript with no imports, so Node can load it directly in tests.
 
 export const TONES = ['paper', 'sand', 'mist', 'sage', 'blush'] as const;
 export type Tone = (typeof TONES)[number];
 
-export const MEDIA_PREFIX = '/api/canvas/media/';
+export const MEDIA_PREFIX = '/api/bulletin/media/';
 
 /** One item of the public slice, as the Worker stores and serves it. */
 export interface PublicItem {
@@ -53,9 +53,9 @@ export function publicItemsFrom(shapes: ShapeLike[], assets: AssetLike[]): Publi
   for (const s of shapes) {
     if (!isPublic(s) || !s.parentId.startsWith('page:')) continue;
     const base = { id: s.id, x: s.x, y: s.y, w: Number(s.props.w), h: Number(s.props.h), rotation: s.rotation };
-    if (s.type === 'canvas-note') {
+    if (s.type === 'bulletin-note') {
       items.push({ ...base, kind: 'note', title: str(s.props.title), text: str(s.props.body), tone: str(s.props.tone) });
-    } else if (s.type === 'canvas-message') {
+    } else if (s.type === 'bulletin-message') {
       items.push({ ...base, kind: 'message', text: str(s.props.text), tone: str(s.props.tone) });
     } else if (s.type === 'image') {
       const src = assetSrc.get(str(s.props.assetId)) ?? '';

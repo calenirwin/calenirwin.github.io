@@ -1,0 +1,11 @@
+---
+// Private: Cloudflare Access protects /bulletin/me* and /api/bulletin/me*.
+import BulletinLayout from '../../../layouts/BulletinLayout.astro';
+import BulletinEditor from '../../../components/bulletin/BulletinEditor';
+---
+<BulletinLayout title="My bulletin" description="Private bulletin.">
+  <BulletinEditor client:only="react" />
+  <noscript>
+    <div class="bulletin-noscript"><p>The board needs JavaScript. <a href="/bulletin/">See the public view</a>.</p></div>
+  </noscript>
+</BulletinLayout>

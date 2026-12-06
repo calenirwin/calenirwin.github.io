@@ -1,12 +1,12 @@
-//! Canvas storage: one tldraw document for the owner, a public slice derived
+//! Bulletin storage: one tldraw document for the owner, a public slice derived
 //! from items marked public, and images in R2.
 //!
 //! Routes
-//! - GET  /api/canvas/public        public items, read-only, cacheable
-//! - GET  /api/canvas/me            owner: full tldraw document snapshot
-//! - PUT  /api/canvas/me            owner: save snapshot + public slice
-//! - POST /api/canvas/me/media      owner: upload an image, returns its src
-//! - GET  /api/canvas/media/:key    image; public ones for anyone, the rest owner only
+//! - GET  /api/bulletin/public        public items, read-only, cacheable
+//! - GET  /api/bulletin/me            owner: full tldraw document snapshot
+//! - PUT  /api/bulletin/me            owner: save snapshot + public slice
+//! - POST /api/bulletin/me/media      owner: upload an image, returns its src
+//! - GET  /api/bulletin/media/:key    image; public ones for anyone, the rest owner only
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -20,31 +20,31 @@ const DOC_ID: &str = "me";
 const MAX_SNAPSHOT_BYTES: usize = 1_800_000;
 const MAX_UPLOAD_BYTES: usize = 15 * 1024 * 1024;
 const MAX_PUBLIC_ITEMS: usize = 500;
-const MEDIA_PREFIX: &str = "/api/canvas/media/";
+const MEDIA_PREFIX: &str = "/api/bulletin/media/";
 const ALLOWED_IMAGE_TYPES: &[&str] = &["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 
 pub fn routes(router: Router<'_, ()>) -> Router<'_, ()> {
     router
-        .get_async("/api/canvas/public", |_req, ctx| async move { get_public(&ctx.env).await })
-        .get_async("/api/canvas/me", |req, ctx| async move {
+        .get_async("/api/bulletin/public", |_req, ctx| async move { get_public(&ctx.env).await })
+        .get_async("/api/bulletin/me", |req, ctx| async move {
             if let Err(res) = access::require_owner(&req, &ctx.env).await {
                 return Ok(res);
             }
             get_document(&ctx.env).await
         })
-        .put_async("/api/canvas/me", |mut req, ctx| async move {
+        .put_async("/api/bulletin/me", |mut req, ctx| async move {
             if let Err(res) = access::require_owner(&req, &ctx.env).await {
                 return Ok(res);
             }
             put_document(&mut req, &ctx.env).await
         })
-        .post_async("/api/canvas/me/media", |mut req, ctx| async move {
+        .post_async("/api/bulletin/me/media", |mut req, ctx| async move {
             if let Err(res) = access::require_owner(&req, &ctx.env).await {
                 return Ok(res);
             }
             upload_media(&mut req, &ctx.env).await
         })
-        .get_async("/api/canvas/media/:key", |req, ctx| async move {
+        .get_async("/api/bulletin/media/:key", |req, ctx| async move {
             let key = ctx.param("key").cloned().unwrap_or_default();
             get_media(&req, &ctx.env, &key).await
         })
@@ -90,7 +90,7 @@ fn clamp_text(value: Option<String>, max: usize) -> Option<String> {
     value.map(|v| v.chars().take(max).collect())
 }
 
-/// The media key from a src the canvas produced, if it is one.
+/// The media key from a src the bulletin produced, if it is one.
 pub fn media_key(src: &str) -> Option<&str> {
     let key = src.strip_prefix(MEDIA_PREFIX)?;
     let valid = !key.is_empty() && key.len() <= 64 && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'.');
@@ -147,7 +147,7 @@ struct DocRow {
 
 async fn load_row(env: &Env) -> Result<Option<DocRow>> {
     db(env)?
-        .prepare("SELECT snapshot, public_items, revision, updated_at FROM canvas_document WHERE id = ?1")
+        .prepare("SELECT snapshot, public_items, revision, updated_at FROM bulletin_document WHERE id = ?1")
         .bind(&[DOC_ID.into()])?
         .first::<DocRow>(None)
         .await
@@ -179,18 +179,18 @@ async fn get_document(env: &Env) -> Result<Response> {
 async fn put_document(req: &mut Request, env: &Env) -> Result<Response> {
     let raw = req.text().await?;
     if raw.len() > MAX_SNAPSHOT_BYTES + 200_000 {
-        return Response::error("Canvas is too large to save", 413);
+        return Response::error("Bulletin is too large to save", 413);
     }
     let body: SaveBody = match serde_json::from_str(&raw) {
         Ok(b) => b,
-        Err(_) => return Response::error("Invalid canvas payload", 400),
+        Err(_) => return Response::error("Invalid bulletin payload", 400),
     };
     if !body.snapshot.is_object() {
         return Response::error("Snapshot must be an object", 400);
     }
     let snapshot = body.snapshot.to_string();
     if snapshot.len() > MAX_SNAPSHOT_BYTES {
-        return Response::error("Canvas is too large to save", 413);
+        return Response::error("Bulletin is too large to save", 413);
     }
     let items = sanitize_items(body.public_items);
     let public_keys: Vec<String> = items
@@ -206,12 +206,12 @@ async fn put_document(req: &mut Request, env: &Env) -> Result<Response> {
     // revision the browser loaded.
     let result = db
         .prepare(
-            "INSERT INTO canvas_document (id, snapshot, public_items, revision, updated_at)
+            "INSERT INTO bulletin_document (id, snapshot, public_items, revision, updated_at)
              VALUES (?1, ?2, ?3, ?4, ?5)
              ON CONFLICT(id) DO UPDATE SET snapshot = excluded.snapshot,
                public_items = excluded.public_items, revision = excluded.revision,
                updated_at = excluded.updated_at
-             WHERE canvas_document.revision = ?6",
+             WHERE bulletin_document.revision = ?6",
         )
         .bind(&[DOC_ID.into(), snapshot.into(), items_json.into(), (next as f64).into(), (now as f64).into(), (body.revision as f64).into()])?
         .run()
@@ -224,9 +224,9 @@ async fn put_document(req: &mut Request, env: &Env) -> Result<Response> {
     }
 
     // Keep the media visibility flags in step with the public slice.
-    let mut statements = vec![db.prepare("UPDATE canvas_media SET is_public = 0 WHERE is_public = 1")];
+    let mut statements = vec![db.prepare("UPDATE bulletin_media SET is_public = 0 WHERE is_public = 1")];
     for key in &public_keys {
-        statements.push(db.prepare("UPDATE canvas_media SET is_public = 1 WHERE key = ?1").bind(&[key.as_str().into()])?);
+        statements.push(db.prepare("UPDATE bulletin_media SET is_public = 1 WHERE key = ?1").bind(&[key.as_str().into()])?);
     }
     db.batch(statements).await?;
 
@@ -272,12 +272,12 @@ async fn upload_media(req: &mut Request, env: &Env) -> Result<Response> {
     let key = random_key(ext)?;
     let size = bytes.len();
     env.bucket("MEDIA")?
-        .put(format!("canvas/{key}"), bytes)
+        .put(format!("bulletin/{key}"), bytes)
         .http_metadata(HttpMetadata { content_type: Some(content_type.clone()), ..Default::default() })
         .execute()
         .await?;
     db(env)?
-        .prepare("INSERT INTO canvas_media (key, content_type, size, is_public, created_at) VALUES (?1, ?2, ?3, 0, ?4)")
+        .prepare("INSERT INTO bulletin_media (key, content_type, size, is_public, created_at) VALUES (?1, ?2, ?3, 0, ?4)")
         .bind(&[key.as_str().into(), content_type.into(), (size as f64).into(), (Date::now().as_millis() as f64).into()])?
         .run()
         .await?;
@@ -288,7 +288,7 @@ async fn get_media(req: &Request, env: &Env, key: &str) -> Result<Response> {
     let src = format!("{MEDIA_PREFIX}{key}");
     let Some(key) = media_key(&src) else { return Response::error("Not found", 404) };
     let is_public = db(env)?
-        .prepare("SELECT is_public FROM canvas_media WHERE key = ?1")
+        .prepare("SELECT is_public FROM bulletin_media WHERE key = ?1")
         .bind(&[key.into()])?
         .first::<i64>(Some("is_public"))
         .await?;
@@ -297,7 +297,7 @@ async fn get_media(req: &Request, env: &Env, key: &str) -> Result<Response> {
         // Same answer as a missing key, so private keys cannot be probed.
         return Response::error("Not found", 404);
     }
-    let Some(object) = env.bucket("MEDIA")?.get(format!("canvas/{key}")).execute().await? else {
+    let Some(object) = env.bucket("MEDIA")?.get(format!("bulletin/{key}")).execute().await? else {
         return Response::error("Not found", 404);
     };
     let headers = Headers::new();
@@ -336,11 +336,11 @@ mod tests {
 
     #[test]
     fn media_keys_must_be_local_and_simple() {
-        assert_eq!(media_key("/api/canvas/media/ab12.png"), Some("ab12.png"));
+        assert_eq!(media_key("/api/bulletin/media/ab12.png"), Some("ab12.png"));
         assert_eq!(media_key("https://evil.example/x.png"), None);
-        assert_eq!(media_key("/api/canvas/media/../secret"), None);
-        assert_eq!(media_key("/api/canvas/media/a/b.png"), None);
-        assert_eq!(media_key("/api/canvas/media/"), None);
+        assert_eq!(media_key("/api/bulletin/media/../secret"), None);
+        assert_eq!(media_key("/api/bulletin/media/a/b.png"), None);
+        assert_eq!(media_key("/api/bulletin/media/"), None);
     }
 
     #[test]
@@ -348,11 +348,11 @@ mod tests {
         let mut foreign = item("image");
         foreign.src = Some("https://tracker.example/pixel.gif".into());
         let mut local = item("image");
-        local.src = Some("/api/canvas/media/ff00.webp".into());
+        local.src = Some("/api/bulletin/media/ff00.webp".into());
         let out = sanitize_items(vec![item("note"), item("script"), foreign, local, item("message")]);
         let kinds: Vec<_> = out.iter().map(|i| i.kind.as_str()).collect();
         assert_eq!(kinds, ["note", "image", "message"]);
-        assert_eq!(out[1].src.as_deref(), Some("/api/canvas/media/ff00.webp"));
+        assert_eq!(out[1].src.as_deref(), Some("/api/bulletin/media/ff00.webp"));
     }
 
     #[test]

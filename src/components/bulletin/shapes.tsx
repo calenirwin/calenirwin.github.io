@@ -1,4 +1,4 @@
-// Custom tldraw shapes for the Canvas: notes, motivational messages, and
+// Custom tldraw shapes for the Bulletin: notes, motivational messages, and
 // images with captions. Visibility lives in shape.meta.public on every shape.
 import type { KeyboardEvent } from 'react';
 import {
@@ -15,13 +15,13 @@ import { isPublic, toggleNoteLine, TONES } from './model';
 
 declare module 'tldraw' {
   export interface TLGlobalShapePropsMap {
-    'canvas-note': { w: number; h: number; title: string; body: string; tone: string };
-    'canvas-message': { w: number; h: number; text: string; date: string; tone: string };
+    'bulletin-note': { w: number; h: number; title: string; body: string; tone: string };
+    'bulletin-message': { w: number; h: number; text: string; date: string; tone: string };
   }
 }
 
-export type NoteShape = TLShape<'canvas-note'>;
-export type MessageShape = TLShape<'canvas-message'>;
+export type NoteShape = TLShape<'bulletin-note'>;
+export type MessageShape = TLShape<'bulletin-message'>;
 
 const tone = T.literalEnum(...TONES);
 
@@ -35,7 +35,7 @@ function NoteEditor({ shape, util }: { shape: NoteShape; util: NoteShapeUtil }) 
   const editing = useIsEditing(shape.id);
   const editor = util.editor;
   const update = (props: Partial<NoteShape['props']>) =>
-    editor.updateShape<NoteShape>({ id: shape.id, type: 'canvas-note', props });
+    editor.updateShape<NoteShape>({ id: shape.id, type: 'bulletin-note', props });
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') editor.setEditingShape(null);
   };
@@ -52,9 +52,9 @@ function NoteEditor({ shape, util }: { shape: NoteShape; util: NoteShapeUtil }) 
     );
   }
   return (
-    <article className={`canvas-card canvas-note canvas-tone-${shape.props.tone} is-editing`} onPointerDown={e => e.stopPropagation()}>
+    <article className={`bulletin-card bulletin-note bulletin-tone-${shape.props.tone} is-editing`} onPointerDown={e => e.stopPropagation()}>
       <input
-        className="canvas-note-title"
+        className="bulletin-note-title"
         value={shape.props.title}
         placeholder="Title"
         autoFocus
@@ -68,7 +68,7 @@ function NoteEditor({ shape, util }: { shape: NoteShape; util: NoteShapeUtil }) 
         }}
       />
       <textarea
-        className="canvas-note-body"
+        className="bulletin-note-body"
         value={shape.props.body}
         placeholder={'Write freely.\n[ ] Start a line with [ ] for a checklist'}
         onChange={e => update({ body: e.currentTarget.value })}
@@ -79,7 +79,7 @@ function NoteEditor({ shape, util }: { shape: NoteShape; util: NoteShapeUtil }) 
 }
 
 export class NoteShapeUtil extends BaseBoxShapeUtil<NoteShape> {
-  static override type = 'canvas-note' as const;
+  static override type = 'bulletin-note' as const;
   static override props = { w: T.number, h: T.number, title: T.string, body: T.string, tone };
 
   getDefaultProps(): NoteShape['props'] {
@@ -107,12 +107,12 @@ function MessageEditor({ shape, util }: { shape: MessageShape; util: MessageShap
   const editing = useIsEditing(shape.id);
   const editor = util.editor;
   const update = (props: Partial<MessageShape['props']>) =>
-    editor.updateShape<MessageShape>({ id: shape.id, type: 'canvas-message', props });
+    editor.updateShape<MessageShape>({ id: shape.id, type: 'bulletin-message', props });
   if (!editing) {
     return <MessageCard text={shape.props.text} tone={shape.props.tone} date={shape.props.date} isPublic={isPublic(shape)} />;
   }
   return (
-    <figure className={`canvas-card canvas-message canvas-tone-${shape.props.tone} is-editing`} onPointerDown={e => e.stopPropagation()}>
+    <figure className={`bulletin-card bulletin-message bulletin-tone-${shape.props.tone} is-editing`} onPointerDown={e => e.stopPropagation()}>
       <textarea
         value={shape.props.text}
         autoFocus
@@ -120,7 +120,7 @@ function MessageEditor({ shape, util }: { shape: MessageShape; util: MessageShap
         onChange={e => update({ text: e.currentTarget.value })}
         onKeyDown={e => e.key === 'Escape' && editor.setEditingShape(null)}
       />
-      <label className="canvas-message-date">
+      <label className="bulletin-message-date">
         Resurface on
         <input type="date" value={shape.props.date} onChange={e => update({ date: e.currentTarget.value })} />
       </label>
@@ -129,7 +129,7 @@ function MessageEditor({ shape, util }: { shape: MessageShape; util: MessageShap
 }
 
 export class MessageShapeUtil extends BaseBoxShapeUtil<MessageShape> {
-  static override type = 'canvas-message' as const;
+  static override type = 'bulletin-message' as const;
   static override props = { w: T.number, h: T.number, text: T.string, date: T.string, tone };
 
   getDefaultProps(): MessageShape['props'] {
@@ -159,7 +159,7 @@ export class PhotoShapeUtil extends ImageShapeUtil {
     return (
       <>
         {super.component(shape)}
-        <HTMLContainer className="canvas-photo-overlay" style={{ width: shape.props.w, height: shape.props.h }}>
+        <HTMLContainer className="bulletin-photo-overlay" style={{ width: shape.props.w, height: shape.props.h }}>
           <PhotoCaption caption={shape.props.altText} isPublic={isPublic(shape)} />
         </HTMLContainer>
       </>

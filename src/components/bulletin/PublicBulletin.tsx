@@ -1,4 +1,4 @@
-// The public slice of the Canvas at /canvas/: read-only, no tldraw, just the
+// The public slice of the Bulletin at /bulletin/: read-only, no tldraw, just the
 // items Cale marked public on a surface you can drag and zoom.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react';
@@ -11,7 +11,7 @@ type State = { kind: 'loading' } | { kind: 'ready'; items: PublicItem[] } | { ki
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 2.5;
 
-export default function PublicCanvas() {
+export default function PublicBulletin() {
   const [state, setState] = useState<State>({ kind: 'loading' });
   useEffect(() => {
     loadPublic()
@@ -19,12 +19,12 @@ export default function PublicCanvas() {
       .catch(() => setState({ kind: 'error' }));
   }, []);
 
-  if (state.kind === 'loading') return <div className="canvas-public-message" aria-busy="true" />;
-  if (state.kind === 'error') return <p className="canvas-public-message">The canvas could not be reached just now.</p>;
+  if (state.kind === 'loading') return <div className="bulletin-public-message" aria-busy="true" />;
+  if (state.kind === 'error') return <p className="bulletin-public-message">The board could not be reached just now.</p>;
   if (!state.items.length) {
     return (
-      <div className="canvas-public-message">
-        <p className="canvas-empty-title">Nothing shared yet.</p>
+      <div className="bulletin-public-message">
+        <p className="bulletin-empty-title">Nothing shared yet.</p>
         <p>Notes and images appear here when Cale makes them public.</p>
       </div>
     );
@@ -112,12 +112,12 @@ function Surface({ items }: { items: PublicItem[] }) {
   }, [x, y, scale]);
 
   return (
-    <div ref={ref} className="canvas-public-surface" aria-label="Public canvas. Drag to move, scroll to zoom.">
-      <motion.div className="canvas-public-plane" style={{ x, y, scale }}>
+    <div ref={ref} className="bulletin-public-surface" aria-label="Public bulletin. Drag to move, scroll to zoom.">
+      <motion.div className="bulletin-public-plane" style={{ x, y, scale }}>
         {items.map((item, i) => (
           <motion.div
             key={item.id}
-            className="canvas-public-item"
+            className="bulletin-public-item"
             style={{ left: item.x, top: item.y, width: item.w, height: item.h, rotate: item.rotation * (180 / Math.PI) }}
             initial={reduced ? false : { opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -127,7 +127,7 @@ function Surface({ items }: { items: PublicItem[] }) {
           </motion.div>
         ))}
       </motion.div>
-      <button className="canvas-pill canvas-public-fit" onClick={() => fit(true)}>Fit to view</button>
+      <button className="bulletin-pill bulletin-public-fit" onClick={() => fit(true)}>Fit to view</button>
     </div>
   );
 }
@@ -136,9 +136,9 @@ function Item({ item }: { item: PublicItem }) {
   if (item.kind === 'note') return <NoteCard title={item.title ?? ''} body={item.text ?? ''} tone={item.tone} />;
   if (item.kind === 'message') return <MessageCard text={item.text ?? ''} tone={item.tone} />;
   return (
-    <figure className="canvas-photo">
+    <figure className="bulletin-photo">
       <img src={item.src} alt={item.caption ?? ''} loading="lazy" decoding="async" draggable={false} />
-      {item.caption && <figcaption className="canvas-photo-caption">{item.caption}</figcaption>}
+      {item.caption && <figcaption className="bulletin-photo-caption">{item.caption}</figcaption>}
     </figure>
   );
 }

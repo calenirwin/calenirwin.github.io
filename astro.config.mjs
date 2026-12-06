@@ -10,7 +10,7 @@ export default defineConfig({
   site: 'https://calenirwin.com',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [mdx({ extendMarkdownConfig: false }), react(), sitemap({ filter: page => !page.includes('/canvas/me/') })],
+  integrations: [mdx({ extendMarkdownConfig: false }), react(), sitemap({ filter: page => !page.includes('/bulletin/me/') })],
   markdown: { processor: unified({ rehypePlugins: [rehypeSanitize] }) },
   vite: { plugins: [tailwindcss()] },
 });
