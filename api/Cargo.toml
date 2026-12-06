@@ -19,11 +19,9 @@ chrono-tz = { version = "0.10", default-features = false }
 hmac = "0.12"
 sha2 = "0.10"
 base64 = "0.22"
-getrandom = { version = "0.2", features = ["js"] }
 console_error_panic_hook = "0.1"
 
 [profile.release]
 opt-level = "s"
 lto = true
 codegen-units = 1
-strip = true
