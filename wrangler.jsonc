@@ -21,6 +21,13 @@
   },
   "observability": { "enabled": true },
 
+  // ---- Shared storage (Bulletin, Breadcrumbs). Wrangler creates the database and
+  // bucket on the first deploy if they do not exist yet.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "calenirwin", "migrations_dir": "api/migrations" }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "calenirwin-media" }],
+
   // ---- Site chat assistant (api/src/chat.rs). Secrets are listed in docs/CHAT.md.
   "durable_objects": {
     "bindings": [{ "name": "CHAT_BUDGET", "class_name": "ChatBudget" }]
@@ -41,6 +48,10 @@
     "BOOKING_HOURS": "10-16",
     "BOOKING_DAYS": "mon,tue,wed,thu,fri",
     "BOOKING_NOTICE_HOURS": "12",
-    "GOOGLE_CALENDAR_ID": "primary"
+    "GOOGLE_CALENDAR_ID": "primary",
+    // Cloudflare Access for the owner-only Bulletin routes; see docs/BULLETIN.md.
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "OWNER_EMAIL": ""
   }
 }

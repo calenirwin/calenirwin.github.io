@@ -1,0 +1,15 @@
+---
+import BulletinLayout from '../../layouts/BulletinLayout.astro';
+import PublicBulletin from '../../components/bulletin/PublicBulletin';
+import site from '../../../content/settings.json';
+---
+<BulletinLayout title="Bulletin" description={`Notes, lines worth keeping and images from ${site.name}'s bulletin.`} index>
+  <PublicBulletin client:only="react" />
+  <header class="bulletin-public-header">
+    <a href="/" class="bulletin-wordmark">Bulletin</a>
+    <p>A public corner of {site.name}'s working board.</p>
+  </header>
+  <noscript>
+    <div class="bulletin-noscript"><p>The board needs JavaScript to draw. <a href="/">Back to the site</a>.</p></div>
+  </noscript>
+</BulletinLayout>
