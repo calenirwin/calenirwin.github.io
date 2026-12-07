@@ -1,0 +1,30 @@
+{
+  "$comment": "The image world (docs/IMAGERY.md). Plates are free Unsplash photos, baked into Albion duotone by `npm run imagery`. Crumbs map a Breadcrumbs crumb id to a plate; people without an entry borrow the plate of their first topic.",
+  "plates": [
+    { "id": "horizon", "unsplash": "WwLAvPeY4lo", "tone": "night", "alt": "The Milky Way over a still lake at night", "subject": "The quest for AGI: a horizon nobody has reached" },
+    { "id": "chessboard", "unsplash": "6EHjZoAvoZc", "tone": "day", "alt": "Black and white chess pieces, close up", "subject": "Where Demis Hassabis started: a child chess master" },
+    { "id": "stones", "unsplash": "jZXZvw2CdqY", "tone": "day", "alt": "Smooth black and white stones", "subject": "Go, AlphaGo and the games that taught machines to plan" },
+    { "id": "seoul", "unsplash": "J_imzm7ed38", "tone": "night", "alt": "A city skyline with a tall tower at dusk", "subject": "Seoul, March 2016: Lee Sedol against AlphaGo" },
+    { "id": "london", "unsplash": "7jya7iDFGtY", "tone": "night", "alt": "The City of London at dusk", "subject": "London, DeepMind's home" },
+    { "id": "laboratory", "unsplash": "_9xRHrMOjeg", "tone": "day", "alt": "A laboratory bench with a microscope", "subject": "AI for science: AlphaFold and the protein problem" },
+    { "id": "lighthouse", "unsplash": "PVfNElcdTYY", "tone": "day", "alt": "A lighthouse on a rocky coast in fog", "subject": "AI safety: keeping a light on in the fog" },
+    { "id": "compute", "unsplash": "iZe21DzHnUg", "tone": "night", "alt": "Rows of server cooling fans in a data centre", "subject": "The race: compute, capital and scale" }
+  ],
+  "trails": { "cale": "horizon" },
+  "crumbs": {
+    "agi": "horizon",
+    "ai-for-science": "laboratory",
+    "reinforcement-learning": "chessboard",
+    "games": "stones",
+    "ai-safety": "lighthouse",
+    "the-race": "compute",
+    "demis-hassabis": "chessboard",
+    "shane-legg": "horizon",
+    "mustafa-suleyman": "london",
+    "david-silver": "stones",
+    "john-jumper": "laboratory",
+    "lee-sedol": "seoul",
+    "the-infinity-machine": "london",
+    "google-deepmind": "london"
+  }
+}

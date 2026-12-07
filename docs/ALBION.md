@@ -25,6 +25,9 @@ pages and React islands:
 - App stylesheets (`breadcrumbs.css`, `bulletin.css`) start with
   `@layer theme, base, components, utilities;` because Vite may link them before the shared
   albion.css chunk, which would otherwise let Tailwind's preflight override them.
+- Imagery follows docs/IMAGERY.md: free Unsplash photos shown in the Albion duotone
+  (deep to mist or sand, with grain) and generated Go-board sigils for people. No
+  likenesses of real people and no AI-generated images.
 - `src/lib/api.ts` (`hasApi`) is true in dev and when the build sets `PUBLIC_SITE_API=true`
   (the Cloudflare workflows do). The GitHub Pages build skips every `/api` request.
 - Apps degrade without their setup: the chat widget stays hidden, the public Bulletin and

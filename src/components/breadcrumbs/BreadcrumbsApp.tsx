@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import Graph from './Graph';
+import Plate from '@/components/world/Plate';
+import Sigil from '@/components/world/Sigil';
+import { crumbPlate, trailPlate } from '@/lib/world';
 import { hasApi } from '../../lib/api';
 import {
   KIND_LABEL, branch, byDay, feedsFor, layout, merge, timeline,
@@ -87,6 +90,7 @@ export default function BreadcrumbsApp({ trail, placed, items: snapshot, snapsho
   const showing: Mine & { nodes: Placed[] } = view === 'mine' ? { nodes: minePlaced, edges: mine.edges } : { nodes: positions, edges: trail.edges };
   const byId = useMemo(() => new Map(showing.nodes.map(n => [n.id, n])), [showing.nodes]);
   const crumb = selected ? byId.get(selected) ?? null : null;
+  const plate = crumb ? crumbPlate(showing, crumb.id) : view === 'theirs' ? trailPlate(trail.handle) : null;
   const owned = useMemo(() => new Set(mine.nodes.map(n => n.id)), [mine]);
   const pool = view === 'mine' ? allItems ?? [] : items;
   const feed = useMemo(() => timeline(pool, feedsFor(showing, crumb?.id ?? null)), [pool, showing, crumb]);
@@ -164,6 +168,8 @@ export default function BreadcrumbsApp({ trail, placed, items: snapshot, snapsho
             <AnimatePresence mode="wait" initial={false}>
               {crumb ? (
                 <motion.div key={crumb.id} {...fade}>
+                  {plate && <Plate plate={plate} sigil={crumb.kind === 'person' ? crumb.id : undefined} className="bc-plate" />}
+                  {!plate && crumb.kind === 'person' && <Sigil id={crumb.id} className="world-sigil bc-sigil" />}
                   <p className="eyebrow">{KIND_LABEL[crumb.kind]}</p>
                   <h2 className="bc-title">{crumb.label}</h2>
                   {crumb.note && <p className="bc-note">{crumb.note}</p>}
@@ -186,6 +192,7 @@ export default function BreadcrumbsApp({ trail, placed, items: snapshot, snapsho
                 </motion.div>
               ) : (
                 <motion.div key={`intro-${view}`} {...fade}>
+                  {plate && <Plate plate={plate} eager className="bc-plate" />}
                   <p className="eyebrow">{view === 'mine' ? 'Kept in this browser' : trail.sample ? 'Sample trail' : 'Trail'}</p>
                   <h2 className="bc-title">{view === 'mine' ? 'Your trail' : trail.name}</h2>
                   <p className="bc-note">{view === 'mine' ? 'Branches you take from other trails gather here, with their feeds.' : trail.blurb}</p>
