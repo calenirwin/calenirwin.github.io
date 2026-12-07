@@ -95,11 +95,9 @@
   .hero .intro { max-width: 34rem; font-size: 1.05rem; color: color-mix(in srgb, var(--ink) 82%, var(--paper)); }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
   .hero-landscape { position: relative; justify-self: end; width: min(42vw, 500px); margin: 0; }
-  .hero-landscape::before { content: ''; position: absolute; inset: 9% 3% 6% 10%; border-radius: 50% 50% 4px 4px / 34% 34% 4px 4px; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--mist) 80%, transparent), transparent 70%); filter: blur(24px); z-index: -1; }
-  .hero-art { position: relative; }
-  .hero-art img, .hero-landscape > img { width: 100%; height: auto; }
-  .hero-mist { position: absolute; left: 8%; right: 4%; bottom: 22%; height: 11%; border-radius: 999px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--paper) 70%, transparent), transparent); filter: blur(14px); opacity: .55; pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .hero-mist { display: none; } }
+  .hero-landscape::before { content: ''; position: absolute; inset: 6% -4% 4% -4%; border-radius: 50% 50% 8px 8px / 36% 36% 8px 8px; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--mist) 80%, transparent), transparent 70%); filter: blur(28px); z-index: -1; }
+  .albion-scene { display: block; width: 100%; height: auto; overflow: visible; }
+  .lost-landscape { margin: 0; }
 
   .scroll-cue { position: absolute; left: 50%; bottom: 4px; display: grid; place-items: center; width: var(--target-size); height: var(--target-size); translate: -50% 0; border-radius: 999px; color: var(--muted); }
   .scroll-cue span { width: 1px; height: 36px; background: linear-gradient(currentColor, transparent); }
@@ -339,6 +337,19 @@
     .home-page .hero-landscape { animation: art-in 1100ms 160ms both var(--ease-out); }
     .index-header, .article-header, .about-copy, .cv-heading, .lost-copy { animation: rise 700ms 40ms both var(--ease-out); }
 
+    /* The landscape's own life: clouds and mist drift, water glints, grass sways, birds cross, windows flicker. */
+    .albion-scene .scene-clouds { animation: scene-drift 60s ease-in-out infinite alternate; }
+    .albion-scene .scene-mist-a { animation: scene-drift-wide 38s ease-in-out infinite alternate; }
+    .albion-scene .scene-mist-b { animation: scene-drift-wide 46s ease-in-out -12s infinite alternate-reverse; }
+    .albion-scene .scene-water { stroke-dasharray: 60 14; animation: scene-ripple 14s linear infinite; }
+    .albion-scene .scene-glint { animation: scene-glint 5s ease-in-out infinite alternate; }
+    .albion-scene .scene-glow { transform-box: fill-box; transform-origin: center; animation: scene-breathe 9s ease-in-out infinite alternate; }
+    .albion-scene .scene-grass { transform-box: fill-box; transform-origin: 50% 100%; animation: scene-sway 7s ease-in-out infinite alternate; }
+    .albion-scene .scene-grass-front { animation-duration: 5.5s; animation-delay: -2s; }
+    .albion-scene .scene-pine { transform-box: fill-box; transform-origin: 100% 100%; animation: scene-sway-small 11s ease-in-out infinite alternate; }
+    .albion-scene .scene-birds { animation: scene-birds 28s linear infinite; }
+    .albion-scene .scene-lights rect { animation: scene-flicker 4.6s steps(2, jump-none) infinite; }
+
     /* Studio artwork, alive but slow. */
     .art-walk path { animation: walk 2.4s linear infinite; }
     .art-nodes circle { animation: breathe 5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.7s); }
@@ -360,6 +371,15 @@
 }
 
 @keyframes art-in { from { opacity: 0; transform: translate(16px, 10px) scale(.985); } }
+@keyframes scene-drift { to { transform: translateX(-40px); } }
+@keyframes scene-drift-wide { to { transform: translateX(260px); } }
+@keyframes scene-ripple { to { stroke-dashoffset: -148; } }
+@keyframes scene-glint { from { opacity: .45; } to { opacity: 1; } }
+@keyframes scene-breathe { to { transform: scale(1.08); opacity: .8; } }
+@keyframes scene-sway { from { transform: skewX(-2.5deg); } to { transform: skewX(3deg); } }
+@keyframes scene-sway-small { from { transform: rotate(-.5deg); } to { transform: rotate(.6deg); } }
+@keyframes scene-birds { from { transform: translate(-80px, 300px); } 70% { transform: translate(1080px, 210px); } to { transform: translate(1080px, 210px); } }
+@keyframes scene-flicker { 0%, 70% { opacity: 1; } 80% { opacity: .55; } 100% { opacity: .9; } }
 @keyframes walk { to { stroke-dashoffset: -18; } }
 @keyframes breathe { to { transform: scale(1.18); } }
 @keyframes drift { to { transform: translate(0, -8px) rotate(1.5deg); } }

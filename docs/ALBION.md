@@ -12,8 +12,11 @@ pages and React islands:
 - shadcn/ui components live in `src/components/ui/` (configured in `components.json`).
   In `.astro` files, style links with `buttonVariants()` instead of `<Button asChild>`,
   because Astro passes children to React as static HTML.
-- Motion is used only inside islands. `HeroArt.tsx` gives the home landscape pointer and
-  scroll parallax and a drifting band of mist, and renders still under reduced motion.
+- Motion is used only inside islands. The home landscape is `AlbionScene.tsx`: a lake,
+  castle crag, standing stones and pine drawn in code (seeded, so SSR and client match;
+  no AI-generated or raster art) inside an arched double-ruled window. Five depth layers
+  part with the pointer and scroll; mist, water, grass, birds and castle windows move in
+  CSS. The 404 page reuses it without the island. Still under reduced motion.
 - Page transitions use Astro's ClientRouter; post and project titles morph between list
   and detail pages through `transition:name`. Lists reveal on scroll with CSS
   scroll-driven animation where supported. All motion is off under reduced motion.
