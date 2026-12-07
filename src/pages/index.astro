@@ -1,7 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import HeroArt from '../components/HeroArt';
+import AlbionScene from '../components/AlbionScene';
 import { buttonVariants } from '../components/ui/button';
 import Arrow from '../components/Arrow.astro';
 import site from '../../content/settings.json';
@@ -28,7 +28,7 @@ const { Content } = await render(page);
       </div>
     </div>
     <figure class="hero-landscape" aria-hidden="true">
-      <HeroArt client:load />
+      <AlbionScene client:load />
     </figure>
     <a class="scroll-cue" href="#studio" aria-label="Scroll to the studio"><span></span></a>
   </section>
