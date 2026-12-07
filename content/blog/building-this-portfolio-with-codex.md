@@ -1,7 +1,7 @@
 ---
 title: Building this site
 date: 2026-10-11
-published: true
+published: false
 description: How a conversation with Codex became a portfolio I can host for
   free and keep editing without touching the code
 tags:

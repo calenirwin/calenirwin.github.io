@@ -57,7 +57,9 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.match(article, /src="\/favicon.svg"/);
     assert.doesNotMatch(article, /UNSAFE_SCRIPT/);
     assert.match(read('dist/blog/verification-mdx/index.html'), /The answer is 42/);
-    assert.doesNotMatch(read('dist/index.html'), /Published fixture/);
+    // Home lists the latest published posts, never drafts.
+    assert.match(read('dist/index.html'), /Published fixture/);
+    assert.doesNotMatch(read('dist/index.html'), /DRAFT_SENTINEL_724/);
     assert.match(read('dist/blog/index.html'), /Published fixture/);
     const feed = xml('dist/rss.xml').rss.channel;
     const items = array(feed.item);
@@ -96,8 +98,11 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
   }
   assert.ok(!locations.some(location => /404|lorem-ipsum|verification-/.test(location)));
   assert.match(read('dist/robots.txt'), /Sitemap: https:\/\/calenirwin.com\/sitemap-index.xml/);
+  // Match the fixture slugs exactly: Breadcrumbs bakes in third-party feed text,
+  // which can legitimately contain words like "age-verification-".
+  const fixtureSlug = /verification-(published|draft|default|mdx|xml|project)\b/;
   for (const f of files('dist').filter(f => /\.(html|js|json|xml|txt)$/.test(f))) {
-    assert.doesNotMatch(readFileSync(f, 'utf8'), /verification-/);
+    assert.doesNotMatch(readFileSync(f, 'utf8'), fixtureSlug);
   }
   for (const f of files('dist').filter(f => f.endsWith('.html'))) {
     const html = readFileSync(f, 'utf8');

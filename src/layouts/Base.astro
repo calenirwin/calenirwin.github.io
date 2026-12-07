@@ -9,13 +9,23 @@ import ChatAssistant from '../components/ChatAssistant';
 import '../styles/albion.css';
 import site from '../../content/settings.json';
 import { getEntry } from 'astro:content';
-interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string }[]; }
+interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; }
 const { title, description = site.description, article, preloadImages = [] } = Astro.props;
 const current = Astro.url.pathname;
 const canonical = new URL(current, Astro.site);
 const socialImage = new URL('/images/calen-irwin-social.png', Astro.site);
 const links = [['Blog', '/blog/'], ['Projects', '/projects/'], ['Studio', '/studio/'], ['About', '/about/'], ['CV', '/cv/']];
 const blogPage = (await getEntry('pages', 'blog'))!;
+// Structured data for search engines: who the site is about, on the home page only.
+const person = current === '/' ? {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: Astro.site?.toString(),
+  image: socialImage.toString(),
+  sameAs: [site.github, site.linkedin].filter(Boolean),
+} : null;
 ---
 <!doctype html>
 <html lang="en">
@@ -28,7 +38,7 @@ const blogPage = (await getEntry('pages', 'blog'))!;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={blogPage.data.title} href={new URL('/rss.xml', Astro.site)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {preloadImages.map(image => <link rel="preload" href={image.href} as="image" type={image.type} fetchpriority="high" />)}
+    {preloadImages.map(image => <link rel="preload" href={image.href} as="image" type={image.type} imagesrcset={image.srcset} imagesizes={image.sizes} fetchpriority="high" />)}
     <meta name="theme-color" content="#F6F3EC" />
     <meta property="og:title" content={title || site.name} />
     <meta property="og:description" content={description} />
@@ -46,6 +56,7 @@ const blogPage = (await getEntry('pages', 'blog'))!;
     <meta name="twitter:title" content={title || site.name} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
+    {person && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
     <ClientRouter fallback="animate" />
   </head>
   <body class:list={{ 'home-page': current === '/', 'blog-index': current === '/blog/' }}>

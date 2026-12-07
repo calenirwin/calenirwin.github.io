@@ -5,6 +5,7 @@ import Graph from './Graph';
 import Plate from '@/components/world/Plate';
 import Sigil from '@/components/world/Sigil';
 import { crumbPlate, trailPlate } from '@/lib/world';
+import { hasApi } from '../../lib/api';
 import {
   KIND_LABEL, branch, byDay, feedsFor, layout, merge, timeline,
   type Item, type Placed, type Trail,
@@ -243,6 +244,7 @@ export default function BreadcrumbsApp({ trail, placed, items: snapshot, snapsho
 }
 
 async function fetchFeed(ids: string[]): Promise<{ items: Item[]; fetchedAt: string } | null> {
+  if (!hasApi) return null;
   try {
     const r = await fetch(`/api/breadcrumbs/feed?ids=${encodeURIComponent(ids.join(','))}`, { headers: { accept: 'application/json' } });
     if (!r.ok || !r.headers.get('content-type')?.includes('json')) return null;

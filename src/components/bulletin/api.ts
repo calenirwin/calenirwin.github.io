@@ -1,6 +1,7 @@
 // Browser client for the Bulletin routes of the API Worker.
 import type { TLAssetStore } from 'tldraw';
 import type { PublicItem } from './model';
+import { hasApi } from '../../lib/api';
 
 export interface LoadedDocument {
   snapshot: unknown | null;
@@ -15,6 +16,8 @@ export class BulletinApiError extends Error {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // No API on this host (GitHub Pages): answer like the host would, without the request.
+  if (!hasApi) throw new BulletinApiError(404, 'No API on this host', 'No API on this host');
   const res = await fetch(path, { credentials: 'same-origin', ...init });
   const text = await res.text();
   const body = text ? safeJson(text) : null;

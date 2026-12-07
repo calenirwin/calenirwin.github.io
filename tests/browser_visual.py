@@ -28,7 +28,6 @@ with sync_playwright() as p:
         for route in [
             "",
             "blog/",
-            "blog/building-this-portfolio-with-codex/",
             "projects/",
             "projects/hnefatafl/",
             "about/",

@@ -32,6 +32,8 @@ export default function HeroArt() {
     <motion.div className="hero-art" style={still ? undefined : { y: sink }}>
       <motion.img
         src="/images/albion-landscape.webp"
+        srcSet="/images/albion-landscape-560.webp 560w, /images/albion-landscape-840.webp 840w, /images/albion-landscape.webp 1122w"
+        sizes="(max-width: 740px) min(calc(100vw - 40px), 340px), min(42vw, 500px)"
         alt=""
         width={1122}
         height={1402}

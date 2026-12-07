@@ -21,7 +21,9 @@ const { Content } = await render(page);
       <h1>{page.data.title}</h1>
       <div class="prose intro"><Content /></div>
       <div class="hero-actions">
-        <a class={buttonVariants({ size: 'lg' })} href="/blog/">Read the blog <Arrow /></a>
+        {posts.length > 0
+          ? <a class={buttonVariants({ size: 'lg' })} href="/blog/">Read the blog <Arrow /></a>
+          : <a class={buttonVariants({ size: 'lg' })} href="/studio/">Explore the studio <Arrow /></a>}
         <a class={buttonVariants({ size: 'lg', variant: 'outline' })} href="/projects/">See projects</a>
       </div>
     </div>

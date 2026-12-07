@@ -28,6 +28,8 @@ pages and React islands:
 - Imagery follows docs/IMAGERY.md: free Unsplash photos shown in the Albion duotone
   (deep to mist or sand, with grain) and generated Go-board sigils for people. No
   likenesses of real people and no AI-generated images.
+- `src/lib/api.ts` (`hasApi`) is true in dev and when the build sets `PUBLIC_SITE_API=true`
+  (the Cloudflare workflows do). The GitHub Pages build skips every `/api` request.
 - Apps degrade without their setup: the chat widget stays hidden, the public Bulletin and
   the private board show a resting state when there is no API (GitHub Pages) or no tldraw
   licence on a production host, and Breadcrumbs renders from content without a feed snapshot.

@@ -14,6 +14,8 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # Bulletin editor licence, embedded in the page at build time (docs/BULLETIN.md).
       PUBLIC_TLDRAW_LICENSE_KEY: ${{ secrets.PUBLIC_TLDRAW_LICENSE_KEY }}
+      # This build runs next to the API Worker (src/lib/api.ts); the Pages build does not.
+      PUBLIC_SITE_API: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
