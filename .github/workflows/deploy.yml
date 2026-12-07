@@ -21,6 +21,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run type-check
+      # Real feed items for Breadcrumbs, baked into the static pages; never fails the build.
+      - run: npm run breadcrumbs:snapshot
       - run: npm test
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

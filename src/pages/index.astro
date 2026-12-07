@@ -1,7 +1,16 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import HeroArt from '../components/HeroArt';
+import { buttonVariants } from '../components/ui/button';
+import Arrow from '../components/Arrow.astro';
 import site from '../../content/settings.json';
+import PostList from '../components/PostList.astro';
+import StudioCard from '../components/studio/StudioCard.astro';
+import ChatStatus from '../components/studio/ChatStatus.astro';
+import { publishedPosts } from '../lib/content';
+import { studioApps } from '../lib/studio';
+const posts = (await publishedPosts()).slice(0, 3);
 const page = (await getEntry('pages', 'home'))!;
 const { Content } = await render(page);
 ---
@@ -11,15 +20,39 @@ const { Content } = await render(page);
       <p class="eyebrow role-label">{site.role}</p>
       <h1>{page.data.title}</h1>
       <div class="prose intro"><Content /></div>
+      <div class="hero-actions">
+        {posts.length > 0
+          ? <a class={buttonVariants({ size: 'lg' })} href="/blog/">Read the blog <Arrow /></a>
+          : <a class={buttonVariants({ size: 'lg' })} href="/studio/">Explore the studio <Arrow /></a>}
+        <a class={buttonVariants({ size: 'lg', variant: 'outline' })} href="/projects/">See projects</a>
+      </div>
     </div>
     <figure class="hero-landscape" aria-hidden="true">
-      <img
-        src="/images/albion-landscape.webp"
-        alt=""
-        width="1122"
-        height="1402"
-        fetchpriority="high"
-      />
+      <HeroArt client:load />
     </figure>
+    <a class="scroll-cue" href="#studio" aria-label="Scroll to the studio"><span></span></a>
   </section>
+
+  <section class="home-section wrap" id="studio" aria-labelledby="home-studio">
+    <header class="home-section-header reveal">
+      <p class="eyebrow">Studio</p>
+      <h2 id="home-studio">Small things, made here</h2>
+      <a class="quiet-link" href="/studio/">All of the studio <Arrow /></a>
+    </header>
+    <div class="studio-grid">
+      {studioApps.map(app => <StudioCard app={app} compact headingLevel="h3" />)}
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="home-section wrap" aria-labelledby="home-writing">
+      <header class="home-section-header reveal">
+        <p class="eyebrow">Writing</p>
+        <h2 id="home-writing">Lately</h2>
+        <a class="quiet-link" href="/blog/">Every post <Arrow /></a>
+      </header>
+      <PostList posts={posts} />
+    </section>
+  )}
 </Base>
+<ChatStatus />

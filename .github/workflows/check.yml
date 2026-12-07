@@ -9,6 +9,13 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Bulletin editor licence, embedded in the page at build time (docs/BULLETIN.md).
+      PUBLIC_TLDRAW_LICENSE_KEY: ${{ secrets.PUBLIC_TLDRAW_LICENSE_KEY }}
+      # This build runs next to the API Worker (src/lib/api.ts); the Pages build does not.
+      PUBLIC_SITE_API: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,7 +23,17 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: api
+      - run: cargo test --locked
+        working-directory: api
       - run: npm run type-check
+      # Real feed items for Breadcrumbs, baked into the static pages; never fails the build.
+      - run: npm run breadcrumbs:snapshot
       - run: npm test
       - uses: actions/setup-python@v5
         with:
@@ -36,3 +53,25 @@ jobs:
           name: portfolio-static-preview
           path: dist/
           retention-days: 14
+      # Preview on Cloudflare once the account token is configured; skipped until then.
+      - name: Upload Cloudflare preview
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          set -o pipefail
+          npx wrangler whoami  # account and token scopes, for diagnosing failed uploads
+          upload() { npx wrangler versions upload --preview-alias pr-${{ github.event.pull_request.number }} 2>&1 | tee wrangler-upload.log; }
+          # Preview versions need the Worker to exist; the very first run creates it on workers.dev only.
+          upload || true
+          # A new Durable Object migration can only be applied by `wrangler deploy` (production),
+          # so a PR that adds one gets its first preview after the migration reaches main.
+          if grep -q 'pending Durable Object migration' wrangler-upload.log; then
+            msg="No Cloudflare preview: this PR adds a Durable Object migration, which only a production deploy can apply. Previews resume once it is on main."
+            echo "::warning::$msg"; echo "$msg" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if grep -q 'does not yet exist' wrangler-upload.log; then
+            npx wrangler deploy
+            upload
+          fi
+          url=$(grep -oE 'https://pr-[0-9]+-[^ ]+\.workers\.dev' wrangler-upload.log | head -1)
+          if [ -z "$url" ]; then echo "No preview URL in the upload output" >&2; exit 1; fi
+          echo "Cloudflare preview: $url" >> "$GITHUB_STEP_SUMMARY"

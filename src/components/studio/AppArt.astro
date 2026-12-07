@@ -1,0 +1,41 @@
+---
+// Decorative, CSS-animated artwork for each studio app. Still under reduced motion.
+import { edgePath, layout } from '../../lib/breadcrumbs';
+import { OWNER, trails } from '../../lib/breadcrumbs-data';
+import type { StudioApp } from '../../lib/studio';
+interface Props { app: StudioApp['id']; compact?: boolean }
+const { app, compact = false } = Astro.props;
+const trail = app === 'breadcrumbs' ? (await trails()).find(t => t.handle === OWNER) : undefined;
+const nodes = trail ? layout(trail, 480, 320) : [];
+const byId = new Map(nodes.map(n => [n.id, n]));
+const edges = trail ? trail.edges.filter(([a, b]) => byId.has(a) && byId.has(b)).map(([a, b]) => edgePath(byId.get(a)!, byId.get(b)!)) : [];
+// One walked path through the graph, drawn as a travelling dotted line.
+const walk = edges.slice(0, 4);
+---
+<div class:list={['app-art', `app-art-${app}`, { compact }]} aria-hidden="true">
+  <span class="app-art-glow"></span>
+  {app === 'breadcrumbs' && (
+    <svg viewBox="0 0 480 320" class="art-graph">
+      <g class="art-edges">{edges.map(d => <path d={d} />)}</g>
+      <g class="art-walk">{walk.map((d, i) => <path d={d} style={`--i:${i}`} />)}</g>
+      <g class="art-nodes">{nodes.map((n, i) => (
+        <circle cx={n.x} cy={n.y} r={n.kind === 'topic' ? 10 : 5} data-kind={n.kind} style={`--i:${i % 7}`} />
+      ))}</g>
+    </svg>
+  )}
+  {app === 'bulletin' && (
+    <div class="art-board">
+      <span class="art-note art-note-a"><i></i><i></i><i></i></span>
+      <span class="art-note art-note-b"><b>“</b><i></i><i></i></span>
+      <span class="art-note art-note-c"><span class="art-photo"></span></span>
+      <span class="art-note art-note-d"><i></i><i></i></span>
+    </div>
+  )}
+  {app === 'assistant' && (
+    <div class="art-chat">
+      <span class="art-bubble art-bubble-in"><i></i><i></i></span>
+      <span class="art-bubble art-bubble-out"><i></i></span>
+      <span class="art-bubble art-bubble-in art-typing"><em></em><em></em><em></em></span>
+    </div>
+  )}
+</div>

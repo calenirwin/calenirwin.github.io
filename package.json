@@ -11,22 +11,41 @@
     "build": "astro build",
     "preview": "astro preview --host 127.0.0.1",
     "type-check": "astro check",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "breadcrumbs:snapshot": "node scripts/breadcrumbs-snapshot.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.0",
     "@astrojs/mdx": "8.0.3",
+    "@astrojs/react": "^7.1.9",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.4",
     "@fontsource/cormorant-garamond": "5.3.0",
     "@fontsource/inter": "5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tldraw/assets": "^5.7.0",
     "astro": "7.3.8",
-    "rehype-sanitize": "^6.0.0"
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "d3-force": "^3.0.1",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
+    "radix-ui": "^1.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-sanitize": "^6.0.0",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "tldraw": "^5.7.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",
+    "@types/d3-force": "^3.0.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "fast-xml-parser": "5.11.2",
     "typescript": "^5.9.3",
+    "wrangler": "^4.171.0",
     "yaml": "^2.8.1"
   }
 }

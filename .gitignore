@@ -10,3 +10,10 @@ out/
 *.tsbuildinfo
 
 .visual-evidence/
+.wrangler/
+
+# Rust API Worker
+api/target/
+api/build/
+.dev.vars
+src/data/breadcrumbs-snapshot.json

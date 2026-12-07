@@ -1,0 +1,6 @@
+---
+import TrailPage from '../../components/breadcrumbs/TrailPage.astro';
+import { OWNER, trails } from '../../lib/breadcrumbs-data';
+const trail = (await trails()).find(t => t.handle === OWNER)!;
+---
+<TrailPage trail={trail} />

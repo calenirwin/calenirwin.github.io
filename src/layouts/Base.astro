@@ -5,17 +5,27 @@ import '@fontsource/cormorant-garamond/400-italic.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import { ClientRouter } from 'astro:transitions';
-import '../styles/global.css';
-import '../styles/surfaces.css';
+import ChatAssistant from '../components/ChatAssistant';
+import '../styles/albion.css';
 import site from '../../content/settings.json';
 import { getEntry } from 'astro:content';
-interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string }[]; }
+interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; }
 const { title, description = site.description, article, preloadImages = [] } = Astro.props;
 const current = Astro.url.pathname;
 const canonical = new URL(current, Astro.site);
 const socialImage = new URL('/images/calen-irwin-social.png', Astro.site);
-const links = [['Blog', '/blog/'], ['Projects', '/projects/'], ['About', '/about/'], ['CV', '/cv/']];
+const links = [['Blog', '/blog/'], ['Projects', '/projects/'], ['Studio', '/studio/'], ['About', '/about/'], ['CV', '/cv/']];
 const blogPage = (await getEntry('pages', 'blog'))!;
+// Structured data for search engines: who the site is about, on the home page only.
+const person = current === '/' ? {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: Astro.site?.toString(),
+  image: socialImage.toString(),
+  sameAs: [site.github, site.linkedin].filter(Boolean),
+} : null;
 ---
 <!doctype html>
 <html lang="en">
@@ -28,9 +38,8 @@ const blogPage = (await getEntry('pages', 'blog'))!;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={blogPage.data.title} href={new URL('/rss.xml', Astro.site)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    {preloadImages.map(image => <link rel="preload" href={image.href} as="image" type={image.type} fetchpriority="high" />)}
-    <link rel="stylesheet" href="/images/atmosphere/daylight.css" />
-    <meta name="theme-color" content="#F3F0E8" />
+    {preloadImages.map(image => <link rel="preload" href={image.href} as="image" type={image.type} imagesrcset={image.srcset} imagesizes={image.sizes} fetchpriority="high" />)}
+    <meta name="theme-color" content="#F6F3EC" />
     <meta property="og:title" content={title || site.name} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
@@ -47,13 +56,14 @@ const blogPage = (await getEntry('pages', 'blog'))!;
     <meta name="twitter:title" content={title || site.name} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
+    {person && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
     <ClientRouter fallback="animate" />
   </head>
   <body class:list={{ 'home-page': current === '/', 'blog-index': current === '/blog/' }}>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class:list={['site-header', 'wrap', { 'home-header': current === '/' }]}>
       {current !== '/' && <a class="wordmark" href="/" aria-label={`${site.name}, home`}>{site.name}</a>}
-      <nav aria-label="Main navigation">{links.map(([label, href]) => <a href={href} aria-current={current === href ? 'page' : current.startsWith(href) ? 'location' : undefined}>{label}</a>)}</nav>
+      <nav class="site-nav" aria-label="Main navigation">{links.map(([label, href]) => <a href={href} aria-current={current === href ? 'page' : current.startsWith(href) ? 'location' : undefined}>{label}</a>)}</nav>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer wrap">
@@ -67,5 +77,6 @@ const blogPage = (await getEntry('pages', 'blog'))!;
         </a>}
       </div>
     </footer>
+    <ChatAssistant client:idle transition:persist="chat-assistant" />
   </body>
 </html>

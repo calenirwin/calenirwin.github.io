@@ -1,5 +1,38 @@
 # Albion
 
+## Albion 2 (December 2026)
+
+Albion 2 keeps the Albion palette and original art, and makes it one system for Astro
+pages and React islands:
+
+- [`src/styles/tokens.css`](../src/styles/tokens.css) holds the colour roles (paper,
+  surface, ink, deep, muted, sand, mist), type, radius and motion tokens.
+- [`src/styles/albion.css`](../src/styles/albion.css) imports Tailwind CSS v4, maps the
+  tokens onto Tailwind's theme and shadcn/ui variables, and styles the site's components.
+- shadcn/ui components live in `src/components/ui/` (configured in `components.json`).
+  In `.astro` files, style links with `buttonVariants()` instead of `<Button asChild>`,
+  because Astro passes children to React as static HTML.
+- Motion is used only inside islands. `HeroArt.tsx` gives the home landscape pointer and
+  scroll parallax and a drifting band of mist, and renders still under reduced motion.
+- Page transitions use Astro's ClientRouter; post and project titles morph between list
+  and detail pages through `transition:name`. Lists reveal on scroll with CSS
+  scroll-driven animation where supported. All motion is off under reduced motion.
+
+- The home page continues past the hero into the studio and the latest writing. `/studio/`
+  indexes the site's apps (`src/lib/studio.ts`); each card has CSS-animated artwork
+  (`src/components/studio/AppArt.astro`). The assistant card reads the chat config and
+  opens the widget with a `chat:open` window event, or shows "Opening soon" without an API.
+- App stylesheets (`breadcrumbs.css`, `bulletin.css`) start with
+  `@layer theme, base, components, utilities;` because Vite may link them before the shared
+  albion.css chunk, which would otherwise let Tailwind's preflight override them.
+- `src/lib/api.ts` (`hasApi`) is true in dev and when the build sets `PUBLIC_SITE_API=true`
+  (the Cloudflare workflows do). The GitHub Pages build skips every `/api` request.
+- Apps degrade without their setup: the chat widget stays hidden, the public Bulletin and
+  the private board show a resting state when there is no API (GitHub Pages) or no tldraw
+  licence on a production host, and Breadcrumbs renders from content without a feed snapshot.
+
+The notes below describe the original Albion foundation; where they disagree, Albion 2 wins.
+
 Design reference: the Albion project conversation “Update Albion design system”. Albion is an evolving design reference, not a settled brand. The site name remains Calen Irwin.
 
 - Sand #D8CDAA: canvas.
