@@ -34,7 +34,6 @@ with sync_playwright() as p:
             "cv/",
             "breadcrumbs/",
             "breadcrumbs/patchbay/",
-            "studio/",
             "bulletin/",
         ]:
             page.goto(BASE + "/" + route)
@@ -49,55 +48,43 @@ with sync_playwright() as p:
                 ),
                 full_page=True,
             )
+        # Projects are rows: each one is a plain link that the keyboard can follow.
         page.goto(BASE + "/projects/")
-        link = page.locator("[data-project-dialog]").first
+        assert page.locator(".row").count() >= 3
+        link = page.locator('.row[href="/projects/hnefatafl/"]')
         link.focus()
         page.keyboard.press("Enter")
-        dialog = page.locator("dialog[open]")
-        assert dialog.count() == 1
-        assert page.locator(".dialog-close").evaluate("(e)=>e===document.activeElement")
-        page.keyboard.press("Shift+Tab")
-        assert dialog.locator("a").last.evaluate("(e)=>e===document.activeElement")
-        page.keyboard.press("Tab")
-        assert page.locator(".dialog-close").evaluate("(e)=>e===document.activeElement")
-        for _ in range(8):
-            page.keyboard.press("Tab")
-            assert page.evaluate("!!document.activeElement.closest('dialog')")
-        assert dialog.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        page.screenshot(path=str(OUT / f"project-dialog-{w}.png"), full_page=False)
-        page.keyboard.press("Escape")
-        assert page.locator("dialog[open]").count() == 0
-        assert link.evaluate("(e)=>e===document.activeElement")
-        link.click()
-        page.locator(".dialog-close").click()
-        assert link.evaluate("(e)=>e===document.activeElement")
-        link.click()
-        page.mouse.click(2, 2)
-        assert page.locator("dialog[open]").count() == 0
+        page.wait_for_url("**/projects/hnefatafl/")
+        assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
         page.goto(BASE + "/")
         page.keyboard.press("Tab")
         page.keyboard.press("Enter")
         assert page.locator("#main").evaluate("(e)=>e===document.activeElement")
         page.emulate_media(reduced_motion="reduce")
+        # Home is the name, the sky and four links; reduced motion stills the page headers.
+        assert page.locator(".home-nav a").count() == 4
+        assert page.locator(".site-header").count() == 0
+        page.goto(BASE + "/blog/")
         assert (
-            page.locator(".hero h1").evaluate("(e)=>getComputedStyle(e).animationName")
+            page.locator(".index-header").evaluate("(e)=>getComputedStyle(e).animationName")
             == "none"
         )
         assert not errors, errors
         report.append(
             {
                 "width": w,
-                "portfolio": "routes, overflow, skip focus, dialog keyboard wrap/Escape/close/backdrop/restore, verified links, reduced motion passed",
+                "portfolio": "routes, overflow, skip focus, project rows by keyboard, verified links, reduced motion passed",
                 "pageErrors": errors,
             }
         )
         page.close()
     page = b.new_page(java_script_enabled=False)
     page.goto(BASE + "/projects/")
-    page.locator(".project-card").click()
+    page.locator('.row[href="/projects/hnefatafl/"]').click()
     assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
-    report.append({"noJavaScript": "project direct route and destination links passed"})
+    page.goto(BASE + "/")
+    assert page.locator(".home-sun").is_visible()
+    report.append({"noJavaScript": "project rows, destination links and the still home sun passed"})
     b.close()
 (OUT / "portfolio-qa.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report, indent=2))

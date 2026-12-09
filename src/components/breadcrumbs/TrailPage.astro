@@ -18,7 +18,7 @@ const href = (t: Trail) => (t.handle === OWNER ? '/breadcrumbs/' : `/breadcrumbs
 <Base title={home ? 'Breadcrumbs' : `${trail.name} · Breadcrumbs`} description={home ? 'An antisocial network: no posts, just a map of what someone follows and a quiet feed built from it.' : trail.blurb}>
   <section class="bc-page wrap">
     <header class="bc-header">
-      <p class="eyebrow">{home ? 'Studio · Breadcrumbs' : <><a href="/breadcrumbs/">Breadcrumbs</a> · {trail.sample ? 'Sample trail' : 'Trail'}</>}</p>
+      <p class="eyebrow">{home ? 'Breadcrumbs' : <><a href="/breadcrumbs/">Breadcrumbs</a> · {trail.sample ? 'Sample trail' : 'Trail'}</>}</p>
       <h1>{home ? 'Breadcrumbs' : trail.name}</h1>
       <p class="page-deck">{home ? 'An antisocial network. Nobody posts here: each trail is a map of what someone follows, and a calm feed built from it. Walk a trail, take a branch, grow your own.' : trail.blurb}</p>
     </header>

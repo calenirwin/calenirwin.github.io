@@ -89,7 +89,7 @@ function NotOpenYet() {
     <div className="bulletin-public-message bulletin-resting">
       <p className="bulletin-empty-title">Not open yet.</p>
       <p>The private board switches on once its storage and sign-in are set up.</p>
-      <p><a href="/bulletin/">See the public view</a> or <a href="/studio/">back to the studio</a>.</p>
+      <p><a href="/bulletin/">See the public view</a> or <a href="/projects/">back to projects</a>.</p>
     </div>
   );
 }

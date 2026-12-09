@@ -161,7 +161,7 @@ export default function ChatAssistant() {
       });
   }, []);
 
-  // Other parts of the site (the studio page) can open the panel with `chat:open`.
+  // Other parts of the site (any page) can open the panel with `chat:open`.
   useEffect(() => {
     if (!config?.enabled) return;
     const openChat = () => setOpen(true);

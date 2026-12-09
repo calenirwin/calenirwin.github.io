@@ -1,5 +1,23 @@
 # Albion
 
+## The current look (December 2026)
+
+Where this section and the ones below disagree, this one wins.
+
+- Restraint first: one moment per page, few words, no invented copy.
+- Colour: burgundy `#4B0F1F` and chalk `#F6EEE8`, with sky `#BBDDF2` as the accent and
+  moss only for the "Now" status. Day (chalk ground) is the default; `night` on `<html>`
+  (the `night` prop of `Base.astro`) puts the same roles on burgundy. Home and Projects are night.
+- Type: Inter Tight, 400 and 500. One family; `--serif` is an alias of `--sans`.
+- Mark: the half sun (`src/components/Mark.astro`, `public/favicon.svg`).
+- Texture: the halftone sun and a receding field of small crosses, after the scattered
+  crosses on King Pellinore's arms. One texture at a time.
+- Home has no top navigation: the name, the sky (a canvas drawn in `src/pages/index.astro`,
+  still under reduced motion, a plain half disc without JavaScript) and four links.
+- Projects lists the site's apps (`src/lib/apps.ts`, "Now") and the written-up projects
+  ("Once") as rows. The studio page is gone.
+- Older component styles that are no longer used remain in `albion.css` until a cleanup pass.
+
 ## Albion 2 (December 2026)
 
 Albion 2 keeps the Albion palette and original art, and makes it one system for Astro
@@ -21,10 +39,6 @@ pages and React islands:
   and detail pages through `transition:name`. Lists reveal on scroll with CSS
   scroll-driven animation where supported. All motion is off under reduced motion.
 
-- The home page continues past the hero into the studio and the latest writing. `/studio/`
-  indexes the site's apps (`src/lib/studio.ts`); each card has CSS-animated artwork
-  (`src/components/studio/AppArt.astro`). The assistant card reads the chat config and
-  opens the widget with a `chat:open` window event, or shows "Opening soon" without an API.
 - App stylesheets (`breadcrumbs.css`, `bulletin.css`) start with
   `@layer theme, base, components, utilities;` because Vite may link them before the shared
   albion.css chunk, which would otherwise let Tailwind's preflight override them.

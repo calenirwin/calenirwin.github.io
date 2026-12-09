@@ -32,8 +32,8 @@ There are two places for keys:
 3. **`CHAT_SESSION_SECRET`**: nothing to do. The Cloudflare deploy creates a random one the
    first time and never prints it.
 
-Once the Anthropic and Turnstile keys are set, the chat appears on the Cloudflare site
-(calenirwin.calen-irwin.workers.dev) and the Studio card shows "Online now".
+Once the Anthropic and Turnstile keys are set, the chat button appears on the Cloudflare site
+(calenirwin.calen-irwin.workers.dev).
 
 ## Optional chat tools
 
