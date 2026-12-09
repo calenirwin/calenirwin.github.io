@@ -73,4 +73,8 @@ jobs:
           curl -fsS --retry 5 --retry-all-errors "$base/api/health"
           chat=$(curl -fsS --retry 5 --retry-all-errors "$base/api/chat/config")
           echo "Chat config: $chat"
+          # Names only (never values), to see which keys the Worker has as secrets.
+          names=$(npx wrangler secret list --format json | grep -o '"name": *"[A-Z_]*"' | cut -d'"' -f4 | sort | tr '\n' ' ')
+          echo "Worker secrets: $names"
+          echo "Worker secrets: $names" >> "$GITHUB_STEP_SUMMARY"
           { echo "Worker health: ok"; echo "Chat config: \`$chat\`"; } >> "$GITHUB_STEP_SUMMARY"
