@@ -92,6 +92,7 @@ content:
     fields:
       - { name: title, label: Heading, type: string, required: true }
       - { name: description, label: Search description, type: text }
+      - { name: marks, label: Marks (names that pass along the home page), type: string, list: true }
       - { name: body, label: Introduction, type: rich-text, options: { format: markdown, media: images } }
   - name: blog_page
     label: Blog introduction

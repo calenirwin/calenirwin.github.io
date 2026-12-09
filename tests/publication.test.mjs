@@ -57,8 +57,8 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.match(article, /src="\/favicon.svg"/);
     assert.doesNotMatch(article, /UNSAFE_SCRIPT/);
     assert.match(read('dist/blog/verification-mdx/index.html'), /The answer is 42/);
-    // Home is only the name, the sky and three links: no posts, and never drafts.
-    assert.match(read('dist/index.html'), /class="home-nav"/);
+    // Home is the intro, the field and the marks: no posts, and never drafts.
+    assert.match(read('dist/index.html'), /class="home-lead"/);
     assert.doesNotMatch(read('dist/index.html'), /DRAFT_SENTINEL_724/);
     assert.match(read('dist/blog/index.html'), /Published fixture/);
     const feed = xml('dist/rss.xml').rss.channel;

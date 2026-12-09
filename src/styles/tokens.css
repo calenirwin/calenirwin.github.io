@@ -1,17 +1,17 @@
 /* Tokens: the single source for the site, Tailwind's theme and shadcn/ui.
    Related apps can copy this file and keep the colour roles. */
 :root {
-  /* Colour roles (day): burgundy ink on chalk, sky for accents */
-  --paper: #F6EEE8;   /* page ground */
-  --surface: #FBF7F3; /* cards, reading surfaces */
-  --ink: #4B0F1F;     /* text */
-  --deep: #4B0F1F;    /* primary actions, artwork ground */
-  --muted: #791E35;   /* secondary text */
-  --sand: #EADCD2;    /* warm accent, code */
+  /* Colour roles: one ground for every page. Chalk and sky on burgundy. */
+  --paper: #4B0F1F;   /* page ground */
+  --surface: #5A1629; /* cards, reading surfaces */
+  --ink: #F6EEE8;     /* text */
+  --deep: #BBDDF2;    /* primary actions, artwork ground */
+  --muted: #EDB2BA;   /* secondary text */
+  --sand: #791E35;    /* warm accent, code */
   --mist: #BBDDF2;    /* cool accent, tags, glow */
-  --now: #2F5831;     /* the one status colour: live work */
+  --now: #99CE9A;     /* the one status colour: live work */
   --line: color-mix(in srgb, var(--ink) 16%, transparent);
-  --shadow: 0 24px 60px -28px #35061240;
+  --shadow: 0 24px 60px -28px #00000066;
 
   /* Type: one family */
   --sans: 'Inter Tight', system-ui, sans-serif;
@@ -30,17 +30,4 @@
   --target-size: 44px;
   --focus-width: 2px;
   --focus-offset: 4px;
-}
-
-/* Night: the same roles on burgundy. Set on <html> by the home and projects pages. */
-:root.night {
-  --paper: #4B0F1F;
-  --surface: #5A1629;
-  --ink: #F6EEE8;
-  --deep: #BBDDF2;
-  --muted: #EDB2BA;
-  --sand: #791E35;
-  --mist: #BBDDF2;
-  --now: #99CE9A;
-  --shadow: 0 24px 60px -28px #00000066;
 }
