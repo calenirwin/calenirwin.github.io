@@ -21,8 +21,8 @@
   },
   "observability": { "enabled": true },
 
-  // ---- Shared storage (Bulletin, Breadcrumbs). Wrangler creates the database and
-  // bucket on the first deploy if they do not exist yet.
+  // ---- Shared storage (Bulletin, Breadcrumbs). Wrangler creates the D1 database on deploy;
+  // the Cloudflare workflow creates the R2 bucket if it is missing.
   "d1_databases": [
     { "binding": "DB", "database_name": "calenirwin", "migrations_dir": "api/migrations" }
   ],

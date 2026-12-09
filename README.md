@@ -39,6 +39,8 @@ The portfolio describes and links to projects; implementation remains in its own
 See [Editing with Pages CMS](docs/EDITING.md) for activation and mobile writing, and [Albion](docs/ALBION.md) for design tokens. The existing article and previous copy are saved locally outside this site as a migration backup.
 
 See [Project status](docs/STATUS.md) for the environment assessment and prioritized next steps.
+
+Every key the site and its apps use, and where each one goes, is in the [setup checklist](docs/SETUP.md).
 The [writing plan](docs/WRITING.md) describes a two-week rhythm and the next unpublished draft.
 
 ## Subscribe and discover

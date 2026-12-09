@@ -45,6 +45,10 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
       - run: npm test
         if: env.CLOUDFLARE_API_TOKEN != ''
+      # Wrangler creates the D1 database on deploy but not the R2 bucket; make it once.
+      - name: Ensure the R2 media bucket exists
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler r2 bucket info calenirwin-media >/dev/null 2>&1 || npx wrangler r2 bucket create calenirwin-media
       - run: npx wrangler deploy
         if: env.CLOUDFLARE_API_TOKEN != ''
       # Bulletin and later app schemas; a no-op when nothing is new.
