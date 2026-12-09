@@ -18,7 +18,7 @@ There are two places for keys:
 | --- | --- | --- |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub secret | Cloudflare deploys and PR previews. The token needs Workers Scripts, D1 and R2 edit. |
 | `PUBLIC_TLDRAW_LICENSE_KEY` | GitHub secret | The private Bulletin editor in production |
-| `UNSPLASH_ACCESS_KEY` | GitHub secret | Real photos in the image world. After adding it, run Actions → Resolve image world → Run workflow on `main`, or let the next imagery PR run it. |
+| `UNSPLASH_ACCESS_KEY` | GitHub secret | Real photos in the image world. The Resolve image world workflow runs by itself on PRs that change the imagery manifest. |
 
 ## Chat (needed to switch it on)
 
