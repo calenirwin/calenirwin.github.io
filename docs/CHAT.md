@@ -46,7 +46,7 @@ same secrets. The chat stays hidden until the first four are set.
 | `ANTHROPIC_API_KEY` | A key from console.anthropic.com. Also set a monthly spend limit there as a second net. |
 | `TURNSTILE_SITE_KEY` | Cloudflare dashboard > Turnstile > Add widget (Managed or Invisible), hostnames `calenirwin.com` and `calen-irwin.workers.dev`. The site key is public, so it may be a plain variable instead. |
 | `TURNSTILE_SECRET_KEY` | The same widget's secret key. |
-| `CHAT_SESSION_SECRET` | Any long random string, for example `openssl rand -base64 32`. |
+| `CHAT_SESSION_SECRET` | Created automatically by the Cloudflare deploy workflow the first time (random, never printed). Delete it to rotate. |
 | `CALE_EMAIL` | Enables the email tool. Must be a verified destination address in Email Routing. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` | Enable booking (all three). |
 

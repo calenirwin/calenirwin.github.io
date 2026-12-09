@@ -51,6 +51,17 @@ jobs:
         run: scripts/ensure-r2.sh
       - run: npx wrangler deploy
         if: env.CLOUDFLARE_API_TOKEN != ''
+      # The chat's cookie-signing key is just a random string, so CI makes one the first
+      # time and never prints it. Rotate by deleting it in the dashboard; the next deploy makes a new one.
+      - name: Ensure CHAT_SESSION_SECRET exists
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          secrets=$(npx wrangler secret list --format json)
+          if grep -q '"CHAT_SESSION_SECRET"' <<<"$secrets"; then
+            echo "CHAT_SESSION_SECRET already set."
+          else
+            openssl rand -base64 48 | tr -d '\n' | npx wrangler secret put CHAT_SESSION_SECRET
+          fi
       # Bulletin and later app schemas; a no-op when nothing is new.
       - run: npx wrangler d1 migrations apply DB --remote
         if: env.CLOUDFLARE_API_TOKEN != ''

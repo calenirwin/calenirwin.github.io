@@ -29,10 +29,10 @@ There are two places for keys:
    hostnames `calenirwin.com` and `calen-irwin.workers.dev`. Then add:
    - **`TURNSTILE_SITE_KEY`** (Worker secret, or a plain variable since it is public)
    - **`TURNSTILE_SECRET_KEY`** (Worker secret)
-3. **`CHAT_SESSION_SECRET`** (Worker secret): any long random string, for example the output
-   of `openssl rand -base64 32`.
+3. **`CHAT_SESSION_SECRET`**: nothing to do. The Cloudflare deploy creates a random one the
+   first time and never prints it.
 
-Once these four are set, the chat appears on the Cloudflare site
+Once the Anthropic and Turnstile keys are set, the chat appears on the Cloudflare site
 (calenirwin.calen-irwin.workers.dev) and the Studio card shows "Online now".
 
 ## Optional chat tools
