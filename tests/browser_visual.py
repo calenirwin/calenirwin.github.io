@@ -31,6 +31,7 @@ with sync_playwright() as p:
             "projects/",
             "projects/hnefatafl/",
             "about/",
+            "cv/",
             "breadcrumbs/",
             "breadcrumbs/patchbay/",
             "bulletin/",
@@ -61,14 +62,19 @@ with sync_playwright() as p:
         assert page.locator("#main").evaluate("(e)=>e===document.activeElement")
         page.emulate_media(reduced_motion="reduce")
         # Home has the same header as every page, the intro and the marks; reduced motion stills them.
-        assert page.locator(".site-header .site-nav a").count() == 3
+        assert page.locator(".site-header .site-nav a").count() == 4
         assert page.locator(".home-lead").is_visible()
         assert (
             page.locator(".marks-track").evaluate("(e)=>getComputedStyle(e).animationName")
             == "none"
         )
         page.goto(BASE + "/bulletin/")
-        assert page.locator(".site-header .site-nav a").count() == 3
+        assert page.locator(".site-header .site-nav a").count() == 4
+        # About tells the path as a chart; every chapter is plain text and one is in focus.
+        page.goto(BASE + "/about/")
+        chapters = page.locator(".signal-chapter")
+        assert chapters.count() >= 3
+        assert page.locator(".signal-chapter[data-on]").count() == 1
         page.goto(BASE + "/blog/")
         assert (
             page.locator(".index-header").evaluate("(e)=>getComputedStyle(e).animationName")
@@ -84,6 +90,8 @@ with sync_playwright() as p:
         )
         page.close()
     page = b.new_page(java_script_enabled=False)
+    page.goto(BASE + "/about/")
+    assert page.locator(".signal-chapter h3").first.is_visible()
     page.goto(BASE + "/projects/")
     page.locator('.row[href="/projects/hnefatafl/"]').click()
     assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
