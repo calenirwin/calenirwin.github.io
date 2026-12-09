@@ -75,7 +75,7 @@ jobs:
             npx wrangler deploy
             upload
           fi
-          url=$(grep -oE 'https://pr-[0-9]+-[^ ]+\.workers\.dev' wrangler-upload.log | head -1)
+          url=$(grep -oE 'https://pr-[0-9]+-[^ ]+\.workers\.dev' wrangler-upload.log | head -1 || true)
           # Cloudflare gives no preview URL to Workers that define a Durable Object (the chat's
           # ChatBudget), so a successful upload without one is expected, not a failure.
           if [ -z "$url" ]; then
