@@ -76,5 +76,11 @@ jobs:
             upload
           fi
           url=$(grep -oE 'https://pr-[0-9]+-[^ ]+\.workers\.dev' wrangler-upload.log | head -1)
-          if [ -z "$url" ]; then echo "No preview URL in the upload output" >&2; exit 1; fi
+          # Cloudflare gives no preview URL to Workers that define a Durable Object (the chat's
+          # ChatBudget), so a successful upload without one is expected, not a failure.
+          if [ -z "$url" ]; then
+            grep -q 'Worker Version ID' wrangler-upload.log || { echo "Upload failed" >&2; exit 1; }
+            msg="Uploaded a preview version, but Cloudflare has no preview URLs for Workers with Durable Objects. Check the change on main after merge."
+            echo "::notice::$msg"; echo "$msg" >> "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
           echo "Cloudflare preview: $url" >> "$GITHUB_STEP_SUMMARY"
