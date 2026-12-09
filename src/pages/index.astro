@@ -37,7 +37,7 @@ const marks = page.data.marks;
     const sun = home.querySelector<HTMLElement>('[data-sun]');
     const lead = home.querySelector<HTMLElement>('.home-lead');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ink = getComputedStyle(home).getPropertyValue('--mist').trim() || '#BBDDF2';
+    const ink = getComputedStyle(home).getPropertyValue('--deep').trim() || '#4B0F1F';
     const pointer = { x: -999, y: -999, sx: -999, sy: -999, on: 0 };
     let ripples: { x: number; y: number; t: number }[] = [];
     let W = 0, H = 0, raf = 0, lean = 0;

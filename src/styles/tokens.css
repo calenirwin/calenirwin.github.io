@@ -1,17 +1,18 @@
 /* Tokens: the single source for the site, Tailwind's theme and shadcn/ui.
    Related apps can copy this file and keep the colour roles. */
 :root {
-  /* Colour roles: one ground for every page. Chalk and sky on burgundy. */
-  --paper: #4B0F1F;   /* page ground */
-  --surface: #5A1629; /* cards, reading surfaces */
-  --ink: #F6EEE8;     /* text */
-  --deep: #BBDDF2;    /* primary actions, artwork ground */
-  --muted: #EDB2BA;   /* secondary text */
-  --sand: #791E35;    /* warm accent, code */
-  --mist: #BBDDF2;    /* cool accent, tags, glow */
-  --now: #99CE9A;     /* the one status colour: live work */
-  --line: color-mix(in srgb, var(--ink) 16%, transparent);
-  --shadow: 0 24px 60px -28px #00000066;
+  /* Colour roles: one light ground for every page. Near-black ink on warm white;
+     burgundy is the accent, used sparingly. */
+  --paper: #FAF8F5;   /* page ground */
+  --surface: #FFFFFF; /* cards, reading surfaces */
+  --ink: #1D1517;     /* text */
+  --deep: #4B0F1F;    /* the accent: the mark, primary actions, artwork ground */
+  --muted: #5E5254;   /* secondary text */
+  --sand: #EFEAE4;    /* quiet fill, code */
+  --mist: #BBDDF2;    /* cool fill, tags */
+  --now: #2F5831;     /* the one status colour: live work */
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --shadow: 0 24px 60px -28px #1D151733;
 
   /* Type: one family */
   --sans: 'Inter Tight', system-ui, sans-serif;
