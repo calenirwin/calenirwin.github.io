@@ -66,11 +66,14 @@
   .site-nav a { display: inline-flex; align-items: center; min-height: var(--target-size); color: color-mix(in srgb, var(--ink) 62%, transparent); transition: color var(--dur-fast) var(--ease-out); }
   .site-nav a:hover, .site-nav a[aria-current] { color: var(--ink); }
 
-  /* Footer: three plain links, on the left so the chat button never sits over them. */
-  .site-footer { padding-block: 28px 36px; font-size: .9375rem; }
+  /* Footer: one quiet line under a hairline, set out like the header. */
+  .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; padding-block: 20px 28px; border-top: 1px solid var(--line); font-size: .9375rem; color: var(--muted); }
   .footer-links { display: flex; flex-wrap: wrap; gap: 0 28px; }
-  .footer-links a { display: inline-flex; align-items: center; min-height: var(--target-size); color: var(--muted); transition: color var(--dur-fast) var(--ease-out); }
+  .footer-links a { display: inline-flex; align-items: center; min-height: var(--target-size); transition: color var(--dur-fast) var(--ease-out); }
   .footer-links a:hover { color: var(--ink); }
+  /* Where the chat button is present, the line sits clear above it. */
+  body:has(.chat-assistant) .site-footer { padding-bottom: 92px; }
+  body:has(.chat-assistant) .home { --footer: 157px; }
 
   /* Shared text */
   .eyebrow { font-size: .72rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -195,9 +198,10 @@
   @keyframes world-drift { from { transform: scale(1.04) translate(-1%, 0); } to { transform: scale(1.08) translate(1%, -1%); } }
 }
 
-/* ---------- Home: a few words, a field of crosses, the half sun, a strip of marks ---------- */
+/* ---------- Home: a few words, a field of crosses, the half sun ---------- */
 @layer components {
-  .home { --header: 100px; display: flex; flex-direction: column; min-height: calc(100svh - var(--header)); }
+  /* The whole page fits one screen: the footer's hairline is the horizon the sun sits on. */
+  .home { --header: 100px; --footer: 93px; display: flex; flex-direction: column; min-height: calc(100svh - var(--header) - var(--footer)); }
   .home-page .site-header { position: relative; z-index: 1; }
   .home-sky { position: relative; flex: 1; display: flex; flex-direction: column; margin-top: calc(var(--header) * -1); padding-top: var(--header); overflow: hidden; }
   .home-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -208,13 +212,6 @@
   .home-lead a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
   .home-horizon { position: relative; display: flex; justify-content: flex-end; overflow: hidden; }
   .home-sun { display: block; width: clamp(140px, 19vw, 260px); aspect-ratio: 2 / 1; margin-right: 6%; border-radius: 999px 999px 0 0; background: var(--deep); translate: var(--lean, 0px) 0; }
-
-  /* Marks: names that pass along under the horizon. Edited in the CMS, on the Home page. */
-  .marks { overflow: hidden; border-top: 1px solid var(--line); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-  .marks-track { display: flex; width: max-content; }
-  .marks ul { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
-  .marks li { display: flex; align-items: center; min-height: 72px; font-size: clamp(1.125rem, 1.7vw, 1.5rem); letter-spacing: -.02em; white-space: nowrap; color: color-mix(in srgb, var(--ink) 78%, transparent); }
-  .marks li::after { content: ''; width: 11px; height: 11px; margin-inline: clamp(22px, 3vw, 44px); background: linear-gradient(var(--deep), var(--deep)) center / 100% 1.5px no-repeat, linear-gradient(var(--deep), var(--deep)) center / 1.5px 100% no-repeat; opacity: .55; }
 
   /* ---------- Projects: names, a status word, a way in ---------- */
   .rows { border-top: 1px solid var(--line); }
@@ -237,11 +234,9 @@
 @layer utilities {
   @media (prefers-reduced-motion: no-preference) {
     .index-header, .article-header, .about-copy, .lost-copy { animation: rise 700ms 40ms both var(--ease-out); }
-    /* Home: the words come up, the sun rises behind the horizon, the marks pass along. */
+    /* Home: the words come up and the sun rises behind the horizon. */
     .home-lead { animation: rise 900ms 200ms both var(--ease-out); }
     .home-sun { animation: sunrise 1600ms 300ms both var(--ease-out); }
-    .marks-track { animation: marks 48s linear infinite; }
-    .marks:hover .marks-track { animation-play-state: paused; }
     .row { animation: rise 700ms calc(var(--i) * 70ms) both var(--ease-out); }
 
     /* Scroll reveals, where the browser supports scroll-driven animation. */
@@ -252,7 +247,6 @@
 }
 
 @keyframes sunrise { from { transform: translateY(100%); } }
-@keyframes marks { to { transform: translateX(-50%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
 /* Page transitions (Astro's ClientRouter + View Transitions). */

@@ -15,7 +15,7 @@ const projects = defineCollection({
 const chapter = z.object({ label: z.string(), place: z.string().default(''), years: z.string().default(''), text: z.string().default('') });
 const pages = defineCollection({
   loader: glob({ pattern: '*.md', base: './content/pages' }),
-  schema: z.object({ title: z.string(), description: z.string().default(''), portrait: z.string().default(''), portraitAlt: z.string().default(''), download: z.string().default(''), marks: z.array(z.string()).default([]), chapters: z.array(chapter).default([]) }),
+  schema: z.object({ title: z.string(), description: z.string().default(''), portrait: z.string().default(''), portraitAlt: z.string().default(''), download: z.string().default(''), chapters: z.array(chapter).default([]) }),
 });
 // Breadcrumbs trails: what someone follows, never what they post. See docs/BREADCRUMBS.md.
 const crumb = z.object({

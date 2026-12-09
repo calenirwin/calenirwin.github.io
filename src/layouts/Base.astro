@@ -61,6 +61,7 @@ const person = current === '/' ? {
     <SiteHeader />
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer wrap">
+      <span>© {new Date().getFullYear()} {site.name}</span>
       <nav class="footer-links" aria-label="Elsewhere">
         {site.github && <a href={site.github}>GitHub</a>}
         {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
