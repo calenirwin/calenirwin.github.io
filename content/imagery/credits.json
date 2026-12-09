@@ -1,1 +1,58 @@
-{}
+{
+  "horizon": {
+    "unsplash": "WwLAvPeY4lo",
+    "raw": "https://images.unsplash.com/photo-1755381155600-77de07780561?ixid=M3wxMTU3NTI0fDB8MXxhbGx8fHx8fHx8fHwxNzk2NzgxMDYyfA&ixlib=rb-4.1.0",
+    "color": "#262626",
+    "photographer": "Dmytro Koplyk",
+    "username": "dkoplyk"
+  },
+  "chessboard": {
+    "unsplash": "6EHjZoAvoZc",
+    "raw": "https://images.unsplash.com/photo-1633365087123-b3f2c305769a?ixid=M3wxMTU3NTI0fDB8MXxhbGx8fHx8fHx8fHwxNzk2NzgxMDYyfA&ixlib=rb-4.1.0",
+    "color": "#260c0c",
+    "photographer": "VD Photography",
+    "username": "vdphotography"
+  },
+  "stones": {
+    "unsplash": "jZXZvw2CdqY",
+    "raw": "https://images.unsplash.com/photo-1615309662685-397ae100cb15?ixid=M3wxMTU3NTI0fDB8MXxhbGx8fHx8fHx8fHwxNzk2NzgxMDYzfA&ixlib=rb-4.1.0",
+    "color": "#c0c0c0",
+    "photographer": "Compagnons",
+    "username": "sigmund"
+  },
+  "seoul": {
+    "unsplash": "J_imzm7ed38",
+    "raw": "https://images.unsplash.com/photo-1771765674838-98ba965fc595?ixid=M3wxMTU3NTI0fDB8MXxhbGx8fHx8fHx8fHwxNzk2NzgxMDYzfA&ixlib=rb-4.1.0",
+    "color": "#40260c",
+    "photographer": "park ingyeom",
+    "username": "ingyeom_park"
+  },
+  "london": {
+    "unsplash": "7jya7iDFGtY",
+    "raw": "https://images.unsplash.com/photo-1654292541857-9d5a6d8f3ef3?ixid=M3wxMTU3NTI0fDB8MXxhbGx8fHx8fHx8fHwxNzk2NzgxMDYzfA&ixlib=rb-4.1.0",
+    "color": "#0c2640",
+    "photographer": "Leo Wallace",
+    "username": "ocuole"
+  },
+  "laboratory": {
+    "unsplash": "_9xRHrMOjeg",
+    "raw": "https://images.unsplash.com/photo-1602052577122-f73b9710adba?ixid=M3wxMTU3NTI0fDB8MXxhbGx8fHx8fHx8fHwxNzk2NzgxMDYzfA&ixlib=rb-4.1.0",
+    "color": "#c0c0c0",
+    "photographer": "Trnava University",
+    "username": "trnavskauni"
+  },
+  "lighthouse": {
+    "unsplash": "PVfNElcdTYY",
+    "raw": "https://images.unsplash.com/photo-1753462301083-82c7524d1e95?ixid=M3wxMTU3NTI0fDB8MXxhbGx8fHx8fHx8fHwxNzk2NzgxMDYzfA&ixlib=rb-4.1.0",
+    "color": "#737373",
+    "photographer": "Evgeni Tcherkasski",
+    "username": "evgenit"
+  },
+  "compute": {
+    "unsplash": "iZe21DzHnUg",
+    "raw": "https://images.unsplash.com/photo-1782094673136-5198a372980c?ixid=M3wxMTU3NTI0fDB8MXxhbGx8fHx8fHx8fHwxNzk2NzgxMDYzfA&ixlib=rb-4.1.0",
+    "color": "#c0c0f3",
+    "photographer": "Winston Chen",
+    "username": "winstonchen"
+  }
+}
