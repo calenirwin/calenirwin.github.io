@@ -21,7 +21,7 @@ for (let y = 14, j = 0; y < 150; j++) {
 <Base title={page.data.title} description={page.data.description} night>
   <section class="wrap page-section">
     <h1 class="sr-only">{page.data.title}</h1>
-    <div class="rows">{rows.map(row => <a class="row" href={row.href}>
+    <div class="rows">{rows.map((row, i) => <a class="row" href={row.href} style={`--i:${i}`}>
       <span class="row-name">{row.name}</span>
       <span class="row-status" data-status={row.status.toLowerCase()}>{row.status}</span>
       <span class="row-go" aria-hidden="true">{row.go} →</span>

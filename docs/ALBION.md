@@ -13,10 +13,12 @@ Where this section and the ones below disagree, this one wins.
 - Texture: the halftone sun and a receding field of small crosses, after the scattered
   crosses on King Pellinore's arms. One texture at a time.
 - Home has no top navigation: the name, the sky (a canvas drawn in `src/pages/index.astro`,
-  still under reduced motion, a plain half disc without JavaScript) and four links.
+  still under reduced motion, a plain half disc without JavaScript) and three links. The sun
+  rises as the page opens, the links reveal in turn, and three swatches change the sky
+  (night, dawn, day).
 - Projects lists the site's apps (`src/lib/apps.ts`, "Now") and the written-up projects
   ("Once") as rows. The studio page is gone.
-- Older component styles that are no longer used remain in `albion.css` until a cleanup pass.
+- There is no CV page for now. `content/pages/cv.md` stays for the editor and the chat assistant.
 
 ## Albion 2 (December 2026)
 
@@ -30,11 +32,6 @@ pages and React islands:
 - shadcn/ui components live in `src/components/ui/` (configured in `components.json`).
   In `.astro` files, style links with `buttonVariants()` instead of `<Button asChild>`,
   because Astro passes children to React as static HTML.
-- Motion is used only inside islands. The home landscape is `AlbionScene.tsx`: a lake,
-  castle crag, standing stones and pine drawn in code (seeded, so SSR and client match;
-  no AI-generated or raster art) inside an arched double-ruled window. Five depth layers
-  part with the pointer and scroll; mist, water, grass, birds and castle windows move in
-  CSS. The 404 page reuses it without the island. Still under reduced motion.
 - Page transitions use Astro's ClientRouter; post and project titles morph between list
   and detail pages through `transition:name`. Lists reveal on scroll with CSS
   scroll-driven animation where supported. All motion is off under reduced motion.
