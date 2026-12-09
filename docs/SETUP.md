@@ -16,7 +16,8 @@ There are two places for keys:
 
 | Key | Where | Switches on |
 | --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub secret | Cloudflare deploys and PR previews. The token needs Workers Scripts, D1 and R2 edit, and R2 must be enabled on the account (dashboard → R2) for Bulletin image uploads; deploys work without it. |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub secret | Cloudflare deploys and PR previews. The token needs Workers Scripts, D1 and R2 edit. |
+| R2 (dashboard → R2) | Cloudflare account | Bulletin image uploads. Enabled Dec 2026; the deploy creates the `calenirwin-media` bucket. |
 | `PUBLIC_TLDRAW_LICENSE_KEY` | GitHub secret | The private Bulletin editor in production |
 | `UNSPLASH_ACCESS_KEY` | GitHub secret | Real photos in the image world. The Resolve image world workflow runs by itself on PRs that change the imagery manifest. |
 
@@ -28,10 +29,10 @@ There are two places for keys:
    hostnames `calenirwin.com` and `calen-irwin.workers.dev`. Then add:
    - **`TURNSTILE_SITE_KEY`** (Worker secret, or a plain variable since it is public)
    - **`TURNSTILE_SECRET_KEY`** (Worker secret)
-3. **`CHAT_SESSION_SECRET`** (Worker secret): any long random string, for example the output
-   of `openssl rand -base64 32`.
+3. **`CHAT_SESSION_SECRET`**: nothing to do. The Cloudflare deploy creates a random one the
+   first time and never prints it.
 
-Once these four are set, the chat button appears on the Cloudflare site
+Once the Anthropic and Turnstile keys are set, the chat button appears on the Cloudflare site
 (calenirwin.calen-irwin.workers.dev).
 
 ## Optional chat tools
