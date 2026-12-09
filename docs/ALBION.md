@@ -5,10 +5,13 @@
 Where this section and the ones below disagree, this one wins.
 
 - Restraint first: one moment per page, few words, no invented copy.
-- Colour: one ground on every page. Chalk `#F6EEE8` on burgundy `#4B0F1F`, with sky `#BBDDF2`
-  as the accent and moss only for the "Now" status. Roles live in `src/styles/tokens.css`.
+- Colour: one light ground on every page. Near-black ink `#1D1517` on warm white `#FAF8F5`.
+  Burgundy `#4B0F1F` is the accent, used sparingly: the mark, primary actions, artwork
+  grounds, the home sun. Sky `#BBDDF2` is a quiet fill; moss only for the "Now" status.
+  Roles live in `src/styles/tokens.css`; build on the roles, not on hex values.
 - One header on every page, home and the public Bulletin included
-  (`src/components/SiteHeader.astro`).
+  (`src/components/SiteHeader.astro`). The footer is three plain links, kept left so the
+  chat button never covers them.
 - Type: Inter Tight, 400 and 500. One family; `--serif` is an alias of `--sans`.
 - Mark: the half sun (`src/components/Mark.astro`, `public/favicon.svg`).
 - Texture: a receding field of small crosses, after the scattered crosses on King

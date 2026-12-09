@@ -41,7 +41,7 @@
   main { flex: 1; }
   a { color: inherit; text-decoration: none; text-underline-offset: .22em; text-decoration-thickness: 1px; }
   :focus-visible { outline: var(--focus-width) solid var(--deep); outline-offset: var(--focus-offset); border-radius: 2px; }
-  ::selection { background: var(--deep); color: var(--mist); }
+  ::selection { background: var(--deep); color: var(--paper); }
   h1, h2, h3 { font-family: var(--sans); font-weight: 500; line-height: 1.05; text-wrap: balance; letter-spacing: -.03em; }
   h1 { font-size: clamp(2.75rem, 5vw, 4rem); }
   h2 { font-size: clamp(2rem, 4vw, 3rem); }
@@ -61,17 +61,16 @@
   .site-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 28px; }
   .wordmark { display: inline-flex; align-items: center; gap: 12px; min-height: var(--target-size); font: 500 1.0625rem/1 var(--sans); letter-spacing: -.01em; white-space: nowrap; transition: opacity var(--dur-fast) var(--ease-out); }
   .wordmark:hover { opacity: .7; }
-  .wordmark svg { width: 26px; height: 26px; }
+  .wordmark svg { width: 26px; height: 26px; color: var(--deep); }
   .site-nav { display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 1.0625rem; }
   .site-nav a { display: inline-flex; align-items: center; min-height: var(--target-size); color: color-mix(in srgb, var(--ink) 62%, transparent); transition: color var(--dur-fast) var(--ease-out); }
   .site-nav a:hover, .site-nav a[aria-current] { color: var(--ink); }
 
-  .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 32px 40px; font-size: .82rem; color: var(--muted); }
-  .feed-link { display: inline-flex; align-items: center; min-height: var(--target-size); text-decoration: underline; }
-  .feed-link:hover { color: var(--ink); }
-  .footer-links { display: flex; gap: 8px; margin-left: auto; }
-  .footer-links a { display: inline-flex; align-items: center; justify-content: center; width: var(--target-size); height: var(--target-size); border-radius: 999px; transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-  .footer-links a:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); transform: translateY(-2px); }
+  /* Footer: three plain links, on the left so the chat button never sits over them. */
+  .site-footer { padding-block: 28px 36px; font-size: .9375rem; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .footer-links a { display: inline-flex; align-items: center; min-height: var(--target-size); color: var(--muted); transition: color var(--dur-fast) var(--ease-out); }
+  .footer-links a:hover { color: var(--ink); }
 
   /* Shared text */
   .eyebrow { font-size: .72rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -117,7 +116,7 @@
   .prose ol { list-style: decimal; }
   .prose li + li { margin-top: .4em; }
   .prose li::marker { color: var(--muted); }
-  .prose blockquote { margin-inline: 0; padding: 4px 0 4px 24px; border-left: 2px solid var(--mist); font: italic 400 1.75rem/1.45 var(--serif); }
+  .prose blockquote { margin-inline: 0; padding: 4px 0 4px 24px; border-left: 2px solid var(--deep); font: italic 400 1.75rem/1.45 var(--serif); }
   .prose pre { padding: 24px; overflow-x: auto; border-radius: var(--radius); background: var(--deep); color: var(--paper); font-size: .85rem; line-height: 1.65; white-space: pre-wrap; }
   .prose :not(pre) > code { padding: .1em .35em; border-radius: 4px; background: color-mix(in srgb, var(--sand) 50%, transparent); font-size: .9em; }
   .prose table { display: block; overflow: auto; border-spacing: 18px 10px; }
@@ -128,7 +127,7 @@
   .reading-surface { background: color-mix(in srgb, var(--surface) 80%, transparent); box-shadow: inset 0 0 0 1px var(--line); border-radius: calc(var(--radius) * 2); padding: 24px clamp(20px, 6vw, 72px) 72px; }
 
   /* ---------- Projects ---------- */
-  .project-visual { display: grid; place-items: center; min-height: 300px; overflow: hidden; background: var(--surface); color: var(--ink); }
+  .project-visual { display: grid; place-items: center; min-height: 300px; overflow: hidden; background: var(--deep); color: var(--paper); }
   .project-visual img { width: 100%; height: 300px; object-fit: cover; }
   .project-visual .project-board { width: min(66%, 220px); }
   .project-visual > span { font: 400 8rem/1 var(--sans); opacity: .8; }
@@ -164,7 +163,6 @@
     .about-page.with-portrait { grid-template-columns: 1fr; gap: 32px; }
     .portrait { grid-row: 1; width: min(88%, 330px); margin-inline: auto; }
     .lost-page { min-height: auto; }
-    .site-footer { flex-wrap: wrap; }
   }
 
   /* Image world (docs/IMAGERY.md): duotone plates and Go-board sigils. */
@@ -209,24 +207,24 @@
   .home-lead p + p { margin-top: .5em; }
   .home-lead a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
   .home-horizon { position: relative; display: flex; justify-content: flex-end; overflow: hidden; }
-  .home-sun { display: block; width: clamp(140px, 19vw, 260px); aspect-ratio: 2 / 1; margin-right: 6%; border-radius: 999px 999px 0 0; background: var(--mist); translate: var(--lean, 0px) 0; }
+  .home-sun { display: block; width: clamp(140px, 19vw, 260px); aspect-ratio: 2 / 1; margin-right: 6%; border-radius: 999px 999px 0 0; background: var(--deep); translate: var(--lean, 0px) 0; }
 
   /* Marks: names that pass along under the horizon. Edited in the CMS, on the Home page. */
   .marks { overflow: hidden; border-top: 1px solid var(--line); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .marks-track { display: flex; width: max-content; }
   .marks ul { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
   .marks li { display: flex; align-items: center; min-height: 72px; font-size: clamp(1.125rem, 1.7vw, 1.5rem); letter-spacing: -.02em; white-space: nowrap; color: color-mix(in srgb, var(--ink) 78%, transparent); }
-  .marks li::after { content: ''; width: 11px; height: 11px; margin-inline: clamp(22px, 3vw, 44px); background: linear-gradient(var(--mist), var(--mist)) center / 100% 1.5px no-repeat, linear-gradient(var(--mist), var(--mist)) center / 1.5px 100% no-repeat; opacity: .7; }
+  .marks li::after { content: ''; width: 11px; height: 11px; margin-inline: clamp(22px, 3vw, 44px); background: linear-gradient(var(--deep), var(--deep)) center / 100% 1.5px no-repeat, linear-gradient(var(--deep), var(--deep)) center / 1.5px 100% no-repeat; opacity: .55; }
 
   /* ---------- Projects: names, a status word, a way in ---------- */
   .rows { border-top: 1px solid var(--line); }
   .row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 110px; align-items: baseline; gap: 16px; padding-block: 30px; border-bottom: 1px solid var(--line); }
   .row-name { font-size: clamp(2.25rem, 4.4vw, 4rem); font-weight: 400; letter-spacing: -.03em; line-height: 1; transition: color var(--dur-fast) var(--ease-out); }
-  .row:hover .row-name { color: var(--mist); }
+  .row:hover .row-name { color: var(--deep); }
   .row-status { font-size: 1.0625rem; color: var(--muted); }
   .row-status[data-status='now'] { color: var(--now); }
   .row-go { font-size: 1.0625rem; text-align: right; color: color-mix(in srgb, var(--ink) 80%, transparent); }
-  .plus-field { display: block; width: 100%; height: 150px; margin-top: auto; color: var(--mist); }
+  .plus-field { display: block; width: 100%; height: 150px; margin-top: auto; color: var(--deep); }
   @media (max-width: 740px) {
     .home { --header: 76px; }
     .home-sun { margin-right: 0; }
