@@ -31,7 +31,6 @@ with sync_playwright() as p:
             "projects/",
             "projects/hnefatafl/",
             "about/",
-            "cv/",
             "breadcrumbs/",
             "breadcrumbs/patchbay/",
             "bulletin/",
@@ -61,8 +60,8 @@ with sync_playwright() as p:
         page.keyboard.press("Enter")
         assert page.locator("#main").evaluate("(e)=>e===document.activeElement")
         page.emulate_media(reduced_motion="reduce")
-        # Home is the name, the sky and four links; reduced motion stills the page headers.
-        assert page.locator(".home-nav a").count() == 4
+        # Home is the name, the sky and three links; reduced motion stills the page headers.
+        assert page.locator(".home-nav a").count() == 3
         assert page.locator(".site-header").count() == 0
         page.goto(BASE + "/blog/")
         assert (

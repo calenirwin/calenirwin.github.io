@@ -4,69 +4,97 @@ import Base from '../layouts/Base.astro';
 import Mark from '../components/Mark.astro';
 import site from '../../content/settings.json';
 const page = (await getEntry('pages', 'home'))!;
-const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/'], ['CV', '/cv/']];
+const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/']];
 ---
 <Base description={page.data.description || undefined} night>
-  <section class="home">
+  <section class="home" data-sky-name="night">
     <canvas class="home-sky" data-sky aria-hidden="true"></canvas>
     <noscript><div class="home-sun"></div></noscript>
     <h1 class="wordmark"><Mark />{site.name}</h1>
-    <nav class="home-nav" aria-label="Main navigation">{links.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
+    <nav class="home-nav" aria-label="Main navigation">{links.map(([label, href], i) => <a href={href} style={`--i:${i}`}><span>{label}</span></a>)}</nav>
+    <div class="sky-switch" role="group" aria-label="Sky" hidden>
+      {['Night', 'Dawn', 'Day'].map((name, i) => <button type="button" data-sky-set={name.toLowerCase()} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={name} title={name}></button>)}
+    </div>
   </section>
 </Base>
 <script>
   // The home sky: a halftone half sun on the horizon under a receding field of small crosses.
-  // It leans toward the pointer and ripples on a press. With reduced motion it draws once.
+  // The sun rises as the page opens, leans toward the pointer and ripples on a press.
+  // Three swatches change the sky. With reduced motion it draws once, already risen.
+  const skies: Record<string, { ground: string; sun: string; low: string; cross: string }> = {
+    night: { ground: '#4B0F1F', sun: '#BBDDF2', low: '#791E35', cross: '#BBDDF2' },
+    dawn: { ground: '#BBDDF2', sun: '#4B0F1F', low: '#8EC6E7', cross: '#4B0F1F' },
+    day: { ground: '#F6EEE8', sun: '#4B0F1F', low: '#EDB2BA', cross: '#791E35' },
+  };
   let stop = () => {};
   function setupSky() {
     stop();
     const canvas = document.querySelector<HTMLCanvasElement>('[data-sky]');
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !ctx) return;
+    const home = canvas?.closest<HTMLElement>('.home');
+    if (!canvas || !ctx || !home) return;
+    let sky = skies.night;
+    const swatches = home.querySelector<HTMLElement>('.sky-switch');
+    const pick = (e: Event) => {
+      const name = (e.target as HTMLElement).closest<HTMLElement>('[data-sky-set]')?.dataset.skySet;
+      if (!name) return;
+      sky = skies[name]; home.dataset.skyName = name;
+      document.documentElement.style.backgroundColor = sky.ground; // the page edge follows the sky
+      swatches!.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skySet === name)));
+      if (still) frame(performance.now());
+    };
+    if (swatches) { swatches.hidden = false; swatches.addEventListener('click', pick); }
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pointer = { x: -999, y: -999, on: 0 };
     let ripples: { x: number; y: number; t: number }[] = [];
     let W = 0, H = 0, raf = 0;
+    let quiet: { x: number; y: number; w: number; h: number }[] = [];
     const t0 = performance.now();
     const size = () => {
       const d = Math.min(devicePixelRatio || 1, 2);
       W = canvas.clientWidth; H = canvas.clientHeight;
       canvas.width = W * d; canvas.height = H * d;
       ctx.setTransform(d, 0, 0, d, 0, 0);
+      // Leave the name and the swatches some quiet: no crosses inside an oval around each.
+      const b = canvas.getBoundingClientRect();
+      quiet = [...home.querySelectorAll<HTMLElement>('.wordmark, .sky-switch')].map(el => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, w: r.width / 2 + 44, h: r.height / 2 + 30 };
+      });
     };
     const frame = (now: number) => {
       const t = (now - t0) / 1000, narrow = W < 740, S = narrow ? 10 : 12;
-      const hz = H * (narrow ? .56 : .69), sx = W * (narrow ? .62 : .7), sy = hz;
+      const hz = H * (narrow ? .56 : .69), sx = W * (narrow ? .62 : .7);
       const R = narrow ? W * .42 : Math.min(W * .236, H * .5);
+      // The opening: the sun climbs from under the horizon and the crosses come up after it.
+      const rise = still ? 1 : 1 - Math.pow(1 - Math.min(1, t / 1.6), 3), sy = hz + R * (1 - rise);
       ctx.clearRect(0, 0, W, H);
       pointer.on += ((pointer.x > -900 ? 1 : 0) - pointer.on) * .06;
       ripples = ripples.filter(r => t - r.t < 3);
       // Crosses: larger and wider apart overhead, small and close at the horizon.
       const lean = pointer.x > -900 ? (pointer.x - W / 2) * .03 : 0;
-      ctx.strokeStyle = '#BBDDF2';
+      ctx.strokeStyle = sky.cross;
       for (let y = 22, j = 0; y < hz - 8; j++) {
         const q = y / hz, a = 7 - 5.8 * q;
-        ctx.lineWidth = 1.8 - q; ctx.globalAlpha = .46 - .34 * q; ctx.beginPath();
+        ctx.lineWidth = 1.8 - q; ctx.globalAlpha = (.46 - .34 * q) * Math.max(0, Math.min(1, rise * 2 - (1 - q))); ctx.beginPath();
         for (let x = (j % 2 ? 34 : 12) + lean * (1 - q) - 44; x < W + 44; x += 44) {
-          if (Math.hypot(x - sx, y - sy) < R + 34 + a * 2 || Math.hypot((x - 150) / 2, y - 85) < 62) continue;
+          if (Math.hypot(x - sx, y - hz) < R + 34 + a * 2 || quiet.some(z => ((x - z.x) / z.w) ** 2 + ((y - z.y) / z.h) ** 2 < 1)) continue;
           ctx.moveTo(x - a, y); ctx.lineTo(x + a, y); ctx.moveTo(x, y - a); ctx.lineTo(x, y + a);
         }
         ctx.stroke(); y += 34 - 25 * q;
       }
       ctx.globalAlpha = 1;
       // Halftone: the sun above the horizon, its reflection below.
-      const x0 = Math.max(S / 2, Math.floor((sx - R * 1.6) / S) * S + S / 2), x1 = Math.min(W, sx + R * 1.6);
-      for (let y = Math.floor((hz - R) / S) * S + S / 2; y < Math.min(H, hz + 280); y += S) {
-        if (y < 0) continue;
-        for (let x = x0; x < x1; x += S) {
+      for (let y = S / 2; y < H; y += S) {
+        for (let x = S / 2; x < W; x += S) {
           const dx = x - sx, ds = Math.hypot(dx, y - sy);
           let v = 0;
           if (y < hz) { const q = ds / R; v = q < 1 ? Math.min(1, (1 - q) * 3.2 + .16) * (.93 + .07 * Math.sin(t * .7 + ds * .025)) : 0; }
-          else { const ry = hz - (y - hz) * .6, rd = Math.hypot(dx * (.7 + .15 * Math.sin(y * .09 + t * 1.6)), ry - sy); v = Math.max(0, 1 - rd / R) * .5 * Math.max(0, 1 - (y - hz) / 260) * (.65 + .35 * Math.sin(x * .03 - t * 1.6 + y * .2)); }
+          else { const ry = hz - (y - hz) * .6, rd = Math.hypot(dx * (.7 + .15 * Math.sin(y * .09 + t * 1.6)), ry - hz); v = rise * Math.max(0, 1 - rd / R) * .5 * Math.max(0, 1 - (y - hz) / 260) * (.65 + .35 * Math.sin(x * .03 - t * 1.6 + y * .2)); }
           v += pointer.on * Math.max(0, 1 - Math.hypot(x - pointer.x, y - pointer.y) / 170) * .55;
           for (const r of ripples) { const w = Math.abs(Math.hypot(x - r.x, y - r.y) - (t - r.t) * 260); if (w < 26) v += (1 - w / 26) * .6 * (1 - (t - r.t) / 3); }
           if (v < .03) continue;
-          ctx.fillStyle = y < hz ? '#BBDDF2' : '#791E35';
+          ctx.fillStyle = y < hz ? sky.sun : sky.low;
           ctx.beginPath(); ctx.arc(x, y, Math.min(1, v) * S * .48, 0, 6.283); ctx.fill();
         }
       }
@@ -78,7 +106,7 @@ const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about
     const resize = () => { size(); if (still) frame(performance.now()); };
     size(); frame(t0);
     addEventListener('resize', resize); addEventListener('pointermove', move); addEventListener('pointerdown', press); document.documentElement.addEventListener('pointerleave', leave);
-    stop = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('pointermove', move); removeEventListener('pointerdown', press); document.documentElement.removeEventListener('pointerleave', leave); stop = () => {}; };
+    stop = () => { cancelAnimationFrame(raf); document.documentElement.style.backgroundColor = ''; swatches?.removeEventListener('click', pick); removeEventListener('resize', resize); removeEventListener('pointermove', move); removeEventListener('pointerdown', press); document.documentElement.removeEventListener('pointerleave', leave); stop = () => {}; };
   }
   document.addEventListener('astro:page-load', setupSky);
   document.addEventListener('astro:before-swap', () => stop());

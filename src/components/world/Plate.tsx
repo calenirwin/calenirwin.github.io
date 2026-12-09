@@ -11,9 +11,9 @@ interface Props {
   className?: string;
 }
 
-// Albion duotone: luminance, a soft S-curve, then deep blue to mist (night) or sand (day).
-const DEEP = [0x05, 0x2d, 0x46];
-const LIGHT = { night: [0xa4, 0xd9, 0xe5], day: [0xdc, 0xd3, 0xbc] };
+// Duotone: luminance, a soft S-curve, then deep burgundy to sky (night) or chalk (day).
+const DEEP = [0x35, 0x06, 0x12];
+const LIGHT = { night: [0xbb, 0xdd, 0xf2], day: [0xf6, 0xee, 0xe8] };
 const curve = [0, 0.2, 0.4, 0.6, 0.8, 1].map(t => 0.65 * t + 0.35 * t * t * (3 - 2 * t));
 const table = (tone: PlateData['tone'], c: number) => curve.map(t => ((DEEP[c] + (LIGHT[tone][c] - DEEP[c]) * t) / 255).toFixed(3)).join(' ');
 

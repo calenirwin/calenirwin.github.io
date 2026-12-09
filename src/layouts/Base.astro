@@ -12,7 +12,7 @@ const { title, description = site.description, article, preloadImages = [], nigh
 const current = Astro.url.pathname;
 const canonical = new URL(current, Astro.site);
 const socialImage = new URL('/images/calen-irwin-social.png', Astro.site);
-const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/'], ['CV', '/cv/']];
+const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/']];
 const blogPage = (await getEntry('pages', 'blog'))!;
 // Structured data for search engines: who the site is about, on the home page only.
 const person = current === '/' ? {

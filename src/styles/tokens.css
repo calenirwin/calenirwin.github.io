@@ -18,7 +18,7 @@
   --serif: var(--sans); /* kept as a role name for headings */
 
   /* Shape and motion */
-  --radius: 12px;
+  --radius: 4px;
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --dur-fast: 180ms;
   --dur: 280ms;

@@ -1,12 +1,12 @@
 # Image world
 
 One visual world for the site's apps, starting with the Breadcrumbs cast of *The
-Infinity Machine*. Two kinds of image, both in the Albion palette:
+Infinity Machine*. Two kinds of image, both in the site palette:
 
 - **Plates (places and themes).** Free Unsplash photographs of the places and objects
   in the story: a chessboard, Go stones, Seoul, London, a lab bench, a lighthouse in
-  fog, a data centre, the night sky. Each is shown in one duotone, deep blue
-  (#052D46) to mist (#A4D9E5) for `night` plates or to sand (#DCD3BC) for `day`
+  fog, a data centre, the night sky. Each is shown in one duotone, deep burgundy
+  (#350612) to sky (#BBDDF2) for `night` plates or to chalk (#F6EEE8) for `day`
   plates, with a soft S-curve and a fine grain overlay. The duotone is what makes
   unrelated stock photos read as one world. It is an SVG filter applied in the
   browser, so the photos are never stored or altered on our side.
