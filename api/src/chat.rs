@@ -62,9 +62,10 @@ struct Ready {
 fn ready(env: &Env) -> Option<Ready> {
     setting(env, "TURNSTILE_SITE_KEY")?;
     Some(Ready {
-        api_key: secret(env, "ANTHROPIC_API_KEY")?,
-        turnstile_secret: secret(env, "TURNSTILE_SECRET_KEY")?,
-        session_secret: secret(env, "CHAT_SESSION_SECRET")?,
+        // Accept keys saved as plain dashboard variables too, not only as secrets.
+        api_key: setting(env, "ANTHROPIC_API_KEY")?,
+        turnstile_secret: setting(env, "TURNSTILE_SECRET_KEY")?,
+        session_secret: setting(env, "CHAT_SESSION_SECRET")?,
     })
 }
 

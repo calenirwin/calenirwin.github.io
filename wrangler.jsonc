@@ -5,6 +5,8 @@
   "name": "calenirwin",
   "main": "api/build/index.js",
   "compatibility_date": "2026-12-01",
+  // Keep variables added in the dashboard (keys pasted as Text instead of Secret) across deploys.
+  "keep_vars": true,
   "workers_dev": true,
   "preview_urls": true,
   "build": {
