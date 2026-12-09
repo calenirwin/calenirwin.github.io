@@ -54,6 +54,9 @@ jobs:
           path: dist/
           retention-days: 14
       # Preview on Cloudflare once the account token is configured; skipped until then.
+      - name: Ensure the R2 media bucket exists
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: scripts/ensure-r2.sh
       - name: Upload Cloudflare preview
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: |
