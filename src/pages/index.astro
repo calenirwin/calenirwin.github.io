@@ -3,7 +3,6 @@ import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 const page = (await getEntry('pages', 'home'))!;
 const { Content } = await render(page);
-const marks = page.data.marks;
 ---
 <Base description={page.data.description || undefined}>
   <section class="home">
@@ -15,12 +14,6 @@ const marks = page.data.marks;
       </div>
       <div class="home-horizon wrap" aria-hidden="true"><span class="home-sun" data-sun></span></div>
     </div>
-    {marks.length > 0 && <div class="marks">
-      <div class="marks-track">
-        <ul>{marks.map(mark => <li>{mark}</li>)}</ul>
-        <ul aria-hidden="true">{marks.map(mark => <li>{mark}</li>)}</ul>
-      </div>
-    </div>}
   </section>
 </Base>
 <script>

@@ -10,8 +10,8 @@ Where this section and the ones below disagree, this one wins.
   grounds, the home sun. Sky `#BBDDF2` is a quiet fill; moss only for the "Now" status.
   Roles live in `src/styles/tokens.css`; build on the roles, not on hex values.
 - One header on every page, home and the public Bulletin included
-  (`src/components/SiteHeader.astro`). The footer is three plain links, kept left so the
-  chat button never covers them.
+  (`src/components/SiteHeader.astro`). The footer is one quiet line: the year and name on the
+  left, three plain links on the right.
 - Type: Inter Tight, 400 and 500. One family; `--serif` is an alias of `--sans`.
 - Mark: the half sun (`src/components/Mark.astro`, `public/favicon.svg`).
 - Texture: a receding field of small crosses, after the scattered crosses on King
@@ -19,8 +19,8 @@ Where this section and the ones below disagree, this one wins.
 - Home (`src/pages/index.astro`): the introduction from `content/pages/home.md`, the field
   of crosses on a canvas (they sway, turn as the pointer passes and flip as a press ripples
   out; still under reduced motion, absent without JavaScript), a plain half sun on the
-  horizon that leans after the pointer, and the marks: a strip of names from the `marks`
-  list in `content/pages/home.md`, edited in the CMS.
+  horizon that leans after the pointer. The page fits one screen; the footer's hairline is
+  the horizon.
 - Projects lists the site's apps (`src/lib/apps.ts`, "Now") and the written-up projects
   ("Once") as rows. The studio page is gone.
 - There is no CV page for now. `content/pages/cv.md` stays for the editor and the chat assistant.

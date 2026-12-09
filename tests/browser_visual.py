@@ -60,11 +60,11 @@ with sync_playwright() as p:
         page.keyboard.press("Enter")
         assert page.locator("#main").evaluate("(e)=>e===document.activeElement")
         page.emulate_media(reduced_motion="reduce")
-        # Home has the same header as every page, the intro and the marks; reduced motion stills them.
+        # Home has the same header as every page, the intro and the sun; reduced motion stills them.
         assert page.locator(".site-header .site-nav a").count() == 3
         assert page.locator(".home-lead").is_visible()
         assert (
-            page.locator(".marks-track").evaluate("(e)=>getComputedStyle(e).animationName")
+            page.locator(".home-sun").evaluate("(e)=>getComputedStyle(e).animationName")
             == "none"
         )
         page.goto(BASE + "/bulletin/")
