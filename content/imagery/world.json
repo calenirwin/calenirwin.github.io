@@ -1,5 +1,5 @@
 {
-  "$comment": "The image world (docs/IMAGERY.md). Plates are free Unsplash photos, baked into Albion duotone by `npm run imagery`. Crumbs map a Breadcrumbs crumb id to a plate; people without an entry borrow the plate of their first topic.",
+  "$comment": "The image world (docs/IMAGERY.md). Plates are free Unsplash photos, resolved by `npm run imagery` (needs UNSPLASH_ACCESS_KEY) and shown in the Albion duotone. Crumbs map a Breadcrumbs crumb id to a plate; people without an entry borrow the plate of their first topic.",
   "plates": [
     { "id": "horizon", "unsplash": "WwLAvPeY4lo", "tone": "night", "alt": "The Milky Way over a still lake at night", "subject": "The quest for AGI: a horizon nobody has reached" },
     { "id": "chessboard", "unsplash": "6EHjZoAvoZc", "tone": "day", "alt": "Black and white chess pieces, close up", "subject": "Where Demis Hassabis started: a child chess master" },
