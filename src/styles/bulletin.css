@@ -190,9 +190,9 @@
   .bulletin-public-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
   .bulletin-public-item { position: absolute; transform-origin: 0 0; }
   .bulletin-public-fit { position: absolute; z-index: 10; right: 16px; bottom: 16px; }
-  .bulletin-public-header { position: absolute; z-index: 300; top: 14px; left: 14px; right: 14px; display: flex; align-items: center; gap: 16px; pointer-events: none; }
-  .bulletin-public-header > * { pointer-events: auto; }
-  .bulletin-public-header p { margin: 0; font-size: 13px; color: var(--muted); }
+  /* The site header floats over the board; only its links take the pointer. */
+  .bulletin-body .site-header { position: absolute; z-index: 300; top: 0; left: 0; right: 0; pointer-events: none; }
+  .bulletin-body .site-header a { pointer-events: auto; }
   .bulletin-noscript { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; }
 
   @media (max-width: 640px) {

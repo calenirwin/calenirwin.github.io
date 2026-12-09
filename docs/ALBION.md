@@ -5,17 +5,19 @@
 Where this section and the ones below disagree, this one wins.
 
 - Restraint first: one moment per page, few words, no invented copy.
-- Colour: burgundy `#4B0F1F` and chalk `#F6EEE8`, with sky `#BBDDF2` as the accent and
-  moss only for the "Now" status. Day (chalk ground) is the default; `night` on `<html>`
-  (the `night` prop of `Base.astro`) puts the same roles on burgundy. Home and Projects are night.
+- Colour: one ground on every page. Chalk `#F6EEE8` on burgundy `#4B0F1F`, with sky `#BBDDF2`
+  as the accent and moss only for the "Now" status. Roles live in `src/styles/tokens.css`.
+- One header on every page, home and the public Bulletin included
+  (`src/components/SiteHeader.astro`).
 - Type: Inter Tight, 400 and 500. One family; `--serif` is an alias of `--sans`.
 - Mark: the half sun (`src/components/Mark.astro`, `public/favicon.svg`).
-- Texture: the halftone sun and a receding field of small crosses, after the scattered
-  crosses on King Pellinore's arms. One texture at a time.
-- Home has no top navigation: the name, the sky (a canvas drawn in `src/pages/index.astro`,
-  still under reduced motion, a plain half disc without JavaScript) and three links. The sun
-  rises as the page opens, the links reveal in turn, and three swatches change the sky
-  (night, dawn, day).
+- Texture: a receding field of small crosses, after the scattered crosses on King
+  Pellinore's arms.
+- Home (`src/pages/index.astro`): the introduction from `content/pages/home.md`, the field
+  of crosses on a canvas (they sway, turn as the pointer passes and flip as a press ripples
+  out; still under reduced motion, absent without JavaScript), a plain half sun on the
+  horizon that leans after the pointer, and the marks: a strip of names from the `marks`
+  list in `content/pages/home.md`, edited in the CMS.
 - Projects lists the site's apps (`src/lib/apps.ts`, "Now") and the written-up projects
   ("Once") as rows. The studio page is gone.
 - There is no CV page for now. `content/pages/cv.md` stays for the editor and the chat assistant.

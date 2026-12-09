@@ -1,0 +1,13 @@
+---
+// The one header, the same on every page.
+import Mark from './Mark.astro';
+import site from '../../content/settings.json';
+const current = Astro.url.pathname;
+const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/']];
+// The on-site apps are projects too.
+const within = (href: string) => current.startsWith(href) || (href === '/projects/' && /^\/(breadcrumbs|bulletin)\//.test(current));
+---
+<header class="site-header wrap">
+  <a class="wordmark" href="/" aria-label={`${site.name}, home`} aria-current={current === '/' ? 'page' : undefined}><Mark />{site.name}</a>
+  <nav class="site-nav" aria-label="Main navigation">{links.map(([label, href]) => <a href={href} aria-current={current === href ? 'page' : within(href) ? 'location' : undefined}>{label}</a>)}</nav>
+</header>

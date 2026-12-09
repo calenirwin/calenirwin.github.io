@@ -1,12 +1,13 @@
 ---
-// Full-screen shell for the Bulletin pages: no site header or footer, no index.
+// Full-screen shell for the Bulletin pages. The public board carries the site header; the private one has its own tools.
 import '@fontsource/inter-tight/400.css';
 import '@fontsource/inter-tight/500.css';
 import '../styles/albion.css';
 import '../styles/bulletin.css';
+import SiteHeader from '../components/SiteHeader.astro';
 import site from '../../content/settings.json';
-interface Props { title: string; description: string; index?: boolean }
-const { title, description, index = false } = Astro.props;
+interface Props { title: string; description: string; index?: boolean; header?: boolean }
+const { title, description, index = false, header = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -19,10 +20,11 @@ const { title, description, index = false } = Astro.props;
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="alternate" type="application/rss+xml" title={site.name} href={new URL('/rss.xml', Astro.site)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#F6F3EC" />
+    <meta name="theme-color" content="#4B0F1F" />
   </head>
   <body class="bulletin-body">
     <a class="skip-link" href="#main">Skip to content</a>
+    {header && <SiteHeader />}
     <main id="main" tabindex="-1"><div class="bulletin-root"><slot /></div></main>
   </body>
 </html>
