@@ -6,6 +6,7 @@ on:
     paths:
       - content/imagery/world.json
       - scripts/imagery.mjs
+      - .github/workflows/imagery.yml
   workflow_dispatch:
 permissions:
   contents: write
