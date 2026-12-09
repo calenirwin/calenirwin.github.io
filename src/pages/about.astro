@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Signal from '../components/career/Signal.astro';
 const page = (await getEntry('pages', 'about'))!;
 const { Content } = await render(page);
 ---
@@ -16,4 +17,5 @@ const { Content } = await render(page);
       <img class="portrait-photo" src={page.data.portrait} alt={page.data.portraitAlt} width="600" height="750" loading="eager" fetchpriority="high" />
     </figure>}
   </section>
+  <Signal chapters={page.data.chapters} />
 </Base>

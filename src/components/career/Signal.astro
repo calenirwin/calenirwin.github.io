@@ -1,0 +1,84 @@
+---
+// The career path as a quiet data line: each chapter is an anomaly on it.
+// Every word is in the HTML; the script only draws the line and moves the focus.
+import '../../styles/career.css';
+interface Chapter { label: string; place: string; years: string; text: string }
+interface Props { chapters: Chapter[]; title?: string }
+const { chapters, title = 'Path' } = Astro.props;
+const W = 1000, H = 150, base = 120, n = chapters.length;
+const x = (i: number) => (W / n) * (i + .5);
+// Seeded noise so the line is the same on every build.
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const points: [number, number][] = [];
+for (let px = 0; px <= W; px += 10) points.push([px, base + (rand() - .5) * 8]);
+// Each spike rises a little higher than the last.
+const peaks = chapters.map((_, i) => ({ x: x(i), y: base - 40 - (i / Math.max(n - 1, 1)) * 60 }));
+for (const p of peaks) {
+  const at = Math.round(p.x / 10);
+  points[at] = [p.x, p.y];
+  points[at - 1][1] = base + 3; points[at + 1][1] = base + 3;
+}
+const d = points.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join(' ');
+---
+{n > 0 && <section class="signal wrap" aria-labelledby="signal-title" style={`--n:${n};--to:${((x(n - 1) + 6) / W * 100).toFixed(2)}%`}>
+  <h2 id="signal-title" class="eyebrow">{title}</h2>
+  <div class="signal-plot">
+  <svg class="signal-chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <path class="signal-base" d={d} vector-effect="non-scaling-stroke" />
+  </svg>
+  <!-- The ink line is the same path, revealed up to the chapter in focus. -->
+  <div class="signal-ink" aria-hidden="true">
+    <svg class="signal-chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      <path class="signal-line" d={d} vector-effect="non-scaling-stroke" />
+    </svg>
+  </div>
+  {peaks.map((p, i) => <span class="signal-dot" data-i={i} aria-hidden="true" style={`left:${p.x / 10}%;top:${(p.y / H) * 100}%;--d:${Math.round(300 + (p.x / W) * 2000)}`} />)}
+  </div>
+  <ol class="signal-chapters">
+    {chapters.map((c, i) => <li class="signal-chapter" data-i={i} tabindex="0">
+      <span class="signal-place">{c.place}{c.years && <> · {c.years}</>}</span>
+      <h3>{c.label}</h3>
+      {c.text && <p>{c.text}</p>}
+    </li>)}
+  </ol>
+</section>}
+<script>
+  const init = () => {
+    for (const el of document.querySelectorAll<HTMLElement>('.signal')) {
+      if (el.dataset.ready) continue;
+      el.dataset.ready = '1';
+      const items = [...el.querySelectorAll<HTMLElement>('[data-i]')];
+      const n = el.querySelectorAll('.signal-chapter').length;
+      const set = (i: number) => {
+        el.style.setProperty('--to', `${((i + .5) / n) * 100 + .6}%`);
+        for (const it of items) it.toggleAttribute('data-on', Number(it.dataset.i) === i);
+      };
+      set(n - 1);
+      for (const c of el.querySelectorAll<HTMLElement>('.signal-chapter')) {
+        const i = Number(c.dataset.i);
+        c.addEventListener('pointerenter', () => set(i));
+        c.addEventListener('focus', () => set(i));
+      }
+      el.addEventListener('pointerleave', () => set(n - 1));
+      // On a phone the chart stays put while the chapters scroll under it.
+      if (matchMedia('(max-width: 740px)').matches) {
+        const io = new IntersectionObserver(entries => {
+          for (const e of entries) if (e.isIntersecting) set(Number((e.target as HTMLElement).dataset.i));
+        }, { rootMargin: '-55% 0px -40% 0px' });
+        for (const c of el.querySelectorAll('.signal-chapter')) io.observe(c);
+      }
+      // Draw the line once, the first time the section is seen.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+      el.classList.add('signal-wait');
+      new IntersectionObserver((entries, io) => {
+        if (!entries.some(e => e.isIntersecting)) return;
+        el.classList.replace('signal-wait', 'signal-draw');
+        setTimeout(() => el.classList.remove('signal-draw'), 2600);
+        io.disconnect();
+      }, { threshold: .35 }).observe(el);
+    }
+  };
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

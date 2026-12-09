@@ -3,7 +3,7 @@
 import Mark from './Mark.astro';
 import site from '../../content/settings.json';
 const current = Astro.url.pathname;
-const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/']];
+const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/'], ['CV', '/cv/']];
 // The on-site apps are projects too.
 const within = (href: string) => current.startsWith(href) || (href === '/projects/' && /^\/(breadcrumbs|bulletin)\//.test(current));
 ---

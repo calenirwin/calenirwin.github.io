@@ -1,0 +1,69 @@
+/* Career path (Signal) and CV. Colour comes only from token roles. */
+@layer components {
+  .signal { position: relative; padding-block: 24px 120px; }
+  .signal > .eyebrow { margin-bottom: 40px; }
+  .signal-plot { position: relative; }
+  .signal-chart { width: 100%; height: clamp(110px, 14vw, 170px); overflow: visible; }
+  .signal-chart path { fill: none; stroke-width: 1.4; stroke-linejoin: round; }
+  .signal-base { stroke: var(--line); }
+  .signal-line { stroke: var(--deep); }
+  .signal-ink { position: absolute; inset: 0; clip-path: inset(-20px calc(100% - var(--to)) -20px 0); transition: clip-path 900ms var(--ease-out); }
+  .signal-wait .signal-ink { clip-path: inset(-20px 100% -20px 0); }
+  .signal-draw .signal-ink { transition-duration: 2.2s; }
+  .signal-dot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.4px var(--deep); transition: background-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+  .signal-dot[data-on] { background: var(--deep); transform: scale(1.35); }
+  .signal-wait .signal-dot { opacity: 0; }
+  .signal-draw .signal-dot { animation: signal-dot var(--dur) calc(var(--d, 0) * 1ms) both var(--ease-out); }
+  @keyframes signal-dot { from { opacity: 0; } }
+  .signal-chapters { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 28px; margin-top: 36px; padding: 0; list-style: none; }
+  .signal-chapter { padding-top: 20px; border-top: 1px solid var(--line); outline-offset: 8px; cursor: default; color: var(--muted); transition: color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out); }
+  .signal-chapter h3 { margin: 6px 0 10px; font-size: clamp(1.6rem, 2.4vw, 2.1rem); font-weight: 400; color: var(--ink); opacity: .55; transition: opacity var(--dur) var(--ease-out); }
+  .signal-chapter p { font-size: .95rem; line-height: 1.6; }
+  .signal-place { font-size: .72rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+  .signal-chapter[data-on] { color: var(--ink); border-color: var(--deep); }
+  .signal-chapter[data-on] h3 { opacity: 1; }
+  @media (max-width: 740px) {
+    .signal { padding-bottom: 80px; }
+    .signal-plot { position: sticky; top: 0; z-index: 1; border-block: 16px solid var(--paper); border-bottom-width: 8px; background: var(--paper); }
+    .signal-chapters { grid-template-columns: 1fr; gap: 0; }
+    .signal-chapter { padding-block: 18px; }
+    .signal-chapter h3 { margin: 4px 0 6px; }
+  }
+}
+
+/* CV: one page on screen and on paper. Markdown: h2 sections, h3 roles, lists. */
+@layer components {
+  .cv-head { position: relative; margin-bottom: 8px; }
+  .cv-head h1 { font-weight: 400; }
+  .cv-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; color: var(--muted); font-size: .95rem; }
+  .cv-meta a { text-decoration: underline; text-decoration-color: var(--line); }
+  .cv-meta a:hover { color: var(--ink); }
+  .cv-download { position: absolute; top: 0; right: 0; }
+  .cv-body { font-size: 1rem; line-height: 1.65; }
+  .cv-body h2 { margin: 56px 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: .72rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .cv-body h3 { margin: 26px 0 8px; font-size: 1.15rem; font-weight: 500; letter-spacing: -.01em; }
+  .cv-body h2 + h3 { margin-top: 0; }
+  .cv-body ul { padding-left: 1.1em; list-style: disc; }
+  .cv-body li + li { margin-top: .3em; }
+  .cv-body li::marker { color: var(--muted); }
+  .cv-body h2 + ul { padding-left: 0; list-style: none; }
+  .cv-body h2 + ul li:has(> strong:first-child) { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; }
+  .cv-body h2 + ul strong { font-weight: 400; color: var(--muted); }
+  .cv-body a { text-decoration: underline; text-decoration-color: var(--line); }
+  @media (max-width: 740px) { .cv-download { position: static; } }
+}
+
+@media print {
+  @page { size: A4; margin: 16mm 18mm; }
+  :root { --paper: #fff; --ink: #111; --muted: #555; --line: #ddd; }
+  html, body { background: #fff !important; color: #111; }
+  body > :not(main), .cv-download { display: none !important; }
+  .cv { width: auto; padding: 0; font-size: 10pt; }
+  .cv-head h1 { font-size: 22pt; }
+  .cv-meta { font-size: 9pt; margin-top: 6px; }
+  .cv-body { font-size: 9.5pt; line-height: 1.5; }
+  .cv-body h2 { margin: 18px 0 8px; padding-bottom: 4px; font-size: 7.5pt; }
+  .cv-body h3 { margin: 10px 0 3px; font-size: 10pt; break-after: avoid; }
+  .cv-body ul { break-inside: avoid; }
+  .cv-meta a { text-decoration: none; }
+}
