@@ -52,7 +52,7 @@ issuer, expiry and `OWNER_EMAIL`. The header alone is never trusted.
    `OWNER_EMAIL` (none are secrets; the AUD tag only identifies the app).
 3. **D1 and R2**: the Cloudflare deploy workflow creates the `calenirwin` database and
    `calenirwin-media` bucket, and applies the schema. R2 must be enabled on the account
-   (dashboard → R2, free tier) before the first deploy.
+   (dashboard → R2, free tier); without it the deploy skips the bucket and image uploads stay off.
 4. **tldraw licence**: tldraw needs a licence key in production or the editor
    hides itself after a few seconds. Apply for the free hobby licence at
    https://tldraw.dev/pricing and add the key as the GitHub Actions secret
