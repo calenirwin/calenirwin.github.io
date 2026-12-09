@@ -34,7 +34,7 @@
     --card-bg: var(--surface); --card-ink: var(--ink);
     position: relative; width: 100%; height: 100%; margin: 0; overflow: hidden;
     border-radius: 14px; background: var(--card-bg); color: var(--card-ink);
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 18px 40px -24px #052d4655;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 18px 40px -24px #35061255;
     outline: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
   }
   .bulletin-tone-paper { --card-bg: var(--surface); }
@@ -76,13 +76,13 @@
   .bulletin-message-date { display: flex; gap: 10px; align-items: center; }
   .bulletin-message-date input { all: unset; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--ink); }
 
-  .bulletin-photo { position: relative; width: 100%; height: 100%; margin: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 22px 50px -28px #052d4680; }
+  .bulletin-photo { position: relative; width: 100%; height: 100%; margin: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 22px 50px -28px #35061280; }
   .bulletin-photo img { width: 100%; height: 100%; object-fit: cover; }
   .bulletin-photo-overlay { pointer-events: none; border-radius: 6px; overflow: hidden; }
-  .bulletin-app .tl-image-container { border-radius: 6px; overflow: hidden; box-shadow: 0 22px 50px -28px #052d4680; }
+  .bulletin-app .tl-image-container { border-radius: 6px; overflow: hidden; box-shadow: 0 22px 50px -28px #35061280; }
   .bulletin-photo-caption {
     position: absolute; inset: auto 0 0; padding: 28px 16px 12px; font-size: 13px; line-height: 1.4; color: #fff;
-    background: linear-gradient(to top, #052d46b3, transparent); text-shadow: 0 1px 2px #0004;
+    background: linear-gradient(to top, #350612b3, transparent); text-shadow: 0 1px 2px #0004;
   }
   .bulletin-public-dot {
     position: absolute; top: 12px; right: 12px; z-index: 1; width: 8px; height: 8px; border-radius: 50%;
@@ -172,7 +172,7 @@
   .bulletin-resting { gap: 10px; padding-inline: 24px; }
   .bulletin-resting::before, .bulletin-resting::after {
     content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 168px; height: 150px; border-radius: 6px;
-    box-shadow: 0 18px 40px -22px #052d4655, 0 0 0 1px var(--line);
+    box-shadow: 0 18px 40px -22px #35061255, 0 0 0 1px var(--line);
     animation: bulletin-drift 9s var(--ease-out, ease-in-out) infinite alternate;
   }
   .bulletin-resting::before { background: color-mix(in srgb, var(--sand) 38%, var(--surface)); translate: -400px -190px; rotate: -7deg; }

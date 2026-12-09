@@ -1,58 +1,85 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import AlbionScene from '../components/AlbionScene';
-import { buttonVariants } from '../components/ui/button';
-import Arrow from '../components/Arrow.astro';
+import Mark from '../components/Mark.astro';
 import site from '../../content/settings.json';
-import PostList from '../components/PostList.astro';
-import StudioCard from '../components/studio/StudioCard.astro';
-import ChatStatus from '../components/studio/ChatStatus.astro';
-import { publishedPosts } from '../lib/content';
-import { studioApps } from '../lib/studio';
-const posts = (await publishedPosts()).slice(0, 3);
 const page = (await getEntry('pages', 'home'))!;
-const { Content } = await render(page);
+const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/'], ['CV', '/cv/']];
 ---
-<Base description={page.data.description || undefined}>
-  <section class="hero wrap">
-    <div class="hero-copy">
-      <p class="eyebrow role-label">{site.role}</p>
-      <h1>{page.data.title}</h1>
-      <div class="prose intro"><Content /></div>
-      <div class="hero-actions">
-        {posts.length > 0
-          ? <a class={buttonVariants({ size: 'lg' })} href="/blog/">Read the blog <Arrow /></a>
-          : <a class={buttonVariants({ size: 'lg' })} href="/studio/">Explore the studio <Arrow /></a>}
-        <a class={buttonVariants({ size: 'lg', variant: 'outline' })} href="/projects/">See projects</a>
-      </div>
-    </div>
-    <figure class="hero-landscape" aria-hidden="true">
-      <AlbionScene client:load />
-    </figure>
-    <a class="scroll-cue" href="#studio" aria-label="Scroll to the studio"><span></span></a>
+<Base description={page.data.description || undefined} night>
+  <section class="home">
+    <canvas class="home-sky" data-sky aria-hidden="true"></canvas>
+    <noscript><div class="home-sun"></div></noscript>
+    <h1 class="wordmark"><Mark />{site.name}</h1>
+    <nav class="home-nav" aria-label="Main navigation">{links.map(([label, href]) => <a href={href}>{label}</a>)}</nav>
   </section>
-
-  <section class="home-section wrap" id="studio" aria-labelledby="home-studio">
-    <header class="home-section-header reveal">
-      <p class="eyebrow">Studio</p>
-      <h2 id="home-studio">Small things, made here</h2>
-      <a class="quiet-link" href="/studio/">All of the studio <Arrow /></a>
-    </header>
-    <div class="studio-grid">
-      {studioApps.map(app => <StudioCard app={app} compact headingLevel="h3" />)}
-    </div>
-  </section>
-
-  {posts.length > 0 && (
-    <section class="home-section wrap" aria-labelledby="home-writing">
-      <header class="home-section-header reveal">
-        <p class="eyebrow">Writing</p>
-        <h2 id="home-writing">Lately</h2>
-        <a class="quiet-link" href="/blog/">Every post <Arrow /></a>
-      </header>
-      <PostList posts={posts} />
-    </section>
-  )}
 </Base>
-<ChatStatus />
+<script>
+  // The home sky: a halftone half sun on the horizon under a receding field of small crosses.
+  // It leans toward the pointer and ripples on a press. With reduced motion it draws once.
+  let stop = () => {};
+  function setupSky() {
+    stop();
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-sky]');
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pointer = { x: -999, y: -999, on: 0 };
+    let ripples: { x: number; y: number; t: number }[] = [];
+    let W = 0, H = 0, raf = 0;
+    const t0 = performance.now();
+    const size = () => {
+      const d = Math.min(devicePixelRatio || 1, 2);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * d; canvas.height = H * d;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    };
+    const frame = (now: number) => {
+      const t = (now - t0) / 1000, narrow = W < 740, S = narrow ? 10 : 12;
+      const hz = H * (narrow ? .56 : .69), sx = W * (narrow ? .62 : .7), sy = hz;
+      const R = narrow ? W * .42 : Math.min(W * .236, H * .5);
+      ctx.clearRect(0, 0, W, H);
+      pointer.on += ((pointer.x > -900 ? 1 : 0) - pointer.on) * .06;
+      ripples = ripples.filter(r => t - r.t < 3);
+      // Crosses: larger and wider apart overhead, small and close at the horizon.
+      const lean = pointer.x > -900 ? (pointer.x - W / 2) * .03 : 0;
+      ctx.strokeStyle = '#BBDDF2';
+      for (let y = 22, j = 0; y < hz - 8; j++) {
+        const q = y / hz, a = 7 - 5.8 * q;
+        ctx.lineWidth = 1.8 - q; ctx.globalAlpha = .46 - .34 * q; ctx.beginPath();
+        for (let x = (j % 2 ? 34 : 12) + lean * (1 - q) - 44; x < W + 44; x += 44) {
+          if (Math.hypot(x - sx, y - sy) < R + 34 + a * 2 || Math.hypot((x - 150) / 2, y - 85) < 62) continue;
+          ctx.moveTo(x - a, y); ctx.lineTo(x + a, y); ctx.moveTo(x, y - a); ctx.lineTo(x, y + a);
+        }
+        ctx.stroke(); y += 34 - 25 * q;
+      }
+      ctx.globalAlpha = 1;
+      // Halftone: the sun above the horizon, its reflection below.
+      const x0 = Math.max(S / 2, Math.floor((sx - R * 1.6) / S) * S + S / 2), x1 = Math.min(W, sx + R * 1.6);
+      for (let y = Math.floor((hz - R) / S) * S + S / 2; y < Math.min(H, hz + 280); y += S) {
+        if (y < 0) continue;
+        for (let x = x0; x < x1; x += S) {
+          const dx = x - sx, ds = Math.hypot(dx, y - sy);
+          let v = 0;
+          if (y < hz) { const q = ds / R; v = q < 1 ? Math.min(1, (1 - q) * 3.2 + .16) * (.93 + .07 * Math.sin(t * .7 + ds * .025)) : 0; }
+          else { const ry = hz - (y - hz) * .6, rd = Math.hypot(dx * (.7 + .15 * Math.sin(y * .09 + t * 1.6)), ry - sy); v = Math.max(0, 1 - rd / R) * .5 * Math.max(0, 1 - (y - hz) / 260) * (.65 + .35 * Math.sin(x * .03 - t * 1.6 + y * .2)); }
+          v += pointer.on * Math.max(0, 1 - Math.hypot(x - pointer.x, y - pointer.y) / 170) * .55;
+          for (const r of ripples) { const w = Math.abs(Math.hypot(x - r.x, y - r.y) - (t - r.t) * 260); if (w < 26) v += (1 - w / 26) * .6 * (1 - (t - r.t) / 3); }
+          if (v < .03) continue;
+          ctx.fillStyle = y < hz ? '#BBDDF2' : '#791E35';
+          ctx.beginPath(); ctx.arc(x, y, Math.min(1, v) * S * .48, 0, 6.283); ctx.fill();
+        }
+      }
+      if (!still) raf = requestAnimationFrame(frame);
+    };
+    const move = (e: PointerEvent) => { const b = canvas.getBoundingClientRect(); pointer.x = e.clientX - b.left; pointer.y = e.clientY - b.top; };
+    const leave = () => { pointer.x = pointer.y = -999; };
+    const press = (e: PointerEvent) => { const b = canvas.getBoundingClientRect(); ripples.push({ x: e.clientX - b.left, y: e.clientY - b.top, t: (performance.now() - t0) / 1000 }); };
+    const resize = () => { size(); if (still) frame(performance.now()); };
+    size(); frame(t0);
+    addEventListener('resize', resize); addEventListener('pointermove', move); addEventListener('pointerdown', press); document.documentElement.addEventListener('pointerleave', leave);
+    stop = () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('pointermove', move); removeEventListener('pointerdown', press); document.documentElement.removeEventListener('pointerleave', leave); stop = () => {}; };
+  }
+  document.addEventListener('astro:page-load', setupSky);
+  document.addEventListener('astro:before-swap', () => stop());
+</script>

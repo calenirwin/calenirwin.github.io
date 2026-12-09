@@ -31,8 +31,8 @@ There are two places for keys:
 3. **`CHAT_SESSION_SECRET`** (Worker secret): any long random string, for example the output
    of `openssl rand -base64 32`.
 
-Once these four are set, the chat appears on the Cloudflare site
-(calenirwin.calen-irwin.workers.dev) and the Studio card shows "Online now".
+Once these four are set, the chat button appears on the Cloudflare site
+(calenirwin.calen-irwin.workers.dev).
 
 ## Optional chat tools
 

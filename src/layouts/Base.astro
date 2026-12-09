@@ -1,20 +1,18 @@
 ---
-import '@fontsource/cormorant-garamond/400.css';
-import '@fontsource/cormorant-garamond/500.css';
-import '@fontsource/cormorant-garamond/400-italic.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
+import '@fontsource/inter-tight/400.css';
+import '@fontsource/inter-tight/500.css';
 import { ClientRouter } from 'astro:transitions';
 import ChatAssistant from '../components/ChatAssistant';
+import Mark from '../components/Mark.astro';
 import '../styles/albion.css';
 import site from '../../content/settings.json';
 import { getEntry } from 'astro:content';
-interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; }
-const { title, description = site.description, article, preloadImages = [] } = Astro.props;
+interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; night?: boolean; }
+const { title, description = site.description, article, preloadImages = [], night = false } = Astro.props;
 const current = Astro.url.pathname;
 const canonical = new URL(current, Astro.site);
 const socialImage = new URL('/images/calen-irwin-social.png', Astro.site);
-const links = [['Blog', '/blog/'], ['Projects', '/projects/'], ['Studio', '/studio/'], ['About', '/about/'], ['CV', '/cv/']];
+const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/'], ['CV', '/cv/']];
 const blogPage = (await getEntry('pages', 'blog'))!;
 // Structured data for search engines: who the site is about, on the home page only.
 const person = current === '/' ? {
@@ -28,7 +26,7 @@ const person = current === '/' ? {
 } : null;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" class:list={{ night }}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,7 +37,7 @@ const person = current === '/' ? {
     <link rel="alternate" type="application/rss+xml" title={blogPage.data.title} href={new URL('/rss.xml', Astro.site)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {preloadImages.map(image => <link rel="preload" href={image.href} as="image" type={image.type} imagesrcset={image.srcset} imagesizes={image.sizes} fetchpriority="high" />)}
-    <meta name="theme-color" content="#F6F3EC" />
+    <meta name="theme-color" content={night ? '#4B0F1F' : '#F6EEE8'} />
     <meta property="og:title" content={title || site.name} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
@@ -61,10 +59,10 @@ const person = current === '/' ? {
   </head>
   <body class:list={{ 'home-page': current === '/', 'blog-index': current === '/blog/' }}>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class:list={['site-header', 'wrap', { 'home-header': current === '/' }]}>
-      {current !== '/' && <a class="wordmark" href="/" aria-label={`${site.name}, home`}>{site.name}</a>}
+    {current !== '/' && <header class="site-header wrap">
+      <a class="wordmark" href="/" aria-label={`${site.name}, home`}><Mark />{site.name}</a>
       <nav class="site-nav" aria-label="Main navigation">{links.map(([label, href]) => <a href={href} aria-current={current === href ? 'page' : current.startsWith(href) ? 'location' : undefined}>{label}</a>)}</nav>
-    </header>
+    </header>}
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="site-footer wrap">
       <a class="feed-link" href="/rss.xml">Subscribe via RSS</a>

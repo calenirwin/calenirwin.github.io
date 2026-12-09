@@ -25,7 +25,7 @@ export default function PublicBulletin() {
       <div className="bulletin-public-message bulletin-resting">
         <p className="bulletin-empty-title">Pinned up soon.</p>
         <p>Notes, lines worth keeping and images from Calen's board will appear here.</p>
-        <p><a href="/studio/">Back to the studio</a></p>
+        <p><a href="/projects/">Back to projects</a></p>
       </div>
     );
   }
