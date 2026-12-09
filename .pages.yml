@@ -131,6 +131,15 @@ content:
       - { name: body, label: Content, type: rich-text, options: { format: markdown, media: images } }
       - { name: portrait, label: Headshot, type: image, options: { media: images } }
       - { name: portraitAlt, label: Headshot description, type: string }
+      - name: chapters
+        label: Path
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Word, type: string, required: true }
+          - { name: place, label: Place, type: string }
+          - { name: years, label: Years, type: string }
+          - { name: text, label: Line, type: text }
   - name: cv
     label: CV
     type: file

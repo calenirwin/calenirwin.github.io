@@ -1,0 +1,22 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import site from '../../content/settings.json';
+import '../styles/career.css';
+const page = (await getEntry('pages', 'cv'))!;
+const { Content } = await render(page);
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '');
+---
+<Base title={page.data.title} description={page.data.description}>
+  <article class="reading page-section cv">
+    <header class="cv-head">
+      <h1>{site.name}</h1>
+      <p class="cv-meta">
+        <span>{site.role}</span>
+        {[site.github, site.linkedin].filter(Boolean).map(url => <a href={url}>{bare(url)}</a>)}
+      </p>
+      {page.data.download && <a class="quiet-link cv-download" href={page.data.download} download>PDF ↓</a>}
+    </header>
+    <div class="cv-body"><Content /></div>
+  </article>
+</Base>

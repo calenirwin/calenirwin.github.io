@@ -46,4 +46,4 @@ References: https://pagescms.org/docs/quick-start/ and https://pagescms.org/docs
 
 ## Profile and CV
 
-Edit the current title in Site settings. Add or replace the headshot in About. CV supports editable rich text plus an optional uploaded PDF; the download link appears only after a file is chosen. Its profile and experience copy match the existing PDF, without invented dates or achievements. Edit the page and replace the PDF separately when your experience changes.
+Edit the current title in Site settings. Add or replace the headshot in About. CV supports editable rich text plus an optional uploaded PDF; the download link appears only after a file is chosen. Its profile and experience copy match the existing PDF, without invented dates or achievements. Edit the page, then regenerate the PDF so it matches: `npm run build && npm run preview`, then `npm run cv:pdf` (needs Playwright). About's **Path** list feeds the Signal chart: one word, a place, optional years and one line per chapter.
