@@ -1,21 +1,27 @@
 ---
-import Arrow from './Arrow.astro';
 import type { CollectionEntry } from 'astro:content';
 import { dateLabel, readingMinutes } from '../lib/content';
 interface Props { posts: CollectionEntry<'posts'>[]; }
 const { posts } = Astro.props;
 ---
-<div class="entries">
-  {posts.map(post => <article class="entry reveal">
-    <a class="entry-link" href={`/blog/${post.id}/`}>
-      <div class="entry-meta eyebrow">
-        <time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
-        <span aria-hidden="true">·</span>
-        <span>{readingMinutes(post.body)} min read</span>
-      </div>
-      <h2 transition:name={`post-${post.id}`}>{post.data.title}<span class="entry-arrow"><Arrow /></span></h2>
-      {post.data.description && <p>{post.data.description}</p>}
-      {post.data.tags.length > 0 && <ul class="entry-tags" aria-label="Topics">{post.data.tags.map(tag => <li>{tag}</li>)}</ul>}
-    </a>
-  </article>)}
-</div>
+<section class="writing-desk" aria-label="Writing">
+  <div class="desk-art" aria-hidden="true"><span class="still writing"></span></div>
+  <div class="desk-entries">
+    <h1 class="visually-hidden">Writing</h1>
+    {posts.map(post => {
+      const { experiment, date, tags, title, cover, description } = post.data;
+      return (
+        <a class="essay" href={`/blog/${post.id}/`} data-slug={experiment ? post.id : undefined} data-figure={experiment || undefined}>
+          <div>
+            <span class="subject">{experiment ? tags[0] : <><time datetime={date.toISOString()}>{dateLabel(date)}</time> · {readingMinutes(post.body)} min read</>}</span>
+            <h2>{title}</h2>
+            {!experiment && description && <p>{description}</p>}
+          </div>
+          {experiment ? <span class="sketch" aria-hidden="true"></span> : cover && <img src={cover} alt="" loading="lazy"/>}
+        </a>
+      );
+    })}
+    {!posts.length && <p>No published entries yet.</p>}
+    {posts.length > 0 && <a href="/rss.xml" class="journal-feed" aria-label="RSS feed for Writing"><svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3a14 14 0 0 1 14 14M3 9a8 8 0 0 1 8 8"/><circle cx="4" cy="16" r="1" fill="currentColor"/></svg>RSS</a>}
+  </div>
+</section>

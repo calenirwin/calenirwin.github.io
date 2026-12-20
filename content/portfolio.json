@@ -17,10 +17,10 @@
       "end": "A compact 5 × 5 game makes it easy to compare moves. An experimental 11 × 11 version adds the Copenhagen rules."
     },
     {
-      "id": "consulting",
+      "id": "pellinore",
       "published": true,
-      "name": "AI consulting",
-      "body": "I’m exploring an independent practice for engineering teams. I’d start with a task someone already does, a set of real examples, and the person who reviews the work.",
+      "name": "Pellinore",
+      "body": "I’m developing Pellinore as a consulting practice for engineering teams. I want to help teams decide where AI could save time and how to measure its effect on the quality of their work.",
       "meta": "A first engagement",
       "end": "Pick a decision, build a small prototype and compare it with the current process. Where did it save time? Which errors did the reviewer still have to catch?"
     }
@@ -71,25 +71,5 @@
       "desc": "For the past five years I’ve worked on train autonomy in the Toronto area. These days I lead a team in advanced algorithms and teach colleagues how to use generative AI.",
       "alt": "Fitting a sensor to a train with Jasper nearby, against the Toronto skyline."
     }
-  ],
-  "lens": {
-    "title": "What fits in a pixel?",
-    "copy": [
-      "Imagine a camera on the front of a train. A bright square, one metre across, sits between the rails. How much of the image does it occupy?",
-      "Push the marker from 50 to 100 metres. Its width in pixels halves. Change the lens from 12 to 25 mm and it comes back to roughly the same size.",
-      "Look at the trees as you change lenses. The extra detail in the middle comes at the expense of the view on either side."
-    ],
-    "summary": "The geometry",
-    "detail": "For a pinhole camera with a 12 mm wide sensor and 2,048 pixels across, the scene width in metres is 12 times the distance divided by the focal length in millimetres. Divide 2,048 by that width to get the pixel span of a one-metre marker parallel to the sensor."
-  },
-  "signal": {
-    "title": "What counts as unusual?",
-    "copy": [
-      "I added four spikes to a repeating signal. A simple detector flags any reading outside the blue band.",
-      "Start with a fixed band around zero. Make it wide enough to ignore the everyday peaks, and some of the spikes disappear too.",
-      "Now centre the band on the underlying wave. The readings haven’t changed. What changes is the value we expected at each point."
-    ],
-    "summary": "The experiment",
-    "detail": "These 180 samples come from a wave with a small drift and a faster oscillation. I added spikes at samples 25, 59, 110 and 151. Here we know the original wave. In a real series we’d have to estimate it."
-  }
+  ]
 }

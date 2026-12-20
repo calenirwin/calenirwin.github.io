@@ -49,6 +49,15 @@ content:
       - { name: tags, label: Topics, type: string, list: true }
       - { name: cover, label: Cover image, type: image, options: { media: images } }
       - { name: coverAlt, label: Cover image description, type: string }
+      - name: experiment
+        label: Interactive figure
+        type: select
+        options:
+          values:
+            - { value: lens, label: Rail vision }
+            - { value: signal, label: Anomaly detection }
+      - { name: summary, label: Figure note heading, type: string }
+      - { name: detail, label: Figure note, type: text }
       - name: body
         label: Article
         type: rich-text
@@ -188,19 +197,3 @@ content:
           - { name: loc, label: Place, type: string }
           - { name: desc, label: Story, type: text }
           - { name: alt, label: Image description, type: string }
-      - name: lens
-        label: Rail vision
-        type: object
-        fields:
-          - { name: title, label: Title, type: string }
-          - { name: copy, label: Paragraphs, type: text, list: true }
-          - { name: summary, label: Note heading, type: string }
-          - { name: detail, label: Note, type: text }
-      - name: signal
-        label: Anomaly detection
-        type: object
-        fields:
-          - { name: title, label: Title, type: string }
-          - { name: copy, label: Paragraphs, type: text, list: true }
-          - { name: summary, label: Note heading, type: string }
-          - { name: detail, label: Note, type: text }

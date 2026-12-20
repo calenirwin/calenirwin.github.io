@@ -1,5 +1,4 @@
 ---
-title: Blog
-description: Writing about AI through the lives and work of the people around me.
+title: Writing
+description: Interactive notes on rail vision, data and the decisions behind a model.
 ---
-Writing about anything, but mostly AI and how it's affecting society and industry

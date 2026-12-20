@@ -1,4 +1,3 @@
-import { scenes, escapeText } from './content.js';
 // The two notes use constructed data. No site requests or train telemetry.
 function rail(el) {
   const elCanvas = el.querySelector('canvas'),
@@ -191,64 +190,53 @@ function anomalies(el) {
     el.querySelector('#flagged').textContent = flagged.length;
     el.querySelector('#found').textContent =
       flagged.filter((i) => [24, 58, 109, 150].includes(i)).length + ' / 4';
-    el.querySelector('#other').textContent = flagged.filter((i) => ![24, 58, 109, 150].includes(i)).length;
+    el.querySelector('#other').textContent = flagged.filter(
+      (i) => ![24, 58, 109, 150].includes(i),
+    ).length;
     fixed.forEach((b) => b.setAttribute('aria-pressed', follow === (b.dataset.base === 'moving')));
   }
   return draw;
 }
-export function writing(sub, el) {
-  const other = sub === 'signal';
-  const stats = other
-    ? [
-        ['flagged', 'Flagged'],
-        ['found', 'Spikes found'],
-        ['other', 'Other points'],
-      ]
-    : [
-        ['across', 'Marker width'],
-        ['field', 'Scene width'],
-        ['fov', 'Field of view'],
-      ];
-  const entry = other ? scenes.signal : scenes.lens;
-  const prose = '<h1>' + escapeText(entry.title) + '</h1>' +
-    entry.copy.map(p => '<p>' + escapeText(p) + '</p>').join('') +
-    '<details><summary>' + escapeText(entry.summary) + '</summary><p>' + escapeText(entry.detail) + '</p></details>';
-  el.innerHTML =
-    '<div class="notes"><div class="tabs"><a href="#writing/lens" aria-current="' +
-    !other +
-    '">Rail vision</a><a href="#writing/signal" aria-current="' +
-    other +
-    '">Anomaly detection</a><a href="/blog/">Blog</a></div>' +
-    '<div class="paper"><article>' +
-    prose +
-    '</article>' +
-    '<div class="demo"><canvas role="img" aria-label="' +
-    (other
-      ? 'A noisy wave. Highlighted points fall outside the shaded band.'
-      : 'A simulated view down a railway with a bright square target.') +
-    '"></canvas>' +
-    '<div class="metrics" aria-live="polite">' +
-    stats.map((a) => '<div><strong id="' + a[0] + '"></strong><span>' + a[1] + '</span></div>').join('') +
-    '</div>' +
-    '<label for="tune">' +
-    (other ? 'Band width' : 'Distance') +
-    ' <output for="tune"></output></label><input id="tune" type="range" ' +
-    (other ? 'min=".1" max="1.5" step=".01" value=".36"' : 'min="20" max="200" step="5" value="50"') +
-    '>' +
-    '<div class="lens"><span>' +
-    (other ? 'Baseline' : 'Focal length') +
-    '</span><div class="tabs">' +
-    (other
-      ? '<button data-base="fixed">Fixed</button><button data-base="moving">Wave</button>'
-      : [12, 25, 35].map((n) => '<button data-lens="' + n + '">' + n + ' mm</button>').join('')) +
-    '</div></div></div></div></div>';
-  const draw = (other ? anomalies : rail)(el),
-    ro = new ResizeObserver(draw);
-  ro.observe(el.querySelector('canvas'));
+
+export function enhanceWriting(el, animate) {
+  const desk = el.querySelector('.desk-art .still');
+  if (desk) {
+    const start = () => animate(desk, 'writing', true);
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    start();
+    motion.addEventListener('change', start);
+    window.addEventListener('skin', start);
+    return () => {
+      motion.removeEventListener('change', start);
+      window.removeEventListener('skin', start);
+    };
+  }
+  const note = el.querySelector('[data-experiment]');
+  if (!note) return;
+  note.querySelector('.demo').hidden = false;
+  const draw = (note.dataset.experiment === 'signal' ? anomalies : rail)(note);
+  const ro = new ResizeObserver(draw);
+  ro.observe(note.querySelector('canvas'));
   window.addEventListener('skin', draw);
   draw();
   return () => {
     ro.disconnect();
     window.removeEventListener('skin', draw);
   };
+}
+
+// Use the same pre-rendered articles as the permanent /blog/ URLs.
+// Preserve the original hash links without routing to an unpublished article.
+export function writing(sub, el, animate) {
+  const article = [...document.querySelectorAll('template[data-article]')].find(
+    (t) =>
+      t.dataset.article === sub ||
+      t.content.querySelector('[data-experiment]')?.dataset.experiment === sub,
+  );
+  const template = article || document.querySelector('#writing-index');
+  el.replaceChildren(template.content.cloneNode(true));
+  for (const a of el.querySelectorAll('[data-slug]')) a.href = '#writing/' + a.dataset.slug;
+  const back = el.querySelector('.back');
+  if (back) back.href = '#writing';
+  return enhanceWriting(el, animate);
 }

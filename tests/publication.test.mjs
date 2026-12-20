@@ -107,14 +107,30 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
   }
   assert.ok(!locations.some(location => /404|lorem-ipsum|verification-/.test(location)));
   assert.match(read('dist/robots.txt'), /Sitemap: https:\/\/calenirwin.com\/sitemap-index.xml/);
-  // Match the fixture slugs exactly: Breadcrumbs bakes in third-party feed text,
-  // which can legitimately contain words like "age-verification-".
+  assert.ok(!existsSync('dist/breadcrumbs'));
+  assert.ok(!existsSync('dist/bulletin/index.html'));
+  assert.ok(!locations.some(url => /\/(breadcrumbs|bulletin)\//.test(url)));
+  const covers = JSON.parse(read('content/portfolio.json')).projects;
+  const shelf = read('dist/projects/index.html');
+  for (const book of covers.filter(b => b.id !== 'hnef')) {
+    assert.equal(shelf.includes('data-project="' + book.id + '"'), book.published === true);
+  }
+  const blog = read('dist/blog/index.html');
+  assert.ok(blog.includes('writing-desk'));
+  for (const slug of ['rail-vision', 'anomaly-detection']) {
+    const path = '/blog/' + slug + '/';
+    const published = expectedLinks.includes('https://calenirwin.com' + path);
+    assert.equal(blog.includes(path), published);
+    assert.equal(read('dist/index.html').includes('data-article="' + slug + '"'), published);
+    if (published) assert.ok(read('dist' + path + 'index.html').includes('data-experiment='));
+  }
   const fixtureSlug = /verification-(published|draft|default|mdx|xml|project)\b/;
   for (const f of files('dist').filter(f => /\.(html|js|json|xml|txt)$/.test(f))) {
     assert.doesNotMatch(readFileSync(f, 'utf8'), fixtureSlug);
   }
   for (const f of files('dist').filter(f => f.endsWith('.html'))) {
     const html = readFileSync(f, 'utf8');
+    assert.ok(!/href="\/(breadcrumbs|bulletin)\//.test(html), 'No links to retired projects');
     assert.match(html, /class="skip-link" href="#main"/);
     assert.match(html, /<main id="main" tabindex="-1">/);
     assert.doesNotMatch(html, /Published fixture|MDX fixture|Research data scientist|The Unreasonable Effectiveness/);

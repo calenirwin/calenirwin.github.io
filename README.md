@@ -41,8 +41,8 @@ private service. Never put tokens in the static build.
 ## Content
 
 - `content/pages/`: Home, About, CV.
-- `content/portfolio.json`: Project covers, map chapters and interactive notes. Keep the artwork keys stable. Only covers marked `published: true` are exported.
-- `content/blog/`: Markdown or MDX articles. Only `published: true` is exported.
+- `content/portfolio.json`: Project covers and map chapters. Keep the artwork keys stable. Only covers marked `published: true` are exported.
+- `content/blog/`: Published Markdown and MDX appear on the illustrated desk, at permanent article URLs and in RSS. Set the optional experiment field to lens or signal to add a live figure. Leave it blank for a regular article.
 - `content/projects/`: project pages with the same publication switch.
 - `content/settings.json`: site identity and social links.
 - `.pages.yml`: Pages CMS editors and image uploads.

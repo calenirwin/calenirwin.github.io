@@ -1,13 +1,33 @@
 ---
-// The standard header for pages outside the illustrated home.
 import Mark from './Mark.astro';
 import site from '../../content/settings.json';
-const current = Astro.url.pathname;
-const links = [['Projects', '/projects/'], ['Blog', '/blog/'], ['About', '/about/']];
-// The on-site apps are projects too.
-const within = (href: string) => current.startsWith(href) || (href === '/projects/' && /^\/(breadcrumbs|bulletin)\//.test(current));
+
+const links = [
+  ['/about/', 'about', 'About', 'atlas'],
+  ['/projects/', 'projects', 'Projects', 'work'],
+  ['/blog/', 'writing', 'Writing', 'writing'],
+  ['/library/', 'library', 'Library', 'nook'],
+  ['/cv/', 'cv', 'CV', 'rail'],
+];
+const path = Astro.url.pathname;
+const section = links.find(([href]) => path.startsWith(href));
+const active = (href: string) => path === href ? 'page' : path.startsWith(href) ? 'location' : undefined;
 ---
-<header class="site-header wrap">
-  <a class="wordmark" data-astro-reload href="/" aria-label={`${site.name}, home`} aria-current={current === '/' ? 'page' : undefined}><Mark />{site.name}</a>
-  <nav class="site-nav" aria-label="Main navigation">{links.map(([label, href]) => <a href={href} aria-current={current === href ? 'page' : within(href) ? 'location' : undefined}>{label}</a>)}</nav>
+<header id="mast" class="site-header">
+  <div class="identity"><a href="/" data-route="home" class="signature-link" aria-label={site.name + ", home"}><Mark /></a><span id="pageTitle">{section?.[2]}</span></div>
+  <nav class="cast site-nav" aria-label="Portfolio">
+    {links.map(([href, route, label, sprite]) =>
+      <a href={href} aria-current={active(href)} data-route={route} aria-label={label} data-scene={sprite}>
+        <span class={`still ${sprite}`}></span><span class="navlabel">{label}</span>
+      </a>
+    )}
+  </nav>
+  <div class="tools">
+    <button id="sound" type="button" aria-label="Play ambient sound" aria-pressed="false" title="Play ambient sound"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button>
+    <button id="wardrobe" aria-label="Themes" aria-haspopup="dialog" aria-controls="themes" aria-expanded="false">
+      <img src="/portfolio/art/finder.webp" class="viewer" width="46" height="34" alt="">
+      <span>Themes</span>
+    </button>
+    <a class="exit" href="/" aria-label="Close and return home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 5 14 14M19 5 5 19"/></svg></a>
+  </div>
 </header>

@@ -490,17 +490,17 @@ summary {
 .hnef .bookart {
   bottom: 13%;
 }
-.consulting {
+.pellinore {
   background: #e2dfcd;
   color: #19372c;
 }
-.consulting .booktitle {
-  font-family: var(--sans);
-  font-size: 11.8cqw;
-  font-weight: 570;
-  letter-spacing: -0.04em;
+.pellinore .booktitle {
+  font-family: Edition, Georgia, serif;
+  font-size: 19cqw;
+  font-weight: 400;
+  letter-spacing: -0.055em;
 }
-.consulting .bookart {
+.pellinore .bookart {
   background-position: 100% 0;
   bottom: 16%;
 }

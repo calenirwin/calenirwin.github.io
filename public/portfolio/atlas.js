@@ -49,7 +49,7 @@ export function atlas(sub, elem) {
     bind = (e, n, fn, o = {}) => e.addEventListener(n, fn, { ...o, signal: abort.signal });
   const $ = (s) => elem.querySelector(s);
   elem.innerHTML =
-    '<div class="atlas-page"><div class="atlas-tabs tabs"><button data-v="globe" aria-pressed="true">Globe</button><button data-v="flat" aria-pressed="false">Timeline</button><a href="/about/">Bio</a></div>' +
+    '<div class="atlas-page"><div class="atlas-tabs tabs"><button data-v="globe" aria-pressed="true">Globe</button><button data-v="flat" aria-pressed="false">Timeline</button></div>' +
     '<div class="globe-view"><div class="map"><canvas tabindex="0" role="application" aria-label="Globe. Drag to turn. Pinch, scroll or use plus and minus to zoom. Left and right keys change chapters."></canvas><div class="pins"></div>' +
     '<div class="zoom"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="all" aria-label="Show full route" title="Show full route"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.7"/><path d="M12 0v5M12 19v5M0 12h5M19 12h5"/></svg></button></div></div>' +
     '<div class="current" aria-live="polite">' +

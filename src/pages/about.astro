@@ -9,7 +9,8 @@ const { Content } = await render(page);
 ] : []}>
   <section class:list={['wrap', 'page-section', 'about-page', { 'with-portrait': page.data.portrait }]}>
     <div class="about-copy">
-      <h1>{page.data.title}</h1>
+      <h1>Calen Irwin</h1>
+      <a class="link enhanced" href="/#about">Explore the globe</a>
       <div class="prose"><Content /></div>
     </div>
     {page.data.portrait && <figure class="portrait">

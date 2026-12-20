@@ -1,4 +1,5 @@
 import { mountPage } from './pages.js';
+import { enhanceWriting } from './writing.js';
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const root = document.documentElement,
@@ -11,8 +12,17 @@ const house = $('#home'),
   modal = $('#themes'),
   pet = $('#pet');
 // Real destinations remain usable without JavaScript or if the bundle fails.
-for (const a of $$('[data-route]')) a.href = '#' + a.dataset.route;
-pet.disabled = false;
+const onHome = () => house && !house.hidden;
+if (house) {
+  for (const a of $$('[data-route]')) a.href = '#' + a.dataset.route;
+  $('.exit').href = '#home';
+  pet.disabled = false;
+} else {
+  for (const a of nav) {
+    if (a.dataset.route !== 'writing') a.href = '/#' + a.dataset.route;
+  }
+  for (const a of $$('[data-project]')) a.href = '/#projects/' + a.dataset.project;
+}
 root.classList.add('interactive');
 const themes = { dusk: 'Oxford', quest: 'Quest', north: 'North', coast: 'Sunset', folly: 'Camelot' };
 const pages = {
@@ -45,20 +55,24 @@ const time = new Intl.DateTimeFormat('en-CA', {
 function tick() {
   $('#clock').textContent = time.format(new Date()).replace(/\./g, '').replace(/\s/g, ' ').toUpperCase();
 }
-tick();
-setInterval(tick, 15000);
+
 function fit() {
+  if (!house) return;
   const flex = $('.name'),
     w = $('.word');
   if (flex.clientWidth && w.offsetWidth) w.style.setProperty('--fit', flex.clientWidth / w.offsetWidth);
 }
-document.fonts.ready.then(fit);
-document.fonts.addEventListener('loadingdone', fit);
-new ResizeObserver(fit).observe($('.name'));
-fit();
+if (house) {
+  tick();
+  setInterval(tick, 15000);
+  document.fonts.ready.then(fit);
+  document.fonts.addEventListener('loadingdone', fit);
+  new ResizeObserver(fit).observe($('.name'));
+  fit();
+}
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 600));
 const petSheet = () => (skin() === 'dusk' ? 'boop' : skin() + 'pet');
-idle(() => ready(petSheet()));
+if (house) idle(() => ready(petSheet()));
 let audio,
   volume,
   playing = false,
@@ -209,6 +223,7 @@ export function animateFrame(el, key, loop = false, done = () => {}) {
   step();
 }
 function stopPet() {
+  if (!pet) return;
   freeze($('.boop'));
   $('.boop').hidden = true;
   $('.pair').hidden = false;
@@ -240,76 +255,96 @@ function hearts() {
     setTimeout(() => h.remove(), quiet() ? 900 : 2000);
   }
 }
-pet.onclick = async () => {
-  const file = petSheet();
-  if (pet.classList.contains('busy')) return;
-  pet.classList.add('busy');
-  note(660, 0.04, 1.1);
-  note(880, 0.05, 1.2, 0.18);
-  if (quiet()) {
-    hearts();
-    setTimeout(stopPet, 900);
-    return;
-  }
-  await ready(file);
-  if (file !== petSheet() || house.hidden) return;
-  const b = $('.boop');
-  b.style.backgroundImage = 'url(' + pic(file) + ')';
-  b.hidden = false;
-  $('.pair').hidden = true;
-  animateFrame(b, 'pet', false, stopPet);
-  setTimeout(() => {
-    if (pet.classList.contains('busy')) hearts();
-  }, 700);
-};
+if (pet)
+  pet.onclick = async () => {
+    const file = petSheet();
+    if (pet.classList.contains('busy')) return;
+    pet.classList.add('busy');
+    note(660, 0.04, 1.1);
+    note(880, 0.05, 1.2, 0.18);
+    if (quiet()) {
+      hearts();
+      setTimeout(stopPet, 900);
+      return;
+    }
+    await ready(file);
+    if (file !== petSheet() || house.hidden) return;
+    const b = $('.boop');
+    b.style.backgroundImage = 'url(' + pic(file) + ')';
+    b.hidden = false;
+    $('.pair').hidden = true;
+    animateFrame(b, 'pet', false, stopPet);
+    setTimeout(() => {
+      if (pet.classList.contains('busy')) hearts();
+    }, 700);
+  };
+const cast = $('.cast');
+const projection = $('.projection');
 let hover,
+  leaveTimer,
   touchTimer,
   touchIndex = -1;
-function endPreview() {
+
+function releaseIcon() {
   clearTimeout(touchTimer);
   touchTimer = null;
-  if (hover) {
-    freeze(hover.firstElementChild);
-    hover.classList.remove('held');
-  }
+  if (!hover) return;
+  freeze(hover.firstElementChild);
+  hover.classList.remove('held');
   hover = null;
-  stage.classList.remove('preview');
-  $('.projection').replaceChildren();
+}
+function endPreview() {
+  clearTimeout(leaveTimer);
+  releaseIcon();
+  if (projection?.firstElementChild) {
+    freeze(projection.firstElementChild);
+    projection.replaceChildren();
+  }
+  stage?.classList.remove('preview');
 }
 function preview(a) {
+  clearTimeout(leaveTimer);
   if (hover === a || modal.open) return;
-  endPreview();
+  releaseIcon();
   hover = a;
   const key = a.dataset.scene;
   a.classList.add('held');
   animateFrame(a.firstElementChild, key, true);
-  if (!house.hidden) {
-    const large = document.createElement('span');
+  if (onHome()) {
+    // The same sprite stays mounted for the entire visit to the navigation.
+    // Swapping its sheet preserves the entrance animation and keeps the portrait hidden.
+    const large = projection.firstElementChild || document.createElement('span');
     large.className = 'still ' + key;
-    $('.projection').replaceChildren(large);
+    if (!large.parentNode) projection.append(large);
     stage.classList.add('preview');
     animateFrame(large, key, true);
   }
   note([392, 493.88, 587.33, 659.25, 783.99][nav.indexOf(a)], 0.035, 1.4);
 }
+
+// Treat the gutters as part of the nav. Allow a small detour outside its bounds.
+cast.onpointerenter = () => clearTimeout(leaveTimer);
+cast.onpointerleave = (e) => {
+  if (e.pointerType !== 'mouse') return;
+  clearTimeout(leaveTimer);
+  leaveTimer = setTimeout(endPreview, 115);
+};
+cast.onfocusout = (e) => {
+  if (!cast.contains(e.relatedTarget) && !cast.matches(':hover')) endPreview();
+};
+window.addEventListener('blur', endPreview);
 nav.forEach((a, i) => {
   a.onpointerenter = (e) => {
     if (e.pointerType === 'mouse') preview(a);
   };
-  a.onpointerleave = (e) => {
-    if (e.pointerType === 'mouse' && hover === a) endPreview();
-  };
   a.onfocus = () => {
     if (a.matches(':focus-visible')) preview(a);
-  };
-  a.onblur = () => {
-    if (hover === a) endPreview();
   };
   a.onpointerdown = (e) => {
     touchIndex = e.pointerType === 'touch' ? i : -1;
   };
   a.onclick = (e) => {
-    if (touchIndex === i && e.detail && !house.hidden && !quiet()) {
+    if (touchIndex === i && e.detail && onHome() && !quiet()) {
       if (hover === a && touchTimer) {
         endPreview();
         return;
@@ -336,14 +371,16 @@ $('.skip-link').onclick = (e) => {
   $('#main').focus();
 };
 function cue() {
-  if (!house.hidden && !quiet() && !document.hidden && !hover && !modal.open) {
+  if (onHome() && !quiet() && !document.hidden && !hover && !modal.open) {
     const a = nav[cue.n++ % nav.length];
     animateFrame(a.firstElementChild, a.dataset.scene);
   }
 }
 cue.n = 0;
-setTimeout(cue, 1200);
-setInterval(cue, 4900);
+if (house) {
+  setTimeout(cue, 1200);
+  setInterval(cue, 4900);
+}
 function selectType(style) {
   root.dataset.type = style;
   for (const button of $$('[data-type-option]'))
@@ -400,8 +437,8 @@ async function dress(k) {
   $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
   fit();
   requestAnimationFrame(fit);
-  idle(() => ready(petSheet()));
-  if (!quiet())
+  if (house) idle(() => ready(petSheet()));
+  if (onHome() && !quiet())
     for (const el of [$('.horizon'), $('.pair')])
       el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 470, easing: 'ease-out' });
   window.dispatchEvent(new Event('skin'));
@@ -448,14 +485,14 @@ function cycle(dir) {
 }
 const pNested = () => location.hash.startsWith('#library/');
 let start;
-pet.addEventListener(
+pet?.addEventListener(
   'touchstart',
   (e) => {
     start = e.touches[0].clientX;
   },
   { passive: true },
 );
-pet.addEventListener(
+pet?.addEventListener(
   'touchend',
   (e) => {
     let d = e.changedTouches[0].clientX - start;
@@ -466,20 +503,16 @@ pet.addEventListener(
 document.addEventListener('keydown', (e) => {
   if (modal.open) return;
   if (e.key === 'Escape') {
-    if (!house.hidden) endPreview();
+    if (!house) location.assign($('.back')?.href || '/');
+    else if (onHome()) endPreview();
+    else if (location.hash.startsWith('#writing/')) location.hash = 'writing';
     else location.hash = pNested() ? 'library' : 'home';
   }
-  if (
-    !house.hidden &&
-    !e.altKey &&
-    !e.metaKey &&
-    !e.ctrlKey &&
-    ['ArrowLeft', 'ArrowRight'].includes(e.key)
-  )
+  if (onHome() && !e.altKey && !e.metaKey && !e.ctrlKey && ['ArrowLeft', 'ArrowRight'].includes(e.key))
     cycle(e.key === 'ArrowRight' ? 1 : -1);
 });
 document.addEventListener('pointermove', (e) => {
-  if (house.hidden || quiet() || e.pointerType !== 'mouse') return;
+  if (!onHome() || quiet() || e.pointerType !== 'mouse') return;
   house.style.setProperty('--shift', (e.clientX / innerWidth - 0.5) * -1.15 + '%');
 });
 function sky() {
@@ -558,6 +591,10 @@ let dispose;
 function route() {
   let [p, sub] = location.hash.slice(1).split('/');
   if (!Object.hasOwn(pages, p)) p = 'home';
+  if (p === 'projects' && sub === 'consulting') {
+    sub = 'pellinore';
+    history.replaceState(null, '', '#projects/pellinore');
+  }
   dispose?.();
   dispose = null;
   endPreview();
@@ -581,8 +618,14 @@ function route() {
   if (p === 'home') {
     fit();
   } else dispose = mountPage(p, sub, inside, animateFrame);
+  const article = inside.querySelector('[data-experiment] h1');
+  if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });
 }
-window.addEventListener('hashchange', route);
-route();
-sky();
+if (house) {
+  window.addEventListener('hashchange', route);
+  route();
+  sky();
+} else if (root.dataset.page === 'writing') {
+  enhanceWriting($('#inside'), animateFrame);
+}

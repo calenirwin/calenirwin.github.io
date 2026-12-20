@@ -5,10 +5,11 @@ import { scenes, safeFields, escapeText } from './content.js';
 const actions = new Map([
   ['dumb-gull', {}],
   ['hnef', { href: '/projects/hnefatafl/', link: 'Project and demo' }],
-  ['consulting', { href: 'https://www.linkedin.com/in/calen-b-irwin', link: 'Connect on LinkedIn' }],
+  ['pellinore', { href: 'https://www.linkedin.com/in/calen-b-irwin', link: 'Connect on LinkedIn' }],
 ]);
-const books = scenes.projects.filter(p => actions.has(p.id))
-  .map(p => ({ ...safeFields(p), ...actions.get(p.id) }));
+const books = scenes.projects
+  .filter((p) => actions.has(p.id))
+  .map((p) => ({ ...safeFields(p), ...actions.get(p.id) }));
 function book(b) {
   return (
     '<div class="cover ' +
@@ -22,7 +23,7 @@ function projects(id, el) {
   const b = books.find((d) => d.id === id);
   if (!b) {
     el.innerHTML =
-      '<div class="project-index"><nav aria-label="More projects"><a href="/breadcrumbs/">Breadcrumbs</a><a href="/bulletin/">Bulletin</a><a href="/projects/">Project index</a></nav><div class="shelf">' +
+      '<div class="shelf">' +
       books
         .map(
           (t) =>
@@ -35,7 +36,7 @@ function projects(id, el) {
             '</a>',
         )
         .join('') +
-      '</div></div>';
+      '</div>';
     for (const tile of el.querySelectorAll('.volume')) {
       const cover = tile.firstChild;
       tile.onpointermove = (e) => {
@@ -65,7 +66,11 @@ function projects(id, el) {
     b.end +
     '</p>' +
     (b.href
-      ? '<a class="link" href="' + b.href + '" target="_blank" rel="noopener noreferrer">' + b.link + '</a>'
+      ? '<a class="link" href="' +
+        b.href +
+        (b.href.startsWith('/') ? '">' : '" target="_blank" rel="noopener noreferrer">') +
+        b.link +
+        '</a>'
       : '<button id="catch" class="link">Open a sample catch</button><section id="example" hidden><h2>One game, two questions</h2><p>Could two people play the same board position from opposite sides, then compare the moves they thought were obvious?</p><a class="link" href="/projects/">Explore projects</a></section>') +
     '</article></div>';
   const more = el.querySelector('#catch');
@@ -95,7 +100,7 @@ function cv(el, animate) {
 export function mountPage(p, sub, el, animate) {
   if (p === 'about') return atlas(sub, el);
   if (p === 'projects') return projects(sub, el);
-  if (p === 'writing') return writing(sub, el);
+  if (p === 'writing') return writing(sub, el, animate);
   if (p === 'library') return library(sub, el);
   if (p === 'cv') return cv(el, animate);
 }

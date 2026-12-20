@@ -5,7 +5,10 @@ import { z } from 'astro/zod';
 const publication = { title: z.string(), published: z.boolean().default(false), description: z.string().default('') };
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './content/blog' }),
-  schema: z.object({ ...publication, date: z.coerce.date(), tags: z.array(z.string()).default([]), cover: z.string().default(''), coverAlt: z.string().default('') }),
+  schema: z.object({ ...publication,
+    experiment: z.enum(['lens', 'signal', '']).optional(),
+    summary: z.string().default(''), detail: z.string().default(''),
+    date: z.coerce.date(), tags: z.array(z.string()).default([]), cover: z.string().default(''), coverAlt: z.string().default('') }),
 });
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './content/projects' }),

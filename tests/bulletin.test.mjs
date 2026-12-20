@@ -49,5 +49,5 @@ test('the private bulletin page is not indexed and stays out of the sitemap', { 
   assert.match(readFileSync('dist/bulletin/me/index.html', 'utf8'), /<meta name="robots" content="noindex, nofollow"/);
   const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
   assert.doesNotMatch(sitemap, /\/bulletin\/me\//);
-  assert.match(sitemap, /\/bulletin\/</);
+  assert.doesNotMatch(sitemap, /\/bulletin\/</);
 });

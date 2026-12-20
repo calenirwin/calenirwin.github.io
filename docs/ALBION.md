@@ -7,25 +7,14 @@ The illustrated home and the archive share a handwritten CI. Keep the C and the 
 - Home fits one viewport. Cale and Jasper sit between the five illustrated links and the cropped name. Keep the hand-drawn labels legible on phones.
 - Oxford opens in gold with Folio lettering. Quest, North, Sunset and Camelot change the setting and figures. Marquee and Classic change the lettering independently.
 - Navigation links open ordinary pages without scripting. The enhanced views add the globe and timeline, project shelf, interactive writing, Library, cinema and CV.
-- Keep artwork, type and scene styles in `public/portfolio/`. Use `content/portfolio.json` for the editable stories.
+- Keep artwork, type and scene styles in `public/portfolio/`. Edit the project covers and globe chapters in `content/portfolio.json`.
 
-## Archive and article pages
+## Writing and projects
 
-- Colour: one dark ground on every page. White text `#FFFFFF` on Oxford blue `#0D1B2A`.
-  Graphite `#1D1F23` holds cards, code, reading surfaces and artwork grounds. Pale yellow
-  `#F1E5A6` is the accent, used once or twice per screen: the mark, primary actions, the
-  current page and status. Secondary text is `#A9AEBD`. Roles live in `src/styles/tokens.css`;
-  build on the roles, not on hex values.
-- Type: Mona Sans (variable, `@fontsource-variable/mona-sans`) in two widths. Headlines,
-  the wordmark and the footer name use the wide cut (`--wide`, 125%) at 700 to 800; text and
-  navigation use the regular width. IBM Plex Mono (`--mono`) sets labels, status and code.
-  Mona Sans stands in for Söhne from Klim (Söhne Breit, Söhne, Söhne Mono), which may
-  replace it later; the widths line up, so the swap is a font change.
-- Themes: Night (everything starts dark; light comes from text and one pale yellow mark),
-  Scale (one very large element per screen), Width as voice (wide speaks for the brand,
-  regular explains), Room (pages hold less than they could).
-- App interiors (`breadcrumbs.css`, `bulletin.css`) build on the same roles; generated
-  imagery still uses the earlier burgundy duotone until it is regenerated.
+- The illustrated header, close control, lettering, theme settings and colours come from the same layout for the homepage and the permanent article URLs.
+- The Writing desk and RSS list only published posts. The full article and its interactive figure share one source. The two original hash links still lead to the same essays.
+- Each project has one cover. Keep the cover title, detail view and link target consistent across the enhanced and static pages.
+- The public Breadcrumbs and Bulletin pages are archived under src/archive. Their backing data and the private Bulletin editor remain separate from portfolio navigation.
 
 ## The previous look (December 2026)
 

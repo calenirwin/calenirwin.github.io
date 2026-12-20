@@ -1,7 +1,7 @@
 // Fetches every Breadcrumbs feed once and writes src/data/breadcrumbs-snapshot.json,
 // so the static site ships a real feed even before the API Worker is deployed.
 // Never fails the build: a feed that is down is skipped and reported.
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { XMLParser } from 'fast-xml-parser';
 
 const PER_FEED = 8;
@@ -43,7 +43,8 @@ async function fetchOne(id, url) {
   return parse(await res.text(), id);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Older deployment workflows still invoke this command. Archived routes need no feeds.
+if (existsSync('src/pages/breadcrumbs/index.astro') && import.meta.url === `file://${process.argv[1]}`) {
   const results = await Promise.allSettled([...feeds].map(([id, url]) => fetchOne(id, url)));
   const items = [];
   [...feeds].forEach(([id, url], i) => {

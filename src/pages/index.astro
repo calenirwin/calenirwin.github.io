@@ -1,58 +1,17 @@
 ---
 import { getEntry } from 'astro:content';
-import Metadata from '../components/Metadata.astro';
-import Mark from '../components/Mark.astro';
-import { publishedProjects } from '../lib/content';
+import Base from '../layouts/Base.astro';
 import site from '../../content/settings.json';
-import portfolio from '../../content/portfolio.json';
-import { libraryFeed } from '../lib/library';
+import PostList from '../components/PostList.astro';
+import Experiment from '../components/Experiment.astro';
+import { publishedPosts } from '../lib/content';
+
 const page = (await getEntry('pages', 'home'))!;
-const cv = (await getEntry('pages', 'cv'))!;
 const [first, ...surname] = page.data.title.trim().split(/\s+/);
 const last = surname.join(' ');
-const published = new Set((await publishedProjects()).map(p => p.id));
-const scenes = {
-  ...portfolio,
-  projects: portfolio.projects.filter(p => p.published === true && (p.id !== 'hnef' || published.has('hnefatafl'))),
-  download: cv.data.download.startsWith('/files/') ? cv.data.download : '',
-  feed: libraryFeed,
-};
+const posts = await publishedPosts();
 ---
-<!doctype html>
-<html lang="en-CA" data-skin="dusk" data-page="home" data-type="folio">
-<head>
-  <Metadata description={page.data.description || undefined} />
-  <link rel="preload" as="font" href="/portfolio/fonts/mona.woff2" type="font/woff2" crossorigin />
-  <link rel="preload" as="image" href="/portfolio/art/dusk.webp" />
-  <link rel="preload" as="image" href="/portfolio/art/sculpt.webp" />
-  <link rel="stylesheet" href="/portfolio/site.css" />
-  <link rel="stylesheet" href="/portfolio/interiors.css" />
-  <link rel="stylesheet" href="/portfolio/library.css" />
-  <link rel="stylesheet" href="/portfolio/edition.css" />
-  <link rel="stylesheet" href="/portfolio/cinema.css" />
-  <script is:inline src="/portfolio/appearance.js"></script>
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-<header id="mast" class="site-header">
-  <div class="identity"><a href="/" data-route="home" class="signature-link" aria-label={site.name + ", home"}><Mark /></a><span id="pageTitle"></span></div>
-  <nav class="cast site-nav" aria-label="Portfolio">
-    <a href="/about/" data-route="about" aria-label="About" data-scene="atlas"><span class="still atlas"></span><span class="navlabel">About</span></a>
-    <a href="/projects/" data-route="projects" aria-label="Projects" data-scene="work"><span class="still work"></span><span class="navlabel">Projects</span></a>
-    <a href="/blog/" data-route="writing" aria-label="Writing" data-scene="writing"><span class="still writing"></span><span class="navlabel">Writing</span></a>
-    <a href="/library/" data-route="library" aria-label="Library" data-scene="nook"><span class="still nook"></span><span class="navlabel">Library</span></a>
-    <a href="/cv/" data-route="cv" aria-label="CV" data-scene="rail"><span class="still rail"></span><span class="navlabel">CV</span></a>
-  </nav>
-  <div class="tools">
-    <button id="sound" type="button" aria-label="Play ambient sound" aria-pressed="false" title="Play ambient sound"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span></button>
-    <button id="wardrobe" aria-label="Themes" aria-haspopup="dialog" aria-controls="themes" aria-expanded="false">
-      <img src="/portfolio/art/finder.webp" class="viewer" width="46" height="34" alt="">
-      <span>Themes</span>
-    </button>
-    <a class="exit" href="#home" aria-label="Close and return home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 5 14 14M19 5 5 19"/></svg></a>
-  </div>
-</header>
-<main id="main" tabindex="-1">
+<Base description={page.data.description || undefined}>
   <section id="home" aria-label="Calen and Jasper">
     <div class="horizon" aria-hidden="true"><div class="scenery"></div><canvas id="air"></canvas></div>
     <div class="stage">
@@ -105,18 +64,8 @@ const scenes = {
       </div>
     </footer>
   </section>
-  <div id="inside" hidden></div>
-</main>
-<dialog id="themes" aria-labelledby="theme-heading">
-  <div class="dialoghead"><h2 id="theme-heading">Themes</h2><button class="close" aria-label="Close themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="22" height="22" stroke-width="1.8"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
-  <div class="choices"></div>
-  <div class="type-select" role="group" aria-label="Name lettering">
-   <button data-type-option="folio"><span>Calen <i>Irwin</i></span>Folio</button>
-   <button data-type-option="marquee"><span>Calen Irwin</span>Marquee</button>
-   <button data-type-option="classic"><span>Calen Irwin</span>Classic</button>
-  </div>
-</dialog>
-<script is:inline type="application/json" id="scene-copy" set:html={JSON.stringify(scenes).replace(/</g,'\\u003c')} />
-<script is:inline type="module" src="/portfolio/main.js"></script>
-</body>
-</html>
+  <template id="writing-index"><PostList posts={posts} /></template>
+  {posts.filter(post => post.data.experiment).map(post =>
+    <template data-article={post.id}><Experiment post={post} /></template>
+  )}
+</Base>

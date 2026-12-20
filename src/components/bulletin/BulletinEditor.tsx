@@ -89,7 +89,7 @@ function NotOpenYet() {
     <div className="bulletin-public-message bulletin-resting">
       <p className="bulletin-empty-title">Not open yet.</p>
       <p>The private board switches on once its storage and sign-in are set up.</p>
-      <p><a href="/bulletin/">See the public view</a> or <a href="/projects/">back to projects</a>.</p>
+      <p><a href="/projects/">Back to projects</a>.</p>
     </div>
   );
 }
@@ -345,7 +345,6 @@ function Chrome({ editor, status }: { editor: Editor; status: Status }) {
         <div className="bulletin-topbar-actions">
           {status === 'conflict' && <button className="bulletin-pill" onClick={() => location.reload()}>Reload latest</button>}
           {status === 'signed-out' && <button className="bulletin-pill" onClick={() => location.reload()}>Sign in again</button>}
-          <a className="bulletin-pill" href="/bulletin/">Public view</a>
         </div>
       </motion.header>
 
@@ -426,7 +425,7 @@ function Chrome({ editor, status }: { editor: Editor; status: Status }) {
         {status === 'signed-out' && (
           <motion.div key="signed-out" className="bulletin-empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <p className="bulletin-empty-title">This board is private.</p>
-            <p>Sign in through Cloudflare Access to open it, or see the <a href="/bulletin/">public view</a>.</p>
+            <p>Sign in through Cloudflare Access to open it.</p>
           </motion.div>
         )}
       </AnimatePresence>

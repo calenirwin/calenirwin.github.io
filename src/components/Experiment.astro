@@ -1,0 +1,36 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+interface Props { post: CollectionEntry<'posts'>; }
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { experiment, title, summary, detail } = post.data;
+const signal = experiment === 'signal';
+const metrics = signal
+  ? [['flagged','Flagged'], ['found','Spikes found'], ['other','Other points']]
+  : [['across','Marker width'], ['field','Scene width'], ['fov','Field of view']];
+---
+<section class="notes" data-experiment={experiment}>
+  <a class="back" href="/blog/">All writing</a>
+  <div class="paper">
+    <article>
+      <h1>{title}</h1>
+      <Content />
+      {detail && <details><summary>{summary || 'Details'}</summary><p>{detail}</p></details>}
+    </article>
+    <div class="demo" hidden>
+      <canvas role="img" aria-label={signal ? 'A noisy wave. Highlighted points fall outside the shaded band.' : 'A simulated view down a railway with a bright square target.'}></canvas>
+      <div class="metrics" aria-live="polite">
+        {metrics.map(([id, name]) => <div><strong id={id}></strong><span>{name}</span></div>)}
+      </div>
+      <label for="tune">{signal ? 'Band width' : 'Distance'} <output for="tune"></output></label>
+      {signal ? <input id="tune" type="range" min=".1" max="1.5" step=".01" value=".36"/> :
+        <input id="tune" type="range" min="20" max="200" step="5" value="50"/>}
+      <div class="lens"><span>{signal ? 'Baseline' : 'Focal length'}</span>
+        <div class="tabs">
+          {signal ? <><button data-base="fixed">Fixed</button><button data-base="moving">Wave</button></> :
+            [12, 25, 35].map(n => <button data-lens={n}>{n} mm</button>)}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

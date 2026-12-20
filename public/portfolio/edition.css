@@ -284,10 +284,7 @@ html:not(.interactive) .duo { pointer-events:none; opacity:1 }
 html:not(.interactive) .word { font-size:min(18vw,30dvh) }
 html:not(.interactive) .cast .navlabel { opacity:1; transform:translate(-50%,0) }
 #home .big-footer-name { display:inline-block }
-.project-index .shelf { min-height:calc(100dvh - var(--bar) - 64px) }
-.project-index > nav { display:flex; flex-wrap:wrap; justify-content:center; gap:0 clamp(16px,4vw,68px); padding:4px 0 12px }
-.project-index nav a,.account-link a { display:flex;align-items:center;min-height:44px;font-size:clamp(.875rem,1.4vw,1.1rem);color:var(--deep);font-weight:540 }
-.project-index nav a:is(:hover,:focus-visible) { text-decoration:underline;text-underline-offset:4px }
+.account-link a { display:flex; align-items:center; min-height:44px; color:var(--deep); font-weight:540 }
 .account-link { display:grid; justify-content:center; padding-top:15vh }
 @media(max-width:540px){
   :is(.notes,.atlas-page) > .tabs > * { padding-inline:clamp(6px,2.5vw,13px);font-size:clamp(.875rem,3.7vw,1rem);min-height:44px }

@@ -31,9 +31,10 @@ with sync_playwright() as p:
             "projects/",
             "projects/hnefatafl/",
             "about/",
-            "breadcrumbs/",
-            "breadcrumbs/patchbay/",
-            "bulletin/",
+            "blog/rail-vision/",
+            "blog/anomaly-detection/",
+            "library/",
+            "cv/",
         ]:
             page.goto(BASE + "/" + route)
             page.evaluate("document.fonts.ready")
@@ -47,13 +48,15 @@ with sync_playwright() as p:
                 ),
                 full_page=True,
             )
-        # Projects are rows: each one is a plain link that the keyboard can follow.
+        # Covers and their details are keyboard accessible.
         page.goto(BASE + "/projects/")
-        assert page.locator(".row").count() >= 3
-        link = page.locator('.row[href="/projects/hnefatafl/"]')
+        assert page.locator(".volume").count() == 3
+        link = page.get_by_role("link", name="Pellinore", exact=True)
         link.focus()
         page.keyboard.press("Enter")
-        page.wait_for_url("**/projects/hnefatafl/")
+        page.wait_for_url("**/#projects/pellinore")
+        page.get_by_role("heading", name="Pellinore").wait_for()
+        page.goto(BASE + "/projects/hnefatafl/")
         assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
         page.goto(BASE + "/")
         page.keyboard.press("Tab")
@@ -69,32 +72,46 @@ with sync_playwright() as p:
             page.locator(".big-footer-name").evaluate("(e)=>getComputedStyle(e).animationName")
             == "none"
         )
-        page.goto(BASE + "/bulletin/")
-        assert page.locator(".site-header .site-nav a").count() == 3
+        if w >= 768:
+            icons = page.locator(".cast a")
+            icons.first.hover()
+            sprite = page.locator(".projection .still").element_handle()
+            for i in range(1, icons.count()):
+                prev = icons.nth(i - 1).bounding_box()
+                nxt = icons.nth(i).bounding_box()
+                x = (prev["x"] + prev["width"] + nxt["x"]) / 2
+                page.mouse.move(x, nxt["y"] + nxt["height"] / 2)
+                page.wait_for_timeout(200)
+                assert sprite.evaluate("(el)=>el.isConnected")
+                icons.nth(i).hover()
+                assert sprite.evaluate("(el)=>el.isConnected")
+                assert page.locator(".stage.preview").count() == 1
+            page.mouse.move(0, 0)
+            page.locator(".projection .still").wait_for(state="detached")
         page.goto(BASE + "/blog/")
-        assert (
-            page.locator(".index-header").evaluate("(e)=>getComputedStyle(e).animationName")
-            == "none"
-        )
+        assert page.locator(".site-header .site-nav a").count() == 5
+        page.locator('a[href="/blog/rail-vision/"]').click()
+        page.get_by_role("button", name="35 mm").click()
+        assert page.locator("#across").inner_text() == "119.5 px"
         assert not errors, errors
         report.append(
             {
                 "width": w,
-                "portfolio": "routes, overflow, skip focus, project rows by keyboard, verified links, reduced motion passed",
+                "portfolio": "routes, overflow, skip focus, project covers by keyboard, verified links, reduced motion passed",
                 "pageErrors": errors,
             }
         )
         page.close()
     page = b.new_page(java_script_enabled=False)
     page.goto(BASE + "/projects/")
-    page.locator('.row[href="/projects/hnefatafl/"]').click()
+    page.locator('.volume[href="/projects/hnefatafl/"]').click()
     assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
     page.goto(BASE + "/")
     assert page.locator(".big-footer-name").is_visible()
     assert page.get_by_role("link", name="Library").get_attribute("href") == "/library/"
     page.get_by_role("link", name="Library").click()
     assert page.get_by_role("link", name="Seba Jun on Spotify").is_visible()
-    report.append({"noJavaScript": "project rows, destination links and the home footer passed"})
+    report.append({"noJavaScript": "project covers, destination links and the home footer passed"})
     b.close()
 (OUT / "portfolio-qa.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report, indent=2))

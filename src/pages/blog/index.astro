@@ -2,12 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
 import { publishedPosts } from '../../lib/content';
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 const posts = await publishedPosts();
 const page = (await getEntry('pages', 'blog'))!;
-const { Content } = await render(page);
 ---
-<Base title={page.data.title} description={page.data.description}><section class="wrap page-section index-page">
-  <header class="index-header"><p class="eyebrow">Blog</p><h1>{page.data.title}</h1><div class="prose page-deck"><Content /></div></header>
-  {posts.length ? <PostList posts={posts} /> : <p class="empty">The first essay is taking shape.</p>}
-</section></Base>
+<Base title={page.data.title} description={page.data.description}>
+  <PostList posts={posts} />
+</Base>

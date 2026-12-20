@@ -1,34 +1,31 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { publishedProjects } from '../../lib/content';
-import { siteApps } from '../../lib/apps';
+import { visibleCovers, publishedProjects } from '../../lib/content';
 import { getEntry } from 'astro:content';
-const projects = await publishedProjects();
 const page = (await getEntry('pages', 'projects'))!;
-// Apps that run on this site come first and are "Now"; written-up projects are "Once".
-const rows = [
-  ...siteApps.map(app => ({ name: app.name, href: app.href, status: 'Now', go: 'Open' })),
-  ...projects.map(project => ({ name: project.data.title, href: `/projects/${project.id}/`, status: 'Once', go: 'Read' })),
-];
-// A field of small crosses, larger and wider apart at the foot of the page.
-const crosses: { x: number; y: number; a: number; w: number; o: number }[] = [];
-for (let y = 14, j = 0; y < 150; j++) {
-  const q = y / 150, a = 6 - 5 * q;
-  for (let x = (j % 2 ? 34 : 12) - 44; x < 1484; x += 44) crosses.push({ x, y: 150 - y, a, w: 1.8 - q, o: .4 - .34 * q });
-  y += 30 - 22 * q;
-}
+const covers = await visibleCovers();
+const projects = await publishedProjects();
+const extra = projects.filter(p => p.id !== 'hnefatafl' || !covers.some(c => c.id === 'hnef'));
 ---
 <Base title={page.data.title} description={page.data.description}>
-  <section class="wrap page-section">
-    <h1 class="sr-only">{page.data.title}</h1>
-    <div class="rows">{rows.map((row, i) => <a class="row" href={row.href} style={`--i:${i}`}>
-      <span class="row-name">{row.name}</span>
-      <span class="row-status" data-status={row.status.toLowerCase()}>{row.status}</span>
-      <span class="row-go" aria-hidden="true">{row.go} →</span>
-    </a>)}</div>
-    {!rows.length && <p class="empty">No published projects yet.</p>}
-  </section>
-  <svg class="plus-field" viewBox="0 0 1440 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    {crosses.map(c => <path d={`M${(c.x - c.a).toFixed(1)} ${c.y.toFixed(1)}h${(c.a * 2).toFixed(1)}M${c.x} ${(c.y - c.a).toFixed(1)}v${(c.a * 2).toFixed(1)}`} stroke="currentColor" stroke-width={c.w.toFixed(2)} opacity={c.o.toFixed(2)} />)}
-  </svg>
+  <h1 class="visually-hidden">{page.data.title}</h1>
+  <div class="shelf">
+    {covers.map(book => (
+      <a aria-label={book.name} class="volume" data-project={book.id}
+        href={book.id === 'hnef' ? '/projects/hnefatafl/' : '#' + book.id}>
+        <div class={`cover ${book.id}`}>
+          <span class="booktitle">{book.name}</span><div class="bookart"></div><span class="imprint"></span>
+        </div>
+      </a>
+    ))}
+  </div>
+  <div class="reading">
+    {extra.map(p => <a class="link" href={`/projects/${p.id}/`}>{p.data.title}</a>)}
+    {covers.filter(b => b.id !== 'hnef').map(b =>
+      <section id={b.id} class="fallback-project">
+        <h2>{b.name}</h2><p>{b.body}</p><p>{b.end}</p>
+        {b.id === 'pellinore' && <a class="link" href="https://www.linkedin.com/in/calen-b-irwin">Connect on LinkedIn</a>}
+      </section>
+    )}
+  </div>
 </Base>

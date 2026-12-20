@@ -1,34 +1,60 @@
 ---
-import '@fontsource-variable/mona-sans/standard.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import { ClientRouter } from 'astro:transitions';
-import ChatAssistant from '../components/ChatAssistant';
-import SiteHeader from '../components/SiteHeader.astro';
-import '../styles/albion.css';
-import site from '../../content/settings.json';
+import { getEntry } from 'astro:content';
 import Metadata from '../components/Metadata.astro';
-interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; }
-const { title, description = site.description, article, preloadImages = [] } = Astro.props;
-const current = Astro.url.pathname;
+import SiteHeader from '../components/SiteHeader.astro';
+import { visibleCovers } from '../lib/content';
+import portfolio from '../../content/portfolio.json';
+import { libraryFeed } from '../lib/library';
+
+interface Props {
+  title?: string;
+  description?: string;
+  article?: { date: Date; tags: string[] };
+  preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[];
+}
+const path = Astro.url.pathname;
+const home = path === '/';
+const section = home ? 'home' : path.startsWith('/blog/') ? 'writing' : path.split('/')[1];
+const cv = (await getEntry('pages', 'cv'))!;
+const scenes = {
+  stops: portfolio.stops,
+  projects: await visibleCovers(),
+  download: cv.data.download.startsWith('/files/') ? cv.data.download : '',
+  feed: libraryFeed,
+};
 ---
 <!doctype html>
-<html lang="en">
-  <head>
-    <Metadata {title} {description} {article} {preloadImages} />
-    <ClientRouter fallback="animate" />
-  </head>
-  <body class:list={{ 'blog-index': current === '/blog/' }}>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <SiteHeader />
-    <main id="main" tabindex="-1"><slot /></main>
-    <footer class="site-footer wrap">
-      <span>© {new Date().getFullYear()} {site.name}</span>
-      <nav class="footer-links" aria-label="Elsewhere">
-        {site.github && <a href={site.github}>GitHub</a>}
-        {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
-        <a href="/rss.xml">RSS</a>
-      </nav>
-    </footer>
-    <ChatAssistant client:idle transition:persist="chat-assistant" />
-  </body>
+<html lang="en-CA" data-skin="dusk" data-page={section} data-type="folio">
+<head>
+  <Metadata {...Astro.props} />
+  <link rel="preload" as="font" href="/portfolio/fonts/mona.woff2" type="font/woff2" crossorigin />
+  {home && <link rel="preload" as="image" href="/portfolio/art/dusk.webp" />}
+  {home && <link rel="preload" as="image" href="/portfolio/art/sculpt.webp" />}
+  <link rel="stylesheet" href="/portfolio/site.css" />
+  <link rel="stylesheet" href="/portfolio/interiors.css" />
+  <link rel="stylesheet" href="/portfolio/library.css" />
+  <link rel="stylesheet" href="/portfolio/edition.css" />
+  <link rel="stylesheet" href="/portfolio/cinema.css" />
+  <link rel="stylesheet" href="/portfolio/reading.css" />
+  <script is:inline src="/portfolio/appearance.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<SiteHeader />
+<main id="main" tabindex="-1">
+  {home && <slot />}
+  <div id="inside" hidden={home}>{!home && <slot />}</div>
+</main>
+<dialog id="themes" aria-labelledby="theme-heading">
+  <div class="dialoghead"><h2 id="theme-heading">Themes</h2><button class="close" aria-label="Close themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="22" height="22" stroke-width="1.8"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+  <div class="choices"></div>
+  <div class="type-select" role="group" aria-label="Name lettering">
+   <button data-type-option="folio"><span>Calen <i>Irwin</i></span>Folio</button>
+   <button data-type-option="marquee"><span>Calen Irwin</span>Marquee</button>
+   <button data-type-option="classic"><span>Calen Irwin</span>Classic</button>
+  </div>
+</dialog>
+<script is:inline type="application/json" id="scene-copy" set:html={JSON.stringify(scenes).replace(/</g,'\\u003c')} />
+<script is:inline type="module" src="/portfolio/main.js"></script>
+</body>
 </html>

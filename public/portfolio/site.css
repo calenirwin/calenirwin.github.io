@@ -164,6 +164,7 @@ img {
   padding: 0 var(--edge);
   pointer-events: none;
 }
+#mast .cast,
 #mast a,
 #mast button {
   pointer-events: auto;
@@ -513,7 +514,7 @@ html:not([data-skin='dusk']) .duo .boop {
   opacity: 1;
   transform: translate(-50%, 1px);
 }
-.cast a[aria-current='page']:after {
+.cast a[aria-current]:after {
   content: '';
   position: absolute;
   bottom: -8px;
@@ -524,7 +525,7 @@ html:not([data-skin='dusk']) .duo .boop {
   width: 20px;
   height: 3px;
 }
-.cast a:is(:hover, :focus-visible)[aria-current='page']:after {
+.cast a:is(:hover, :focus-visible, .held)[aria-current]:after {
   opacity: 0;
 }
 #home {

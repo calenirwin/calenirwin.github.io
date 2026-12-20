@@ -1,17 +1,22 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Experiment from '../../components/Experiment.astro';
 import { publishedPosts, dateLabel, readingMinutes } from '../../lib/content';
 export async function getStaticPaths() { return (await publishedPosts()).map(post => ({ params: { id: post.id }, props: { post } })); }
 const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 <Base title={post.data.title} description={post.data.description} article={{ date: post.data.date, tags: post.data.tags }}>
-  <article class="reading page-section">
-    <a href="/blog/" class="quiet-link">← Blog</a>
-    <header class="article-header"><div class="article-meta eyebrow"><time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time><span aria-hidden="true">·</span><span>{readingMinutes(post.body)} min read</span></div><h1 transition:name={`post-${post.id}`}>{post.data.title}</h1></header>
-    {post.data.cover && <img class="cover" src={post.data.cover} alt={post.data.coverAlt} />}
-    <div class="prose"><Content /></div>
-    {post.data.tags.length > 0 && <ul class="tags" aria-label="Topics">{post.data.tags.map(tag => <li>{tag}</li>)}</ul>}
-  </article>
+  {post.data.experiment ? <Experiment post={post}/> :
+    <article class="reading page-section">
+      <a href="/blog/" class="back">All writing</a>
+      <header class="article-header">
+        <h1>{post.data.title}</h1>
+        <div class="article-meta"><time datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time> · {readingMinutes(post.body)} min read</div>
+      </header>
+      {post.data.cover && <img class="article-cover" src={post.data.cover} alt={post.data.coverAlt} />}
+      <div class="prose"><Content /></div>
+    </article>
+  }
 </Base>
