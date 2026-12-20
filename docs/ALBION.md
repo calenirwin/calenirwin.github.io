@@ -1,8 +1,31 @@
 # Albion
 
-## The current look (December 2026)
+## The current look (December 20, 2026)
 
 Where this section and the ones below disagree, this one wins.
+
+- Colour: one dark ground on every page. White text `#FFFFFF` on Oxford blue `#0D1B2A`.
+  Graphite `#1D1F23` holds cards, code, reading surfaces and artwork grounds. Pale yellow
+  `#F1E5A6` is the accent, used once or twice per screen: the mark, primary actions, the
+  current page and status. Secondary text is `#A9AEBD`. Roles live in `src/styles/tokens.css`;
+  build on the roles, not on hex values.
+- Type: Mona Sans (variable, `@fontsource-variable/mona-sans`) in two widths. Headlines,
+  the wordmark and the footer name use the wide cut (`--wide`, 125%) at 700 to 800; text and
+  navigation use the regular width. IBM Plex Mono (`--mono`) sets labels, status and code.
+  Mona Sans stands in for Söhne from Klim (Söhne Breit, Söhne, Söhne Mono), which may
+  replace it later; the widths line up, so the swap is a font change.
+- Themes: Night (everything starts dark; light comes from text and one pale yellow mark),
+  Scale (one very large element per screen), Width as voice (wide speaks for the brand,
+  regular explains), Room (pages hold less than they could).
+- Home (`src/pages/index.astro`): the header and the big footer, nothing in between. The big
+  footer has link columns and the name at full width in the wide cut. Other pages keep the
+  quiet one-line footer. `content/pages/home.md` still supplies the page title and
+  description.
+- Mark: the half sun, now pale yellow on Oxford blue.
+- App interiors (`breadcrumbs.css`, `bulletin.css`) build on the same roles; generated
+  imagery still uses the earlier burgundy duotone until it is regenerated.
+
+## The previous look (December 2026)
 
 - Restraint first: one moment per page, few words, no invented copy.
 - Colour: one light ground on every page. Near-black ink `#1D1517` on warm white `#FAF8F5`.

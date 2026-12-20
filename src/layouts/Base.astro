@@ -1,14 +1,14 @@
 ---
-import '@fontsource/inter-tight/400.css';
-import '@fontsource/inter-tight/500.css';
+import '@fontsource-variable/mona-sans/standard.css';
+import '@fontsource/ibm-plex-mono/400.css';
 import { ClientRouter } from 'astro:transitions';
 import ChatAssistant from '../components/ChatAssistant';
 import SiteHeader from '../components/SiteHeader.astro';
 import '../styles/albion.css';
 import site from '../../content/settings.json';
 import { getEntry } from 'astro:content';
-interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; }
-const { title, description = site.description, article, preloadImages = [] } = Astro.props;
+interface Props { bigFooter?: boolean; title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; }
+const { bigFooter = false, title, description = site.description, article, preloadImages = [] } = Astro.props;
 const current = Astro.url.pathname;
 const canonical = new URL(current, Astro.site);
 const socialImage = new URL('/images/calen-irwin-social.png', Astro.site);
@@ -36,7 +36,7 @@ const person = current === '/' ? {
     <link rel="alternate" type="application/rss+xml" title={blogPage.data.title} href={new URL('/rss.xml', Astro.site)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {preloadImages.map(image => <link rel="preload" href={image.href} as="image" type={image.type} imagesrcset={image.srcset} imagesizes={image.sizes} fetchpriority="high" />)}
-    <meta name="theme-color" content="#FAF8F5" />
+    <meta name="theme-color" content="#0D1B2A" />
     <meta property="og:title" content={title || site.name} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={article ? 'article' : 'website'} />
@@ -60,14 +60,25 @@ const person = current === '/' ? {
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteHeader />
     <main id="main" tabindex="-1"><slot /></main>
-    <footer class="site-footer wrap">
-      <span>© {new Date().getFullYear()} {site.name}</span>
-      <nav class="footer-links" aria-label="Elsewhere">
-        {site.github && <a href={site.github}>GitHub</a>}
-        {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
-        <a href="/rss.xml">RSS</a>
-      </nav>
-    </footer>
+    {bigFooter ? (
+      <footer class="big-footer">
+        <div class="big-footer-links wrap">
+          <nav aria-label="Site"><b>Site</b><a href="/projects/">Projects</a><a href="/blog/">Blog</a><a href="/about/">About</a></nav>
+          <nav aria-label="Elsewhere"><b>Elsewhere</b>{site.github && <a href={site.github}>GitHub</a>}{site.linkedin && <a href={site.linkedin}>LinkedIn</a>}<a href="/rss.xml">RSS</a></nav>
+          <p><b>Calen Irwin</b><span>© {new Date().getFullYear()}</span></p>
+        </div>
+        <p class="big-footer-name" aria-hidden="true">{site.name}</p>
+      </footer>
+    ) : (
+      <footer class="site-footer wrap">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <nav class="footer-links" aria-label="Elsewhere">
+          {site.github && <a href={site.github}>GitHub</a>}
+          {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
+          <a href="/rss.xml">RSS</a>
+        </nav>
+      </footer>
+    )}
     <ChatAssistant client:idle transition:persist="chat-assistant" />
   </body>
 </html>

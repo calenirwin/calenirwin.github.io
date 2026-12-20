@@ -1,22 +1,26 @@
 /* Tokens: the single source for the site, Tailwind's theme and shadcn/ui.
    Related apps can copy this file and keep the colour roles. */
 :root {
-  /* Colour roles: one light ground for every page. Near-black ink on warm white;
-     burgundy is the accent, used sparingly. */
-  --paper: #FAF8F5;   /* page ground */
-  --surface: #FFFFFF; /* cards, reading surfaces */
-  --ink: #1D1517;     /* text */
-  --deep: #4B0F1F;    /* the accent: the mark, primary actions, artwork ground */
-  --muted: #5E5254;   /* secondary text */
-  --sand: #EFEAE4;    /* quiet fill, code */
-  --mist: #BBDDF2;    /* cool fill, tags */
-  --now: #2F5831;     /* the one status colour: live work */
-  --line: color-mix(in srgb, var(--ink) 14%, transparent);
-  --shadow: 0 24px 60px -28px #1D151733;
+  /* Colour roles: one dark ground for every page. White text on Oxford blue;
+     pale yellow is the accent, used once or twice per screen. */
+  --paper: #0D1B2A;   /* page ground: Oxford blue */
+  --surface: #1D1F23; /* graphite: cards, reading surfaces, code */
+  --ground: #1D1F23;  /* artwork and image grounds */
+  --ink: #FFFFFF;     /* all text */
+  --deep: #F1E5A6;    /* the accent, pale yellow: the mark, primary actions, current page, status */
+  --muted: #A9AEBD;   /* secondary text, 8:1 on Oxford blue */
+  --sand: #16283D;    /* quiet fill, inline code */
+  --mist: #22354F;    /* cool fill, tags */
+  --now: #F1E5A6;     /* the one status colour: live work */
+  --line: color-mix(in srgb, var(--ink) 16%, transparent);
+  --shadow: 0 24px 60px -28px #00000099;
 
-  /* Type: one family */
-  --sans: 'Inter Tight', system-ui, sans-serif;
+  /* Type: one family in two widths, and a mono for labels and data.
+     Mona Sans stands in for Söhne (Söhne Breit for wide, Söhne Mono for labels). */
+  --sans: 'Mona Sans Variable', 'Mona Sans', system-ui, sans-serif;
   --serif: var(--sans); /* kept as a role name for headings */
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --wide: 125%;
 
   /* Shape and motion */
   --radius: 4px;

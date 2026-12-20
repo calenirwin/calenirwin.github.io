@@ -60,11 +60,11 @@ with sync_playwright() as p:
         page.keyboard.press("Enter")
         assert page.locator("#main").evaluate("(e)=>e===document.activeElement")
         page.emulate_media(reduced_motion="reduce")
-        # Home has the same header as every page, the intro and the sun; reduced motion stills them.
+        # Home has the same header as every page and the big footer; reduced motion stills the name.
         assert page.locator(".site-header .site-nav a").count() == 3
-        assert page.locator(".home-lead").is_visible()
+        assert page.locator(".big-footer-name").is_visible()
         assert (
-            page.locator(".home-sun").evaluate("(e)=>getComputedStyle(e).animationName")
+            page.locator(".big-footer-name").evaluate("(e)=>getComputedStyle(e).animationName")
             == "none"
         )
         page.goto(BASE + "/bulletin/")
@@ -88,8 +88,8 @@ with sync_playwright() as p:
     page.locator('.row[href="/projects/hnefatafl/"]').click()
     assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
     page.goto(BASE + "/")
-    assert page.locator(".home-sun").is_visible()
-    report.append({"noJavaScript": "project rows, destination links and the still home sun passed"})
+    assert page.locator(".big-footer-name").is_visible()
+    report.append({"noJavaScript": "project rows, destination links and the home footer passed"})
     b.close()
 (OUT / "portfolio-qa.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report, indent=2))
