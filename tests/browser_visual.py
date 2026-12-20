@@ -60,8 +60,10 @@ with sync_playwright() as p:
         page.keyboard.press("Enter")
         assert page.locator("#main").evaluate("(e)=>e===document.activeElement")
         page.emulate_media(reduced_motion="reduce")
-        # Home has the same header as every page and the big footer; reduced motion stills the name.
-        assert page.locator(".site-header .site-nav a").count() == 3
+        # Home enhances five real links and keeps the name still with reduced motion.
+        assert page.locator(".site-header .site-nav a[data-scene]").count() == 5
+        assert page.locator(".signature-link svg").is_visible()
+        assert page.get_by_role("link", name="Library").get_attribute("href") == "#library"
         assert page.locator(".big-footer-name").is_visible()
         assert (
             page.locator(".big-footer-name").evaluate("(e)=>getComputedStyle(e).animationName")
@@ -89,6 +91,9 @@ with sync_playwright() as p:
     assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
     page.goto(BASE + "/")
     assert page.locator(".big-footer-name").is_visible()
+    assert page.get_by_role("link", name="Library").get_attribute("href") == "/library/"
+    page.get_by_role("link", name="Library").click()
+    assert page.get_by_role("link", name="Seba Jun on Spotify").is_visible()
     report.append({"noJavaScript": "project rows, destination links and the home footer passed"})
     b.close()
 (OUT / "portfolio-qa.json").write_text(json.dumps(report, indent=2) + "\n")

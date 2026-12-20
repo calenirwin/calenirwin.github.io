@@ -2,7 +2,14 @@
 
 ## The current look (December 20, 2026)
 
-Where this section and the ones below disagree, this one wins.
+The illustrated home and the archive share a handwritten CI. Keep the C and the full-height cursive I together in the header, favicon and cover imprints.
+
+- Home fits one viewport. Cale and Jasper sit between the five illustrated links and the cropped name. Keep the hand-drawn labels legible on phones.
+- Oxford opens in gold with Folio lettering. Quest, North, Sunset and Camelot change the setting and figures. Marquee and Classic change the lettering independently.
+- Navigation links open ordinary pages without scripting. The enhanced views add the globe and timeline, project shelf, interactive writing, Library, cinema and CV.
+- Keep artwork, type and scene styles in `public/portfolio/`. Use `content/portfolio.json` for the editable stories.
+
+## Archive and article pages
 
 - Colour: one dark ground on every page. White text `#FFFFFF` on Oxford blue `#0D1B2A`.
   Graphite `#1D1F23` holds cards, code, reading surfaces and artwork grounds. Pale yellow
@@ -17,11 +24,6 @@ Where this section and the ones below disagree, this one wins.
 - Themes: Night (everything starts dark; light comes from text and one pale yellow mark),
   Scale (one very large element per screen), Width as voice (wide speaks for the brand,
   regular explains), Room (pages hold less than they could).
-- Home (`src/pages/index.astro`): the header and the big footer, nothing in between. The big
-  footer has link columns and the name at full width in the wide cut. Other pages keep the
-  quiet one-line footer. `content/pages/home.md` still supplies the page title and
-  description.
-- Mark: the half sun, now pale yellow on Oxford blue.
 - App interiors (`breadcrumbs.css`, `bulletin.css`) build on the same roles; generated
   imagery still uses the earlier burgundy duotone until it is regenerated.
 

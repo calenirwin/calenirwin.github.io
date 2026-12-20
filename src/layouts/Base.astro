@@ -6,79 +6,29 @@ import ChatAssistant from '../components/ChatAssistant';
 import SiteHeader from '../components/SiteHeader.astro';
 import '../styles/albion.css';
 import site from '../../content/settings.json';
-import { getEntry } from 'astro:content';
-interface Props { bigFooter?: boolean; title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; }
-const { bigFooter = false, title, description = site.description, article, preloadImages = [] } = Astro.props;
+import Metadata from '../components/Metadata.astro';
+interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; }
+const { title, description = site.description, article, preloadImages = [] } = Astro.props;
 const current = Astro.url.pathname;
-const canonical = new URL(current, Astro.site);
-const socialImage = new URL('/images/calen-irwin-social.png', Astro.site);
-const blogPage = (await getEntry('pages', 'blog'))!;
-// Structured data for search engines: who the site is about, on the home page only.
-const person = current === '/' ? {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  jobTitle: site.role,
-  url: Astro.site?.toString(),
-  image: socialImage.toString(),
-  sameAs: [site.github, site.linkedin].filter(Boolean),
-} : null;
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} — ${site.name}` : site.name}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title={blogPage.data.title} href={new URL('/rss.xml', Astro.site)} />
-    <link rel="sitemap" href="/sitemap-index.xml" />
-    {preloadImages.map(image => <link rel="preload" href={image.href} as="image" type={image.type} imagesrcset={image.srcset} imagesizes={image.sizes} fetchpriority="high" />)}
-    <meta name="theme-color" content="#0D1B2A" />
-    <meta property="og:title" content={title || site.name} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content={article ? 'article' : 'website'} />
-    {article && <meta property="article:published_time" content={article.date.toISOString()} />}
-    {article && <meta property="article:author" content={site.name} />}
-    {article?.tags.map(tag => <meta property="article:tag" content={tag} />)}
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={socialImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name}, ${site.role}`} />
-    <meta property="og:site_name" content={site.name} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title || site.name} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={socialImage} />
-    {person && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <Metadata {title} {description} {article} {preloadImages} />
     <ClientRouter fallback="animate" />
   </head>
-  <body class:list={{ 'home-page': current === '/', 'blog-index': current === '/blog/' }}>
+  <body class:list={{ 'blog-index': current === '/blog/' }}>
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteHeader />
     <main id="main" tabindex="-1"><slot /></main>
-    {bigFooter ? (
-      <footer class="big-footer">
-        <div class="big-footer-links wrap">
-          <nav aria-label="Site"><b>Site</b><a href="/projects/">Projects</a><a href="/blog/">Blog</a><a href="/about/">About</a></nav>
-          <nav aria-label="Elsewhere"><b>Elsewhere</b>{site.github && <a href={site.github}>GitHub</a>}{site.linkedin && <a href={site.linkedin}>LinkedIn</a>}<a href="/rss.xml">RSS</a></nav>
-          <p><b>Calen Irwin</b><span>© {new Date().getFullYear()}</span></p>
-        </div>
-        <p class="big-footer-name" aria-hidden="true">{site.name}</p>
-      </footer>
-    ) : (
-      <footer class="site-footer wrap">
-        <span>© {new Date().getFullYear()} {site.name}</span>
-        <nav class="footer-links" aria-label="Elsewhere">
-          {site.github && <a href={site.github}>GitHub</a>}
-          {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
-          <a href="/rss.xml">RSS</a>
-        </nav>
-      </footer>
-    )}
+    <footer class="site-footer wrap">
+      <span>© {new Date().getFullYear()} {site.name}</span>
+      <nav class="footer-links" aria-label="Elsewhere">
+        {site.github && <a href={site.github}>GitHub</a>}
+        {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
+        <a href="/rss.xml">RSS</a>
+      </nav>
+    </footer>
     <ChatAssistant client:idle transition:persist="chat-assistant" />
   </body>
 </html>

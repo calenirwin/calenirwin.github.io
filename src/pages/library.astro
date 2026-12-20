@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Library" description="Reading, music and cinema.">
+  <section class="reading page-section">
+    <h1>Library</h1>
+    <div class="prose">
+      <h2>Reading</h2>
+      <p><a href="https://hardcover.app/series/the-devils-joe-abercrombie">The Devils</a> by Joe Abercrombie</p>
+      <p><a href="https://hardcover.app/books/the-once-and-future-king">The Once and Future King</a> by T. H. White</p>
+      <h2>Music</h2>
+      <p><a href="https://open.spotify.com/playlist/7zoaQeUr7q1h5zGdD0bIDW">Seba Jun on Spotify</a></p>
+      <h2>Cinema</h2>
+      <p><a href="https://letterboxd.com/">Letterboxd</a></p>
+      <p class="film"><a href="/#library/cinema" data-astro-reload>Night train</a></p>
+      <img loading="lazy" width="755" height="520" src="/portfolio/art/cinema.webp" alt="Cale and Jasper on the sofa with a film projector." />
+    </div>
+  </section>
+</Base>
+<style>
+  @media (scripting: none) { .film { display: none } }
+</style>

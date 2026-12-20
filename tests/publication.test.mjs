@@ -30,7 +30,7 @@ test('CMS content paths and publication fields match the site', () => {
   assert.equal(config.media.find(m => m.name === 'images').input, 'public/uploads');
   assert.equal(config.media.find(m => m.name === 'images').output, '/uploads');
   assert.equal(config.media.find(m => m.name === 'documents').output, '/files');
-  for (const name of ['home', 'blog_page', 'projects_page', 'about', 'cv', 'settings']) {
+  for (const name of ['home', 'blog_page', 'projects_page', 'about', 'cv', 'settings', 'portfolio']) {
     const file = config.content.find(c => c.name === name);
     assert.equal(file.operations.create, false);
     assert.equal(file.operations.delete, false);
@@ -57,9 +57,18 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.match(article, /src="\/favicon.svg"/);
     assert.doesNotMatch(article, /UNSAFE_SCRIPT/);
     assert.match(read('dist/blog/verification-mdx/index.html'), /The answer is 42/);
-    // Home is the header and the big footer: no posts, and never drafts.
-    assert.match(read('dist/index.html'), /class="big-footer-name"/);
-    assert.doesNotMatch(read('dist/index.html'), /DRAFT_SENTINEL_724/);
+    const home = read('dist/index.html');
+    assert.match(home, /class="big-footer-name"/);
+    assert.doesNotMatch(home, /DRAFT_SENTINEL_724/);
+    const signature = read('dist/favicon.svg').match(/<path d="([^"]+)"/)[1];
+    assert.ok(home.includes(signature), 'The favicon and home signature must match');
+    assert.ok(read('dist/blog/index.html').includes(signature), 'Keep the same signature on the blog');
+    const routes = [...home.matchAll(/href="(\/[^"]+\/)" data-route="[^"]+" aria-label="[^"]+" data-scene=/g)];
+    assert.deepEqual(routes.map(m => m[1]), ['/about/', '/projects/', '/blog/', '/library/', '/cv/']);
+    for (const [, route] of routes) assert.ok(existsSync(join('dist', route, 'index.html')), route);
+    const scenes = JSON.parse(home.match(/id="scene-copy">([^<]+)<\/script>/)[1]);
+    assert.ok(scenes.projects.every(p => p.published === true));
+    assert.ok(existsSync('dist/portfolio/main.js'));
     assert.match(read('dist/blog/index.html'), /Published fixture/);
     const feed = xml('dist/rss.xml').rss.channel;
     const items = array(feed.item);

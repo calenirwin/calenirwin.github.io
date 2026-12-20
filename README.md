@@ -26,9 +26,22 @@ Cloudflare Workers static assets. Once the repository has `CLOUDFLARE_API_TOKEN`
 `main` deploy to Cloudflare; without them those steps are skipped. The domain moves only
 after the Cloudflare site is reviewed.
 
+## Illustrated home
+
+Astro renders the front page and five ordinary destination links. The modules in
+`public/portfolio/` add the illustrated scenes, themes, globe and projection room.
+The homepage defaults to Oxford and Folio. Signature artwork lives in
+`src/components/Mark.astro` and `public/favicon.svg`.
+
+GitHub Pages serves the featured books, film and embedded Spotify playlist.
+The playlist reflects edits on Spotify. The optional Library feed in `src/lib/library.ts`
+accepts a read-only public endpoint. Keep account management and credentials on the
+private service. Never put tokens in the static build.
+
 ## Content
 
 - `content/pages/`: Home, About, CV.
+- `content/portfolio.json`: Project covers, map chapters and interactive notes. Keep the artwork keys stable. Only covers marked `published: true` are exported.
 - `content/blog/`: Markdown or MDX articles. Only `published: true` is exported.
 - `content/projects/`: project pages with the same publication switch.
 - `content/settings.json`: site identity and social links.

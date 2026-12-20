@@ -158,3 +158,49 @@ content:
       - { name: description, label: Default search description, type: text }
       - { name: github, label: GitHub URL, type: string }
       - { name: linkedin, label: LinkedIn URL, type: string }
+  - name: portfolio
+    label: Illustrated portfolio
+    type: file
+    path: content/portfolio.json
+    format: json
+    operations: { create: false, delete: false }
+    fields:
+      - name: projects
+        label: Project covers
+        type: object
+        list: true
+        fields:
+          - { name: id, label: Artwork key, type: string, required: true }
+          - { name: published, label: Published, type: boolean, default: false }
+          - { name: name, label: Title, type: string }
+          - { name: body, label: Introduction, type: text }
+          - { name: meta, label: Heading, type: string }
+          - { name: end, label: Details, type: text }
+      - name: stops
+        label: Map chapters
+        type: object
+        list: true
+        fields:
+          - { name: key, label: Map key, type: string, required: true }
+          - { name: city, label: City, type: string }
+          - { name: label, label: Stop, type: string }
+          - { name: site, label: Organisation, type: string }
+          - { name: loc, label: Place, type: string }
+          - { name: desc, label: Story, type: text }
+          - { name: alt, label: Image description, type: string }
+      - name: lens
+        label: Rail vision
+        type: object
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: copy, label: Paragraphs, type: text, list: true }
+          - { name: summary, label: Note heading, type: string }
+          - { name: detail, label: Note, type: text }
+      - name: signal
+        label: Anomaly detection
+        type: object
+        fields:
+          - { name: title, label: Title, type: string }
+          - { name: copy, label: Paragraphs, type: text, list: true }
+          - { name: summary, label: Note heading, type: string }
+          - { name: detail, label: Note, type: text }

@@ -62,7 +62,7 @@
   .site-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 28px; }
   .wordmark { display: inline-flex; align-items: center; gap: 12px; min-height: var(--target-size); font: 600 1.0625rem/1 var(--sans); font-stretch: var(--wide); letter-spacing: -.01em; white-space: nowrap; transition: opacity var(--dur-fast) var(--ease-out); }
   .wordmark:hover { opacity: .7; }
-  .wordmark svg { width: 26px; height: 26px; color: var(--deep); }
+  .wordmark svg { width: 38px; height: auto; color: var(--deep); }
   .site-nav { display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 1.0625rem; }
   .site-nav a { display: inline-flex; align-items: center; min-height: var(--target-size); color: color-mix(in srgb, var(--ink) 62%, transparent); transition: color var(--dur-fast) var(--ease-out); }
   .site-nav a:hover { color: var(--ink); }
@@ -73,16 +73,6 @@
   .footer-links { display: flex; flex-wrap: wrap; gap: 0 28px; }
   .footer-links a { display: inline-flex; align-items: center; min-height: var(--target-size); transition: color var(--dur-fast) var(--ease-out); }
   .footer-links a:hover { color: var(--ink); }
-  /* The big footer (home): link columns, then the name at full width. */
-  .big-footer { overflow: hidden; padding-top: 24px; }
-  .big-footer-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; padding-block: 28px 36px; border-top: 1px solid var(--line); font-size: .9375rem; }
-  .big-footer-links nav, .big-footer-links p { display: flex; flex-direction: column; align-items: flex-start; margin: 0; }
-  .big-footer-links b { font-weight: 600; margin-bottom: 4px; }
-  .big-footer-links a { display: inline-flex; align-items: center; min-height: var(--target-size); color: var(--muted); transition: color var(--dur-fast) var(--ease-out); }
-  .big-footer-links a:hover { color: var(--deep); }
-  .big-footer-links span { color: var(--muted); }
-  .big-footer-name { margin: 0; max-width: none; padding-inline: calc(var(--gutter-page) * .5); font: 800 min(16.4vw, 220px)/.8 var(--sans); font-stretch: var(--wide); letter-spacing: -.05em; white-space: nowrap; translate: 0 .1em; }
-  body:has(.chat-assistant) .big-footer-links { padding-right: 72px; }
   /* Where the chat button is present, the line sits clear above it. */
   body:has(.chat-assistant) .site-footer { padding-bottom: 92px; }
 
@@ -164,7 +154,6 @@
 
   @media (max-width: 740px) {
     :root { --gutter-page: 20px; }
-    .big-footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .site-header { flex-wrap: wrap; gap: 0 12px; padding-block: 16px; }
     .site-nav { gap: 0 16px; font-size: 1rem; }
     .page-section { padding-block: 32px 80px; }
@@ -230,8 +219,6 @@
 @layer utilities {
   @media (prefers-reduced-motion: no-preference) {
     .index-header, .article-header, .about-copy, .lost-copy { animation: rise 700ms 40ms both var(--ease-out); }
-    /* Home: the name rises into the footer. */
-    .home-page .big-footer-name { animation: rise 900ms 120ms both var(--ease-out); }
     .row { animation: rise 700ms calc(var(--i) * 70ms) both var(--ease-out); }
 
     /* Scroll reveals, where the browser supports scroll-driven animation. */
