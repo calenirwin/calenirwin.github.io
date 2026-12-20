@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, existsSync, unlinkSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -68,7 +69,15 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     for (const [, route] of routes) assert.ok(existsSync(join('dist', route, 'index.html')), route);
     const scenes = JSON.parse(home.match(/id="scene-copy">([^<]+)<\/script>/)[1]);
     assert.ok(scenes.projects.every(p => p.published === true));
-    assert.ok(existsSync('dist/portfolio/main.js'));
+    const { imports } = JSON.parse(home.match(/type="importmap">([^<]+)<\/script>/)[1]);
+    assert.ok(home.includes('src="' + imports['/portfolio/main.js'] + '"'));
+    for (const file of readdirSync('dist/portfolio').filter(f => /\.(css|js)$/.test(f))) {
+      const path = '/portfolio/' + file;
+      const version = createHash('sha256').update(read('dist' + path)).digest('hex').slice(0, 12);
+      const url = path + '?v=' + version;
+      if (file.endsWith('.js') && file !== 'appearance.js') assert.equal(imports[path], url);
+      else assert.ok(home.includes(url), path);
+    }
     assert.match(read('dist/blog/index.html'), /Published fixture/);
     const feed = xml('dist/rss.xml').rss.channel;
     const items = array(feed.item);

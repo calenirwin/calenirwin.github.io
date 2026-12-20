@@ -5,6 +5,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import { visibleCovers } from '../lib/content';
 import portfolio from '../../content/portfolio.json';
 import { libraryFeed } from '../lib/library';
+import { assetUrl, imports, styles } from '../lib/portfolio-assets';
 
 interface Props {
   title?: string;
@@ -30,13 +31,9 @@ const scenes = {
   <link rel="preload" as="font" href="/portfolio/fonts/mona.woff2" type="font/woff2" crossorigin />
   {home && <link rel="preload" as="image" href="/portfolio/art/dusk.webp" />}
   {home && <link rel="preload" as="image" href="/portfolio/art/sculpt.webp" />}
-  <link rel="stylesheet" href="/portfolio/site.css" />
-  <link rel="stylesheet" href="/portfolio/interiors.css" />
-  <link rel="stylesheet" href="/portfolio/library.css" />
-  <link rel="stylesheet" href="/portfolio/edition.css" />
-  <link rel="stylesheet" href="/portfolio/cinema.css" />
-  <link rel="stylesheet" href="/portfolio/reading.css" />
-  <script is:inline src="/portfolio/appearance.js"></script>
+  {styles.map(href => <link rel="stylesheet" href={href} />)}
+  <script is:inline type="importmap" set:html={JSON.stringify({ imports })} />
+  <script is:inline src={assetUrl('appearance.js')}></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -55,6 +52,6 @@ const scenes = {
   </div>
 </dialog>
 <script is:inline type="application/json" id="scene-copy" set:html={JSON.stringify(scenes).replace(/</g,'\\u003c')} />
-<script is:inline type="module" src="/portfolio/main.js"></script>
+<script is:inline type="module" src={imports['/portfolio/main.js']}></script>
 </body>
 </html>
