@@ -1,12 +1,4 @@
-import {
-  geoOrthographic,
-  geoPath,
-  geoGraticule10,
-  geoDistance,
-  geoInterpolate,
-  feature,
-  mesh,
-} from './vendor/geo.js';
+import { geoConicConformal, geoPath, geoGraticule10, feature, mesh } from './vendor/geo.js';
 import { scenes, safeFields } from './content.js';
 const locations = [["spokane",[-117.39178,47.68526]],["trent",[-78.28956,44.35776]],["ministry",[-78.3333,44.3011]],["queens",[-76.495,44.225]],["toronto",[-79.3833,43.65]]];
 const stops = locations.map(([key,pos]) => ({
@@ -15,6 +7,9 @@ const stops = locations.map(([key,pos]) => ({
 }));
 const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Hand-placed map ornaments: ranges drawn as little peaks, forests as pines.
+const peaks = [[-121.7,46.9],[-121.2,44.3],[-122.2,41.4],[-118.6,48.9],[-116.2,49.8],[-115.3,51.3],[-117.6,52.6],[-119.6,53.9],[-113.6,48.6],[-111.4,46.6],[-110.6,44.2],[-109.3,42.5],[-106.6,40.2],[-105.6,38.6],[-107.2,37.3],[-106.3,35.6],[-114.6,44.9],[-112.8,41.1],[-120.3,57.1],[-123.4,58.9],[-127.5,55.2],[-131.6,60.3],[-81.6,36.6],[-79.6,38.4],[-77.9,40.3],[-75.1,42.2],[-74.1,44.1],[-71.4,44.3],[-83.4,35.1],[-68.8,46.6]];
+const pines = [[-95,52.6],[-91.5,50.2],[-87.6,49.7],[-84.6,48.9],[-80.6,49.6],[-77.4,48.1],[-74.5,50.4],[-70.5,49.2],[-100.6,55.5],[-105.4,57.2],[-110.2,58.3],[-97.5,57.7],[-89.4,52.9],[-82.7,51.7],[-78.6,46.2],[-123.6,49.8],[-122.8,52.6],[-117.4,47.9],[-116.4,47.1],[-94.2,47.4],[-89.6,46.2],[-85.4,45.8]];
 function art(i) {
   return '<div role="img" aria-label="' + stops[i].alt + '" class="place place' + i + '"></div>';
 }
@@ -37,7 +32,24 @@ const land = (w) => ({
   ground: feature(w, w.objects.land),
   borders: mesh(w, w.objects.countries, (a, b) => a !== b),
 });
-let coast, lakes, detailCoast, geography;
+let coast, detailCoast, geography, grain;
+// A small, fixed paper grain shared by every map.
+function paper() {
+  if (grain) return grain;
+  const c = document.createElement('canvas');
+  c.width = c.height = 160;
+  const g = c.getContext('2d'),
+    img = g.createImageData(160, 160);
+  let s = 17;
+  for (let i = 0; i < img.data.length; i += 4) {
+    s = (s * 16807) % 2147483647;
+    const v = (s / 2147483647) * 255;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 12;
+  }
+  g.putImageData(img, 0, 0);
+  return (grain = c);
+}
 export function atlas(sub, elem) {
   let index = Math.max(
       0,
@@ -49,8 +61,8 @@ export function atlas(sub, elem) {
     bind = (e, n, fn, o = {}) => e.addEventListener(n, fn, { ...o, signal: abort.signal });
   const $ = (s) => elem.querySelector(s);
   elem.innerHTML =
-    '<div class="atlas-page"><div class="atlas-tabs tabs"><button data-v="globe" aria-pressed="true">Globe</button><button data-v="flat" aria-pressed="false">Timeline</button></div>' +
-    '<div class="globe-view"><div class="map"><canvas tabindex="0" role="application" aria-label="Globe. Drag to turn. Pinch, scroll or use plus and minus to zoom. Left and right keys change chapters."></canvas><div class="pins"></div>' +
+    '<div class="atlas-page"><div class="atlas-tabs tabs"><button data-v="globe" aria-pressed="true">Map</button><button data-v="flat" aria-pressed="false">Timeline</button></div>' +
+    '<div class="globe-view"><div class="map"><canvas tabindex="0" role="application" aria-label="Map of North America. Drag to move. Scroll or use plus and minus to zoom. Left and right keys change chapters."></canvas><div class="pins"></div>' +
     '<div class="zoom"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="all" aria-label="Show full route" title="Show full route"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.7"/><path d="M12 0v5M12 19v5M0 12h5M19 12h5"/></svg></button></div></div>' +
     '<div class="current" aria-live="polite">' +
     detail(index) +
@@ -87,28 +99,29 @@ export function atlas(sub, elem) {
     $('.pins').append(dot);
     return dot;
   });
-  const overview = [-98, 45, 0.96];
-  let centre = overview.slice(),
+  // The view is a centre in longitude and latitude plus a zoom over the fitted continent.
+  const overview = [-98.5, 46.5, 1];
+  let view = overview.slice(),
     w = 0,
     h = 0,
-    r = 0,
-    z = 1,
+    base = 1,
     frame = 0,
     move = 0,
+    travel = 1,
+    travelFrom = index,
+    clock = 0,
     scrollStop,
-    presses = new Map(),
-    globe = geoOrthographic().precision(0.55),
-    grid = geoGraticule10(),
-    path = geoPath(globe, ctx);
-  const project = (i) => {
-    const p = stops[i].pos;
-    return geoDistance(centre, p) < Math.PI / 2 ? globe(p) : null;
-  };
-  let colour, accent;
+    presses = new Map();
+  const proj = geoConicConformal().parallels([33, 58]).rotate([97, 0]),
+    path = geoPath(proj, ctx),
+    grid = geoGraticule10();
+  let colour, accent, ink, ground;
   function palette() {
     const s = getComputedStyle(document.documentElement);
     colour = s.getPropertyValue('--tint').trim();
     accent = s.getPropertyValue('--deep').trim();
+    ink = s.getPropertyValue('--ink').trim();
+    ground = s.getPropertyValue('--paper').trim();
     schedule();
   }
   palette();
@@ -121,200 +134,283 @@ export function atlas(sub, elem) {
     canvas.width = w * d;
     canvas.height = h * d;
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    r = Math.min(w, h) * 0.466;
+    // Spokane to the Atlantic, with room for the far north and the Gulf.
+    proj.scale(1).translate([0, 0]);
+    const a = proj([-126, 50]),
+      b = proj([-62, 44]),
+      c = proj([-98, 60]),
+      e = proj([-98, 27]);
+    base = Math.min((w * 0.92) / Math.abs(b[0] - a[0]), (h * 0.9) / Math.abs(e[1] - c[1]));
     schedule();
+  }
+  function aim() {
+    proj.scale(base * view[2]).translate([0, 0]);
+    const p = proj([view[0], view[1]]);
+    proj.translate([w / 2 - p[0], h / 2 - p[1]]);
   }
   function schedule() {
     if (!frame && alive && !flat) frame = requestAnimationFrame(draw);
   }
-  function draw() {
+  // Theme colours are hex; mix them here because not every canvas accepts color-mix().
+  const rgb = (c) => {
+    if (c === 'transparent') return null;
+    if (c.startsWith('rgb')) return c.match(/[\d.]+/g).slice(0, 3).map(Number);
+    let x = c.replace('#', '');
+    if (x.length === 3) x = [...x].map((d) => d + d).join('');
+    return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
+  };
+  const mix = (a, b, t) => {
+    const p = rgb(a),
+      q = rgb(b);
+    if (!q) return 'rgba(' + p.join(',') + ',' + t + ')';
+    return 'rgb(' + p.map((v, i) => Math.round(v * t + q[i] * (1 - t))).join(',') + ')';
+  };
+  function shape(item, fill, stroke, lw, dash) {
+    ctx.beginPath();
+    path(item);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = stroke;
+      ctx.setLineDash(dash || []);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  function peak([x, y], s) {
+    ctx.beginPath();
+    ctx.moveTo(x - s, y + s * 0.55);
+    ctx.lineTo(x - s * 0.15, y - s * 0.75);
+    ctx.lineTo(x + s * 0.2, y - s * 0.2);
+    ctx.lineTo(x + s * 0.45, y - s * 0.55);
+    ctx.lineTo(x + s, y + s * 0.55);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.15, y - s * 0.75);
+    ctx.lineTo(x - s * 0.05, y + s * 0.1);
+    ctx.stroke();
+  }
+  function pine([x, y], s) {
+    ctx.beginPath();
+    ctx.moveTo(x, y - s);
+    ctx.lineTo(x + s * 0.45, y + s * 0.35);
+    ctx.lineTo(x - s * 0.45, y + s * 0.35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(x - s * 0.06, y + s * 0.3, s * 0.12, s * 0.3);
+  }
+  // A gentle arc between two stops, lifted to the north.
+  function arc(a, b) {
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
+      d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [a, [m[0], m[1] - d * 0.32], b];
+  }
+  function along([a, c, b], t) {
+    const u = 1 - t;
+    return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]];
+  }
+  function draw(now = performance.now()) {
     frame = 0;
     if (!alive || flat || !w || !h) return;
-    z = centre[2];
-    const R = r * z,
-      aperture = Math.min(r, R),
-      x = w / 2,
-      y = h / 2;
-    globe
-      .rotate([-centre[0], -centre[1]])
-      .translate([x, y])
-      .scale(R)
-      .clipExtent([
-        [0, 0],
-        [w, h],
-      ]);
+    aim();
+    const z = view[2];
     ctx.clearRect(0, 0, w, h);
-    const glow = ctx.createRadialGradient(
-      x,
-      y,
-      0.66 * aperture,
-      x,
-      y,
-      aperture + Math.min(55, 0.18 * aperture),
-    );
-    glow.addColorStop(0, 'transparent');
-    glow.addColorStop(0.68, colour + '30');
-    glow.addColorStop(1, 'transparent');
-    ctx.fillStyle = glow;
+    // Sea: the theme's ground, lit from the north west, with engraved swell lines.
+    const sea = ctx.createLinearGradient(0, 0, w, h);
+    sea.addColorStop(0, mix(colour, ground, 0.16));
+    sea.addColorStop(1, mix(colour, ground, 0.04));
+    ctx.fillStyle = sea;
     ctx.fillRect(0, 0, w, h);
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(x, y, aperture, 0, Math.PI * 2);
-    ctx.clip();
-    const water = ctx.createRadialGradient(x - R * 0.33, y - R * 0.44, 0, x, y, R);
-    water.addColorStop(0, '#305b7d');
-    water.addColorStop(0.75, '#102e4b');
-    water.addColorStop(1, '#0b243d');
-    ctx.fillStyle = water;
-    ctx.fillRect(0, 0, w, h);
-    function shape(item, fill, stroke, lw) {
+    ctx.strokeStyle = mix(colour, 'transparent', 0.16);
+    ctx.lineWidth = 1;
+    const drift = reduced() ? 0 : (clock * 0.006) % 26;
+    for (let y = -26 + drift; y < h; y += 26) {
       ctx.beginPath();
-      path(item);
-      if (fill) {
-        ctx.fillStyle = fill;
-        ctx.fill();
-      }
-      if (stroke) {
-        ctx.lineWidth = lw;
-        ctx.strokeStyle = stroke;
-        ctx.stroke();
-      }
+      for (let x = 0; x <= w; x += 12) ctx.lineTo(x, y + Math.sin(x / 38 + y) * 2.2);
+      ctx.stroke();
     }
-    const layer = (z > 3.2 && !move && !presses.size && detailCoast) || coast;
+    shape(grid, null, mix(ink, 'transparent', 0.08), 0.6);
+    const layer = (z > 2.4 && !presses.size && detailCoast) || coast;
     if (layer) {
-      let grass = ctx.createLinearGradient(x - 0.6 * R, y - R, x + 0.6 * R, y + R);
-      grass.addColorStop(0, colour);
-      grass.addColorStop(0.5, '#577e89');
-      grass.addColorStop(1, '#153543');
+      // Coastal ripples, then the land itself.
+      for (const [k, a] of [[13, 0.07], [8, 0.12], [4, 0.2]]) shape(layer.ground, null, mix(colour, 'transparent', a), k);
+      const fields = ctx.createLinearGradient(0, 0, 0, h);
+      fields.addColorStop(0, mix(mix(ink, colour, 0.62), ground, 0.86));
+      fields.addColorStop(0.6, mix(mix(ink, accent, 0.55), ground, 0.86));
+      fields.addColorStop(1, mix(mix(accent, colour, 0.62), ground, 0.82));
       ctx.save();
-      ctx.shadowColor = '#051f33';
-      ctx.shadowBlur = 5;
-      ctx.shadowOffsetY = 3;
-      shape(layer.ground, grass, '#bed9d6aa', 0.8);
+      ctx.shadowColor = '#0008';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+      shape(layer.ground, fields);
       ctx.restore();
-      shape(layer.borders, null, '#b0cdd377', 0.7);
-      if (geography && z > 1.8) {
-        shape(geography.states, null, '#cce8e968', 0.7);
-        shape(geography.rivers, null, '#193955a8', z > 7 ? 1.3 : 0.85);
-        shape(geography.lakes, water, '#d7efeeee', 0.6);
-      } else if (lakes) shape(lakes, water, '#cce2dc90', 0.65);
-    }
-    shape(grid, null, '#cbe6ff40', 0.65);
-    const shade = ctx.createRadialGradient(
-      x - aperture * 0.28,
-      y - aperture * 0.32,
-      0.29 * aperture,
-      x,
-      y,
-      aperture,
-    );
-    shade.addColorStop(0, 'transparent');
-    shade.addColorStop(0.7, '#010b1e27');
-    shade.addColorStop(0.96, '#00091d99');
-    shade.addColorStop(1, colour + '72');
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = colour + 'b9';
-    ctx.lineWidth = 1.9;
-    ctx.beginPath();
-    ctx.arc(x, y, aperture, 0, Math.PI * 2);
-    ctx.stroke();
-    // Draw each geodesic with altitude in proportion to its angular length.
-    for (let i = 1; i < stops.length; i++) {
-      const a = stops[i - 1].pos,
-        b = stops[i].pos,
-        arc = geoInterpolate(a, b),
-        len = geoDistance(a, b);
-      let penned = false;
+      ctx.save();
       ctx.beginPath();
-      for (let j = 0; j <= 80; j++) {
-        const t = j / 80,
-          pt = arc(t),
-          dist = geoDistance(centre, pt);
-        if (dist > Math.PI / 2) {
-          penned = false;
-          continue;
-        }
-        const px = globe(pt),
-          lift = R * Math.sin(Math.PI * t) * len * 0.139;
-        if (!penned) ctx.moveTo(...px);
-        else ctx.lineTo(px[0], px[1] - lift);
-        penned = true;
+      path(layer.ground);
+      ctx.clip();
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.fillStyle = ctx.createPattern(paper(), 'repeat');
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+      // A soft inner edge so the land reads as raised paper.
+      shape(layer.ground, null, mix(ground, 'transparent', 0.22), 7);
+      ctx.restore();
+      shape(layer.ground, null, mix(ground, 'transparent', 0.7), 1.2);
+      shape(layer.borders, null, mix(ground, 'transparent', 0.55), 1.1, [5, 4]);
+      if (geography) {
+        if (z > 1.3) shape(geography.states, null, mix(ground, 'transparent', 0.25), 0.7, [1.5, 3]);
+        shape(geography.rivers, null, mix(colour, ground, 0.45), z > 4 ? 1.4 : 0.9);
+        shape(geography.lakes, mix(colour, ground, 0.16), mix(ground, 'transparent', 0.7), 0.9);
       }
-      ctx.strokeStyle = accent;
-      ctx.globalAlpha = i > index ? 0.65 : 1;
-      ctx.lineWidth = i > index ? 1.45 : 2.1;
-      ctx.setLineDash(i > index ? [4, 5] : []);
+      // Ornaments: ranges and forests, in the theme's ink.
+      const s = clamp(5 * Math.sqrt(z), 5, 14);
+      ctx.strokeStyle = mix(ground, 'transparent', 0.6);
+      ctx.lineWidth = 1.3;
+      ctx.lineJoin = 'round';
+      for (const p of peaks) {
+        const q = proj(p);
+        if (q[0] > -20 && q[0] < w + 20 && q[1] > -20 && q[1] < h + 20) peak(q, s);
+      }
+      ctx.fillStyle = mix(colour, ground, 0.55);
+      for (const p of pines) {
+        const q = proj(p);
+        if (q[0] > -20 && q[0] < w + 20 && q[1] > -20 && q[1] < h + 20) {
+          pine([q[0] - s * 0.6, q[1]], s * 0.9);
+          pine([q[0] + s * 0.5, q[1] + s * 0.35], s * 0.75);
+        }
+      }
+    }
+    // The route: travelled legs in ink, the next legs as marching dashes.
+    const pts = stops.map((s) => proj(s.pos));
+    ctx.lineCap = 'round';
+    for (let i = 1; i < pts.length; i++) {
+      const curve = arc(pts[i - 1], pts[i]);
+      ctx.beginPath();
+      ctx.moveTo(...curve[0]);
+      ctx.quadraticCurveTo(...curve[1], ...curve[2]);
+      const done = i <= index;
+      ctx.strokeStyle = mix(colour, ground, 0.55);
+      ctx.globalAlpha = done ? 1 : 0.75;
+      ctx.lineWidth = done ? 2.6 : 1.8;
+      ctx.setLineDash(done ? [] : [5, 6]);
+      ctx.lineDashOffset = reduced() ? 0 : -clock * 0.02;
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
     }
+    // A small lantern travels the leg to the chosen stop.
+    if (travel < 1 && index !== travelFrom) {
+      const a = Math.min(index, travelFrom),
+        b = Math.max(index, travelFrom),
+        k = index > travelFrom ? travel : 1 - travel;
+      const seg = clamp(Math.floor(a + (b - a) * k), a, b - 1),
+        local = (a + (b - a) * k - seg) || 0,
+        p = along(arc(pts[seg], pts[seg + 1]), local);
+      const glow = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 16);
+      glow.addColorStop(0, accent);
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(p[0] - 16, p[1] - 16, 32, 32);
+    }
+    // Compass rose.
+    const cx = w - 46,
+      cy = 46;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = mix(ink, 'transparent', 0.5);
+    ctx.fillStyle = mix(accent, 'transparent', 0.85);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(0, 0, 17, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let q = 0; q < 4; q++) {
+      ctx.rotate(Math.PI / 2);
+      ctx.beginPath();
+      ctx.moveTo(0, -26);
+      ctx.lineTo(5, 0);
+      ctx.lineTo(-5, 0);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = ink;
+    ctx.font = '600 11px Mona, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('N', 0, -31);
+    ctx.restore();
+    // Pins and labels. Nearby campuses share a pin until zoom brings them apart.
     let occupied = [];
-    // Nearby campuses are grouped until zoom brings them apart. The chapter rail is always available.
     for (const i of [index, ...[0, 1, 2, 3, 4].filter((i) => i !== index)]) {
-      const p = project(i),
+      const p = pts[i],
         dot = dots[i];
       dot.hidden =
-        !p ||
-        Math.hypot(p[0] - x, p[1] - y) > aperture - 8 ||
         p[0] < 12 ||
         p[0] > w - 12 ||
         p[1] < 12 ||
         p[1] > h - 12 ||
-        occupied.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 42);
+        occupied.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 34);
       if (!dot.hidden) {
         occupied.push(p);
         dot.style.left = p[0] + 'px';
         dot.style.top = p[1] + 'px';
         dot.classList.toggle('on', i === index);
-        if (i === index || (z >= 8 && Math.hypot(p[0] - x, p[1] - y) < aperture - 56)) {
+        if (i === index || z >= 6) {
           const m = stops[i].city;
-          ctx.font = '550 14px Mona, sans-serif';
-          ctx.fillStyle = '#fff';
+          ctx.font = (i === index ? '600 15px' : '500 13px') + ' Mona, sans-serif';
           ctx.textAlign = 'center';
           const pad = ctx.measureText(m).width * 0.5 + 5;
-          ctx.shadowColor = '#001023';
-          ctx.shadowBlur = 5;
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = '#0a213889';
-          const dx = i === 3 ? 13 : i === 1 || i === 2 ? -10 : 0;
-          const bx = clamp(p[0] + dx, pad, w - pad),
-            by = i === 4 || p[1] < 58 ? p[1] + 33 : p[1] - 23;
+          const bx = clamp(p[0], pad, w - pad),
+            by = p[1] < 58 ? p[1] + 32 : p[1] - 20;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = mix(ink, 'transparent', 0.85);
           ctx.strokeText(m, bx, by);
+          ctx.fillStyle = ground;
           ctx.fillText(m, bx, by);
-          ctx.shadowBlur = 0;
         }
       }
     }
-    ctx.restore();
   }
-  function halt() {
-    cancelAnimationFrame(move);
-    move = 0;
+  // One quiet loop for the swell, the marching route and the lantern.
+  let last = 0;
+  function tick(t) {
+    if (!alive) return;
+    move = requestAnimationFrame(tick);
+    if (flat || document.hidden || t - last < 33) return;
+    if (reduced() && travel >= 1 && !fly.active) return;
+    clock += t - last;
+    last = t;
+    draw(t);
   }
-  function fly(target, ms = 980) {
-    halt();
-    const a = centre.slice(),
+  move = requestAnimationFrame(tick);
+  function fly(target, ms = 1100) {
+    const a = view.slice(),
       start = performance.now();
-    const lon = ((((target[0] - a[0]) % 360) + 540) % 360) - 180;
+    fly.active = true;
+    travel = 0;
     function step(t) {
+      if (!alive) return;
       const k = reduced() ? 1 : clamp((t - start) / ms, 0, 1),
         s = k * k * (3 - 2 * k);
-      centre = [
-        a[0] + lon * s,
-        a[1] + (target[1] - a[1]) * s,
-        Math.exp(Math.log(a[2]) * (1 - s) + Math.log(target[2]) * s),
-      ];
-      move = k < 1 ? requestAnimationFrame(step) : 0;
+      view = [a[0] + (target[0] - a[0]) * s, a[1] + (target[1] - a[1]) * s, Math.exp(Math.log(a[2]) * (1 - s) + Math.log(target[2]) * s)];
+      travel = s;
+      if (k < 1) requestAnimationFrame(step);
+      else {
+        fly.active = false;
+        travel = 1;
+        travelFrom = index;
+      }
       schedule();
     }
-    move = requestAnimationFrame(step);
+    requestAnimationFrame(step);
   }
   function locate(i) {
     const [lng, lat] = stops[i].pos;
-    fly([lng, lat, i === 0 ? 1.65 : i === 1 ? 4.25 : i === 2 ? 9 : Math.min(19, 4240 / r)]);
+    fly([lng, lat, i === 0 ? 2.4 : i === 4 ? 4.2 : 6.5]);
   }
   function select(i) {
+    if (i !== index) travelFrom = index;
     index = i;
     buttons.forEach((e, j) => e.setAttribute('aria-current', i === j ? 'step' : 'false'));
     $('.current').innerHTML = detail(i);
@@ -342,21 +438,15 @@ export function atlas(sub, elem) {
     $('.atlas-page').classList.toggle('flat', flat);
     $('[data-v=flat]').setAttribute('aria-pressed', flat);
     $('[data-v=globe]').setAttribute('aria-pressed', !flat);
-    if (flat) {
-      halt();
-      slide(index, true);
-    } else {
+    if (flat) slide(index, true);
+    else {
       size();
       locate(index);
     }
   }
-  function magnify(scale, instant) {
-    halt();
-    let dest = [centre[0], centre[1], clamp(scale, 0.68, 22)];
-    if (instant) {
-      centre = dest;
-      schedule();
-    } else fly(dest, 370);
+  function magnify(scale) {
+    view = [view[0], view[1], clamp(scale, 0.8, 14)];
+    schedule();
   }
   buttons.forEach((b, i) => (b.onclick = () => choose(i)));
   [...sheet.children].forEach((node, i) => {
@@ -367,8 +457,8 @@ export function atlas(sub, elem) {
   $('[data-v=flat]').onclick = () => mode(true);
   $('[data-v=globe]').onclick = () => mode(false);
   $('[data-zoom=all]').onclick = () => fly(overview);
-  $('[data-zoom=in]').onclick = () => magnify(centre[2] * 1.7);
-  $('[data-zoom=out]').onclick = () => magnify(centre[2] / 1.7);
+  $('[data-zoom=in]').onclick = () => fly([view[0], view[1], clamp(view[2] * 1.7, 0.8, 14)], 380);
+  $('[data-zoom=out]').onclick = () => fly([view[0], view[1], clamp(view[2] / 1.7, 0.8, 14)], 380);
   bind(
     sheet,
     'scroll',
@@ -400,7 +490,7 @@ export function atlas(sub, elem) {
     'wheel',
     (e) => {
       e.preventDefault();
-      magnify(centre[2] * Math.exp(-clamp(e.deltaY, -140, 140) * 0.00195), true);
+      magnify(view[2] * Math.exp(-clamp(e.deltaY, -140, 140) * 0.0022));
     },
     { passive: false },
   );
@@ -409,7 +499,6 @@ export function atlas(sub, elem) {
     return a.length < 2 ? 0 : Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
   };
   bind(canvas, 'pointerdown', (e) => {
-    halt();
     canvas.setPointerCapture(e.pointerId);
     presses.set(e.pointerId, [e.clientX, e.clientY]);
     map.classList.add('drag');
@@ -420,12 +509,12 @@ export function atlas(sub, elem) {
     const d = pinch();
     presses.set(e.pointerId, [e.clientX, e.clientY]);
     if (d) {
-      magnify((centre[2] * pinch()) / d, true);
+      magnify((view[2] * pinch()) / d);
       return;
     }
-    const speed = 60 / (r * centre[2]);
-    centre[0] -= ((e.clientX - old[0]) * speed) / Math.max(0.38, Math.cos((centre[1] * Math.PI) / 180));
-    centre[1] = clamp(centre[1] + (e.clientY - old[1]) * speed, -85, 85);
+    aim();
+    const c = proj.invert([w / 2 - (e.clientX - old[0]), h / 2 - (e.clientY - old[1])]);
+    if (c) view = [clamp(c[0], -140, -50), clamp(c[1], 18, 66), view[2]];
     schedule();
   });
   for (const type of ['lostpointercapture', 'pointerup', 'pointercancel'])
@@ -444,7 +533,7 @@ export function atlas(sub, elem) {
     }
     if (!flat && ['+', '=', '-'].includes(e.key)) {
       e.preventDefault();
-      magnify(centre[2] * (e.key === '-' ? 0.7 : 1.5));
+      magnify(view[2] * (e.key === '-' ? 0.7 : 1.5));
     }
   });
   bind(window, 'skin', palette);
@@ -455,10 +544,9 @@ export function atlas(sub, elem) {
   if (sub === 'timeline') mode(true);
   else if (index) locate(index);
   if (!coast)
-    Promise.all([json('world'), json('lakes')])
-      .then(([w, l]) => {
+    json('world')
+      .then((w) => {
         coast = land(w);
-        lakes = l;
         schedule();
       })
       .catch(() => {
@@ -480,7 +568,7 @@ export function atlas(sub, elem) {
       .catch(() => {});
   return () => {
     alive = false;
-    halt();
+    cancelAnimationFrame(move);
     ro.disconnect();
     abort.abort();
     cancelAnimationFrame(frame);

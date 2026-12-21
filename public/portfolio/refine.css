@@ -269,7 +269,7 @@ html:not(.interactive) .cast .navlabel {
   overflow: hidden;
   background:
     radial-gradient(ellipse at 50% 66%, color-mix(in srgb, var(--deep) 8%, transparent), transparent 45%),
-    linear-gradient(var(--paper), #040713 22%, #040713 70%, var(--paper));
+    linear-gradient(transparent, #040713 22%, #040713 70%, transparent);
 }
 .about-interests .room {
   top: 6dvh;
@@ -413,4 +413,262 @@ html:not(.interactive) .cast .navlabel {
     font-size: 11pt !important;
     line-height: 1.4 !important;
   }
+}
+
+/* About tabs: one chapter at a time. */
+.about-tabs-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 1.5dvh 0 1dvh;
+}
+.about-tabs a {
+  min-height: 42px;
+}
+.about-chapter .atlas-page {
+  min-height: max(560px, calc(100dvh - var(--bar) - 70px));
+}
+.about-chapter > .about-now,
+.about-chapter > .about-cv {
+  min-height: calc(100dvh - var(--bar) - 70px);
+}
+.about-chapter > .about-cv {
+  padding-top: 6dvh;
+}
+.about-chapter.about-interests {
+  min-height: calc(100dvh - var(--bar) - 70px);
+}
+.about-chapter.about-interests .room {
+  top: 0;
+}
+.print-name {
+  display: none;
+}
+#inside .about-cv .role {
+  font-size: clamp(1.4rem, 2.2vw, 2.4rem);
+  color: var(--ink);
+  font-weight: 560;
+}
+.static-journey,
+.static-interests,
+.about-flow > .about-cv {
+  scroll-margin-top: 2rem;
+}
+@media print {
+  .about-tabs-wrap {
+    display: none !important;
+  }
+  .print-name {
+    display: block;
+    font-size: 26pt;
+    font-weight: 700;
+  }
+}
+
+/* Projects: a carousel of books. */
+.carousel {
+  min-height: calc(100dvh - var(--bar));
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  align-items: center;
+  justify-items: center;
+  padding: 2dvh 0 5dvh;
+  overflow: hidden;
+}
+.track {
+  position: relative;
+  width: min(30vw, 40dvh, 420px);
+  aspect-ratio: 0.747;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  touch-action: pan-y;
+}
+.carousel .volume {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.45s,
+    filter 0.45s;
+  transform: translateX(calc(var(--o) * 78%)) translateZ(calc(-160px * min(1, max(var(--o), -1 * var(--o)))))
+    rotateY(calc(var(--o) * -28deg)) scale(calc(1 - 0.14 * min(1, max(var(--o), -1 * var(--o)))));
+  z-index: calc(10 - max(var(--o), -1 * var(--o)));
+  filter: brightness(0.62) saturate(0.85);
+}
+.carousel .volume.front {
+  filter: none;
+}
+.carousel .volume .cover {
+  transform: rotateY(-6deg) rotateX(2deg);
+}
+.carousel .volume.front:is(:hover, :focus-visible) .cover {
+  transform: rotateX(0) rotateY(0) translateZ(24px);
+}
+.carousel-caption {
+  text-align: center;
+  max-width: min(88vw, 52ch);
+  margin-top: 4dvh;
+  min-height: 7.5rem;
+  animation: appear 0.4s var(--ease);
+}
+#inside .carousel-caption h2 {
+  font-family: var(--title-face);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 2.6vw, 3rem);
+  color: var(--title-colour);
+}
+#inside .carousel-caption p {
+  margin-top: 0.4rem;
+  font-size: clamp(0.98rem, 1.05vw, 1.2rem);
+  color: color-mix(in srgb, var(--ink) 80%, var(--muted));
+}
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin-top: 1rem;
+}
+.carousel-controls > button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.carousel-controls > button:hover {
+  color: var(--deep);
+}
+.dots {
+  display: flex;
+  gap: 4px;
+}
+.dots button {
+  width: 28px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.dots button:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.5;
+  transition: width 0.3s var(--ease), opacity 0.3s;
+}
+.dots button[aria-current='true']:before {
+  width: 22px;
+  border-radius: 8px;
+  background: var(--deep);
+  opacity: 1;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .track {
+    width: min(58vw, 34dvh);
+  }
+  .carousel .volume {
+    transform: translateX(calc(var(--o) * 62%)) translateZ(calc(-160px * min(1, max(var(--o), -1 * var(--o)))))
+      rotateY(calc(var(--o) * -30deg)) scale(calc(1 - 0.2 * min(1, max(var(--o), -1 * var(--o)))));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel .volume {
+    transition: none;
+  }
+}
+
+/* Richer covers: cloth grain, a spine, a framed border, a subtitle and a ribbon. */
+.cover {
+  background-image:
+    repeating-linear-gradient(0deg, #ffffff07 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, #00000008 0 1px, transparent 1px 3px);
+  box-shadow:
+    0 30px 38px #0005,
+    2px 3px 0 #efe9d6,
+    3px 4px 0 #ddd5bd,
+    4px 5px 0 #f1ecdc,
+    5px 6px 0 #d2c9ae,
+    6px 7px 0 #e9e2cd,
+    7px 8px 0 #202629,
+    8px 9px 1px #0008;
+}
+.spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6.5%;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, #0000004d, #ffffff26 45%, #0000002e 70%, #00000014);
+  box-shadow: 1px 0 0 #00000026;
+  z-index: 1;
+}
+.frame {
+  position: absolute;
+  inset: 4.5% 5% 4.5% 10%;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.28;
+  pointer-events: none;
+}
+.frame:before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 0.75px solid currentColor;
+  border-radius: 2px;
+}
+.subtitle {
+  position: absolute;
+  left: 20%;
+  right: 8%;
+  bottom: 5.6%;
+  text-align: right;
+  font-size: 4.6cqw;
+  font-weight: 560;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.ribbon {
+  position: absolute;
+  right: 16%;
+  bottom: -7%;
+  width: 5.5%;
+  height: 13%;
+  background: var(--ribbon, #b63a3a);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  box-shadow: inset 0 0 0 1px #0002;
+  z-index: -1;
+}
+.dumb-gull { --ribbon: #f2b632; }
+.hnef { --ribbon: #d9b25a; }
+.pellinore { --ribbon: #8c2f3a; }
+.dumb-gull .subtitle {
+  color: #132034;
+}
+.hnef .frame,
+.hnef .subtitle {
+  color: #e4c06d;
+}
+.hnef .frame {
+  opacity: 0.55;
+}
+.pellinore .frame {
+  opacity: 0.4;
+}
+.map .pin:before {
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--ink), 0 1px 4px #0006;
+}
+.map .pin:is(:hover, .on):before {
+  background: var(--deep);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 18px var(--deep);
+}
+.dumb-gull .subtitle {
+  top: 29%;
+  bottom: auto;
+  left: 12%;
+  right: 6%;
+  text-align: center;
+  transform: rotate(-5deg);
 }
