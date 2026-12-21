@@ -31,10 +31,6 @@ with sync_playwright() as p:
             "projects/",
             "projects/hnefatafl/",
             "about/",
-            "blog/rail-vision/",
-            "blog/anomaly-detection/",
-            "library/",
-            "cv/",
         ]:
             page.goto(BASE + "/" + route)
             page.evaluate("document.fonts.ready")
@@ -63,10 +59,10 @@ with sync_playwright() as p:
         page.keyboard.press("Enter")
         assert page.locator("#main").evaluate("(e)=>e===document.activeElement")
         page.emulate_media(reduced_motion="reduce")
-        # Home enhances five real links and keeps the name still with reduced motion.
-        assert page.locator(".site-header .site-nav a[data-scene]").count() == 5
+        # Home enhances three real links and keeps the name still with reduced motion.
+        assert page.locator(".site-header .site-nav a[data-scene]").count() == 3
         assert page.locator(".signature-link svg").is_visible()
-        assert page.get_by_role("link", name="Library").get_attribute("href") == "#library"
+        assert page.get_by_role("link", name="About").get_attribute("href") == "#about"
         assert page.locator(".big-footer-name").is_visible()
         assert (
             page.locator(".big-footer-name").evaluate("(e)=>getComputedStyle(e).animationName")
@@ -89,10 +85,12 @@ with sync_playwright() as p:
             page.mouse.move(0, 0)
             page.locator(".projection .still").wait_for(state="detached")
         page.goto(BASE + "/blog/")
-        assert page.locator(".site-header .site-nav a").count() == 5
-        page.locator('a[href="/blog/rail-vision/"]').click()
-        page.get_by_role("button", name="35 mm").click()
-        assert page.locator("#across").inner_text() == "119.5 px"
+        assert page.locator(".site-header .site-nav a").count() == 3
+        # The old CV and Library links open the matching chapters of About.
+        page.goto(BASE + "/#cv")
+        page.wait_for_url("**/#about/cv")
+        page.locator("#inside .about-cv").wait_for()
+        assert page.locator("#inside .about-cv h2", has_text="Experience").count() == 1
         assert not errors, errors
         report.append(
             {
@@ -108,9 +106,10 @@ with sync_playwright() as p:
     assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
     page.goto(BASE + "/")
     assert page.locator(".big-footer-name").is_visible()
-    assert page.get_by_role("link", name="Library").get_attribute("href") == "/library/"
-    page.get_by_role("link", name="Library").click()
+    assert page.get_by_role("link", name="About").get_attribute("href") == "/about/"
+    page.get_by_role("link", name="About").click()
     assert page.get_by_role("link", name="Seba Jun on Spotify").is_visible()
+    assert page.locator("#cv h2", has_text="Experience").is_visible()
     report.append({"noJavaScript": "project covers, destination links and the home footer passed"})
     b.close()
 (OUT / "portfolio-qa.json").write_text(json.dumps(report, indent=2) + "\n")

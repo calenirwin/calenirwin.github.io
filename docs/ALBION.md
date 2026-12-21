@@ -1,12 +1,14 @@
 # Albion
 
-## The current look (December 20, 2026)
+## The current look (December 21, 2026)
 
-The illustrated home and the archive share a handwritten CI. Keep the C and the full-height cursive I together in the header, favicon and cover imprints.
+The illustrated home and the archive share a handwritten CI: the C and a cursive capital I. Keep the same path in the header (`src/components/Mark.astro`), favicon and cover imprints.
 
-- Home fits one viewport. Cale and Jasper sit between the five illustrated links and the cropped name. Keep the hand-drawn labels legible on phones.
-- Oxford opens in gold with Folio lettering. Quest, North, Sunset and Camelot change the setting and figures. Marquee and Classic change the lettering independently.
-- Navigation links open ordinary pages without scripting. The enhanced views add the globe and timeline, project shelf, interactive writing, Library, cinema and CV.
+- Home fits one viewport. Cale and Jasper sit between three illustrated links (About, Projects, Writing) and the name, which fits inside the page edges and is only ever scaled down evenly.
+- Nav labels stay hidden until an icon is pointed at, focused or tapped. The same three icons sit in the header of every page, phones included.
+- Nav icons use the small sheets in `public/portfolio/art/nav/`. The full-size sheets load only for the large home preview.
+- About is one page: Now (the train scene and `content/pages/about.md`), Journey (the globe), Interests (reading and music) and CV (`content/pages/cv.md`, printable). `/cv/` and `/library/` redirect there. The train scenes do not include Jasper.
+- Themes open from the palette icon: Oxford, Quest, North, Sunset and Camelot change the setting and figures. Lettering (Folio, Novel, Storybook, Legend, Marquee, Classic) changes the name and headings independently. The speaker icon plays a short generated melody.
 - Keep artwork, type and scene styles in `public/portfolio/`. Edit the project covers and globe chapters in `content/portfolio.json`.
 
 ## Writing and projects

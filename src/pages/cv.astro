@@ -1,13 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getEntry, render } from 'astro:content';
-const cv = (await getEntry('pages', 'cv'))!;
-const { Content } = await render(cv);
 ---
-<Base title={cv.data.title} description={cv.data.description}>
-  <article class="reading page-section">
-    <h1>{cv.data.title}</h1>
-    {cv.data.download && <div class="project-links"><a href={cv.data.download}>Download CV</a></div>}
-    <div class="prose"><Content /></div>
-  </article>
+<Base title="CV" description="The CV is part of About." redirect="/about/#cv">
+  <section class="reading page-section"><p><a class="link" href="/about/#cv">The CV is now part of About</a></p></section>
 </Base>

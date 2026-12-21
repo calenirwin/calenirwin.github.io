@@ -1,4 +1,3 @@
-import { cinema } from './cinema.js';
 import { scenes } from './content.js';
 
 const playlist = '7zoaQeUr7q1h5zGdD0bIDW';
@@ -22,7 +21,7 @@ const chair =
   '<div class="fireside"><div class="chair still nook" role="img" aria-label="Cale reads in headphones beside a turntable. Jasper is asleep at his feet."></div></div>';
 const play =
   '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1Q2 0 3 .55L11 5.4Q12 6 11 6.6L3 11.45Q2 12 2 11" fill="currentColor"/></svg>';
-const from = '<a class="from-player" href="#library">Library</a>';
+const from = '<a class="from-player" href="#about/interests">About</a>';
 let selectedBook = '';
 
 export function library(sub, el) {
@@ -31,7 +30,7 @@ export function library(sub, el) {
     return;
   }
   el.innerHTML = '<div class="room" aria-hidden="true"></div>';
-  const paint = sub === 'cinema' ? cinema(el) : sub === 'listen' ? listen(el) : shelves(el);
+  const paint = sub === 'listen' ? listen(el) : shelves(el);
   const feed = scenes.feed;
   const abort = new AbortController();
   let timer,
@@ -98,17 +97,8 @@ function listen(el) {
 function shelves(el) {
   el.insertAdjacentHTML(
     'beforeend',
-    `<section class="collections" aria-label="Books, music and films">
-    <div class="hearth">${chair}
-      <div class="collection film">
-        <a class="listen" href="#library/cinema" aria-label="Turn on the projector">
-          <span class="jacket" aria-hidden="true"><img class="machine" src="/portfolio/art/machine.webp" alt=""></span>
-          <span class="collection-action">${play}Cinema</span>
-        </a>
-        <div><h2>Film diary</h2><span class="credit"></span>
-          <a class="service" href="#library/cinema">Letterboxd</a></div>
-      </div>
-    </div>
+    `<section class="collections" aria-label="Reading and music">
+    <div class="hearth">${chair}</div>
     <div class="collection reading">
       <button class="turn" type="button">
         <span class="jacket" aria-hidden="true"><span class="binding"></span></span>
@@ -188,7 +178,7 @@ function shelves(el) {
       flip(e.key === 'ArrowLeft' ? -1 : 1);
     }
   };
-  return ({ hardcover, letterboxd, spotify: live }) => {
+  return ({ hardcover, spotify: live }) => {
     const version = JSON.stringify(hardcover?.books || []);
     if (bookVersion !== version) {
       bookVersion = version;
@@ -207,12 +197,5 @@ function shelves(el) {
       : 'Playlist';
     $('.music .service').href = t ? 'https://open.spotify.com/track/' + t.id : spotify;
     $('.music .service').ariaLabel = (t?.title || 'Seba Jun') + ' on Spotify';
-    const latest = letterboxd?.films?.[0];
-    $('.film h2').textContent = latest?.title || 'Film diary';
-    $('.film .credit').textContent = latest ? 'Last watched' : 'Night train';
-    const link = $('.film .service');
-    link.href = letterboxd?.profile || '#library/cinema';
-    link.target = letterboxd?.profile ? '_blank' : '_self';
-    link.rel = 'noopener noreferrer';
   };
 }

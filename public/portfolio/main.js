@@ -28,10 +28,8 @@ const themes = { dusk: 'Oxford', quest: 'Quest', north: 'North', coast: 'Sunset'
 const pages = {
   home: '',
   about: 'About',
-  cv: 'CV',
   projects: 'Projects',
   writing: 'Writing',
-  library: 'Library',
 };
 const pic = (k) => '/portfolio/art/' + k + '.webp';
 const cache = new Map();
@@ -60,7 +58,7 @@ function fit() {
   if (!house) return;
   const flex = $('.name'),
     w = $('.word');
-  if (flex.clientWidth && w.offsetWidth) w.style.setProperty('--fit', flex.clientWidth / w.offsetWidth);
+  if (flex.clientWidth && w.offsetWidth) w.style.setProperty('--fit', Math.min(1, flex.clientWidth / w.offsetWidth));
 }
 if (house) {
   tick();
@@ -126,7 +124,7 @@ $('#sound').onclick = async () => {
   }
   const btn = $('#sound');
   btn.setAttribute('aria-pressed', playing);
-  btn.title = playing ? 'Mute sound' : 'Play ambient sound';
+  btn.title = playing ? 'Stop music' : 'Play music';
   btn.setAttribute('aria-label', btn.title);
 };
 const xy = ['0 0', '100% 0', '0 100%', '100% 100%'];
@@ -363,8 +361,8 @@ document.addEventListener('pointerdown', (e) => {
 motion.addEventListener('change', () => {
   endPreview();
   stopPet();
-  if (!quiet() && !$('#inside').hidden && $('.cv-page .rail'))
-    animateFrame($('.cv-page .rail'), 'rail', true);
+  if (!quiet() && !$('#inside').hidden && $('#inside .rail'))
+    animateFrame($('#inside .rail'), 'rail', true);
 });
 $('.skip-link').onclick = (e) => {
   e.preventDefault();
@@ -398,7 +396,7 @@ function skinUI() {
         '" aria-pressed="' +
         (k === skin()) +
         '"><img alt="" width="160" height="160" src="' +
-        pic(k === 'dusk' ? 'sculpt' : k) +
+        pic('nav/theme-' + (k === 'dusk' ? 'sculpt' : k)) +
         '"><span>' +
         themes[k] +
         '</span></button>',
@@ -421,8 +419,7 @@ async function dress(k) {
   await Promise.all([
     ready(k === 'dusk' ? 'sculpt' : k),
     ready(k === 'dusk' ? 'dusk' : k + 'land'),
-    ready('nook-' + k),
-    ...(k === 'dusk' ? ['atlas', 'work', 'writing', 'rail'] : [k + '0', k + '1']).map(ready),
+    ...(k === 'dusk' ? ['atlas', 'work', 'writing'] : [k + '0', k + '1']).map((n) => ready('nav/' + n)),
   ]);
   if (token !== skinRequest) return;
   modal.close();
@@ -430,7 +427,7 @@ async function dress(k) {
   endPreview();
   for (const a of nav) freeze(a.firstElementChild);
   root.dataset.skin = k;
-  if ($('.cv-page .rail')) animateFrame($('.cv-page .rail'), 'rail', true);
+  if ($('#inside .rail')) animateFrame($('#inside .rail'), 'rail', true);
   try {
     localStorage.setItem('ci:skin', k);
   } catch {}
@@ -483,7 +480,7 @@ function cycle(dir) {
   const ids = Object.keys(themes);
   dress(ids[(ids.indexOf(skin()) + ids.length + dir) % ids.length]);
 }
-const pNested = () => location.hash.startsWith('#library/');
+
 let start;
 pet?.addEventListener(
   'touchstart',
@@ -506,7 +503,7 @@ document.addEventListener('keydown', (e) => {
     if (!house) location.assign($('.back')?.href || '/');
     else if (onHome()) endPreview();
     else if (location.hash.startsWith('#writing/')) location.hash = 'writing';
-    else location.hash = pNested() ? 'library' : 'home';
+    else location.hash = location.hash.startsWith('#library/') ? 'about/interests' : 'home';
   }
   if (onHome() && !e.altKey && !e.metaKey && !e.ctrlKey && ['ArrowLeft', 'ArrowRight'].includes(e.key))
     cycle(e.key === 'ArrowRight' ? 1 : -1);
@@ -590,7 +587,14 @@ function sky() {
 let dispose;
 function route() {
   let [p, sub] = location.hash.slice(1).split('/');
-  if (!Object.hasOwn(pages, p)) p = 'home';
+  // CV and Library are now chapters of About. Keep their old links working.
+  if (p === 'cv' || (p === 'library' && sub !== 'listen')) {
+    sub = p === 'cv' ? 'cv' : 'interests';
+    p = 'about';
+    history.replaceState(null, '', '#about/' + sub);
+  }
+  const listening = p === 'library';
+  if (!Object.hasOwn(pages, p) && !listening) p = 'home';
   if (p === 'projects' && sub === 'consulting') {
     sub = 'pellinore';
     history.replaceState(null, '', '#projects/pellinore');
@@ -601,23 +605,27 @@ function route() {
   stopPet();
   if (modal.open) modal.close();
   root.dataset.page = p;
-  const recordOpen = p === 'library' && sub === 'listen';
-  if (recordOpen && playing) $('#sound').click();
-  $('#sound').hidden = recordOpen;
+  if (listening && playing) $('#sound').click();
+  $('#sound').hidden = listening;
   house.hidden = p !== 'home';
   const inside = $('#inside');
   inside.hidden = p === 'home';
   inside.replaceChildren();
-  $('#pageTitle').textContent = p === 'library' && sub === 'cinema' ? 'Cinema' : pages[p];
-  document.title = (pages[p] ? pages[p] + ' · ' : '') + 'Calen Irwin';
+  const label = listening ? 'About' : pages[p];
+  $('#pageTitle').textContent = label;
+  document.title = (label ? label + ' · ' : '') + 'Calen Irwin';
   for (const a of nav) {
-    if (a.hash === '#' + p) a.setAttribute('aria-current', 'page');
+    if (a.hash === '#' + (listening ? 'about' : p)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   window.scrollTo(0, 0);
   if (p === 'home') {
     fit();
   } else dispose = mountPage(p, sub, inside, animateFrame);
+  if (p === 'about' && sub) {
+    const chapter = ['now', 'journey', 'interests', 'cv'].includes(sub) ? sub : 'journey';
+    requestAnimationFrame(() => inside.querySelector('#' + chapter)?.scrollIntoView());
+  }
   const article = inside.querySelector('[data-experiment] h1');
   if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });

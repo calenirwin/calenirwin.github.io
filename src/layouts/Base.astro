@@ -1,5 +1,5 @@
 ---
-import { getEntry } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import Metadata from '../components/Metadata.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { visibleCovers } from '../lib/content';
@@ -12,11 +12,15 @@ interface Props {
   description?: string;
   article?: { date: Date; tags: string[] };
   preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[];
+  redirect?: string;
 }
 const path = Astro.url.pathname;
 const home = path === '/';
 const section = home ? 'home' : path.startsWith('/blog/') ? 'writing' : path.split('/')[1];
 const cv = (await getEntry('pages', 'cv'))!;
+const about = (await getEntry('pages', 'about'))!;
+const { Content: CvCopy } = await render(cv);
+const { Content: AboutCopy } = await render(about);
 const scenes = {
   stops: portfolio.stops,
   projects: await visibleCovers(),
@@ -28,6 +32,8 @@ const scenes = {
 <html lang="en-CA" data-skin="dusk" data-page={section} data-type="folio">
 <head>
   <Metadata {...Astro.props} />
+  {Astro.props.redirect && <meta http-equiv="refresh" content={`0; url=${Astro.props.redirect}`} />}
+  {Astro.props.redirect && <meta name="robots" content="noindex" />}
   <link rel="preload" as="font" href="/portfolio/fonts/mona.woff2" type="font/woff2" crossorigin />
   {home && <link rel="preload" as="image" href="/portfolio/art/dusk.webp" />}
   {home && <link rel="preload" as="image" href="/portfolio/art/sculpt.webp" />}
@@ -45,12 +51,18 @@ const scenes = {
 <dialog id="themes" aria-labelledby="theme-heading">
   <div class="dialoghead"><h2 id="theme-heading">Themes</h2><button class="close" aria-label="Close themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="22" height="22" stroke-width="1.8"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
   <div class="choices"></div>
-  <div class="type-select" role="group" aria-label="Name lettering">
+  <h3 class="type-heading">Lettering</h3>
+  <div class="type-select" role="group" aria-label="Lettering">
    <button data-type-option="folio"><span>Calen <i>Irwin</i></span>Folio</button>
+   <button data-type-option="novel"><span>Calen <i>Irwin</i></span>Novel</button>
+   <button data-type-option="storybook"><span>Calen <i>Irwin</i></span>Storybook</button>
+   <button data-type-option="legend"><span>Calen Irwin</span>Legend</button>
    <button data-type-option="marquee"><span>Calen Irwin</span>Marquee</button>
    <button data-type-option="classic"><span>Calen Irwin</span>Classic</button>
   </div>
 </dialog>
+{home && <template id="about-copy"><AboutCopy /></template>}
+{home && <template id="cv-copy"><CvCopy /></template>}
 <script is:inline type="application/json" id="scene-copy" set:html={JSON.stringify(scenes).replace(/</g,'\\u003c')} />
 <script is:inline type="module" src={imports['/portfolio/main.js']}></script>
 </body>

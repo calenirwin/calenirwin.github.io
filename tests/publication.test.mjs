@@ -65,7 +65,7 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.ok(home.includes(signature), 'The favicon and home signature must match');
     assert.ok(read('dist/blog/index.html').includes(signature), 'Keep the same signature on the blog');
     const routes = [...home.matchAll(/href="(\/[^"]+\/)" data-route="[^"]+" aria-label="[^"]+" data-scene=/g)];
-    assert.deepEqual(routes.map(m => m[1]), ['/about/', '/projects/', '/blog/', '/library/', '/cv/']);
+    assert.deepEqual(routes.map(m => m[1]), ['/about/', '/projects/', '/blog/']);
     for (const [, route] of routes) assert.ok(existsSync(join('dist', route, 'index.html')), route);
     const scenes = JSON.parse(home.match(/id="scene-copy">([^<]+)<\/script>/)[1]);
     assert.ok(scenes.projects.every(p => p.published === true));
@@ -126,12 +126,10 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
   }
   const blog = read('dist/blog/index.html');
   assert.ok(blog.includes('writing-desk'));
+  // Only Cale's own writing is published; the two constructed notes are gone.
   for (const slug of ['rail-vision', 'anomaly-detection']) {
-    const path = '/blog/' + slug + '/';
-    const published = expectedLinks.includes('https://calenirwin.com' + path);
-    assert.equal(blog.includes(path), published);
-    assert.equal(read('dist/index.html').includes('data-article="' + slug + '"'), published);
-    if (published) assert.ok(read('dist' + path + 'index.html').includes('data-experiment='));
+    assert.ok(!blog.includes('/blog/' + slug + '/'));
+    assert.ok(!existsSync('dist/blog/' + slug + '/index.html'));
   }
   const fixtureSlug = /verification-(published|draft|default|mdx|xml|project)\b/;
   for (const f of files('dist').filter(f => /\.(html|js|json|xml|txt)$/.test(f))) {

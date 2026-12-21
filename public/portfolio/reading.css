@@ -124,12 +124,6 @@
     transform 0.45s var(--ease),
     opacity 0.3s;
 }
-[data-figure='lens'] .sketch {
-  --drawing: url(art/rail-vision.svg);
-}
-[data-figure='signal'] .sketch {
-  --drawing: url(art/anomaly-detection.svg);
-}
 .essay:is(:hover, :focus-visible) .sketch {
   opacity: 1;
   transform: scale(1.1);

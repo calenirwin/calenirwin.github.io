@@ -1,0 +1,416 @@
+/* December 21 refinements: lighter navigation art, one nav on every page,
+   About as a single page (now, journey, interests, CV), and more lettering. */
+
+@font-face {
+  font-family: Storybook;
+  src: url(fonts/fraunces-latin-600-normal.woff2) format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Storybook;
+  src: url(fonts/fraunces-latin-600-italic.woff2) format('woff2');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Tools: a speaker for music and a palette for themes. */
+#sound,
+#wardrobe {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  gap: 0;
+}
+#sound svg,
+#wardrobe svg {
+  transition: transform 0.35s var(--ease), color 0.2s;
+}
+#sound[aria-pressed='false'] .on,
+#sound[aria-pressed='true'] .off {
+  display: none;
+}
+#sound[aria-pressed='true'] {
+  color: var(--deep);
+}
+#wardrobe .palette {
+  width: 28px;
+  height: 28px;
+}
+#wardrobe:is(:hover, :focus-visible) .palette {
+  transform: rotate(-14deg) scale(1.08);
+}
+.palette .dab {
+  stroke: none;
+}
+.palette .a { fill: #ff8a6b; }
+.palette .b { fill: var(--deep); }
+.palette .c { fill: #8fd3ff; }
+.palette .d { fill: #a6e39a; }
+
+/* Navigation art: small sheets for the icons. The large sheets load only for the home preview. */
+.cast .still.atlas { background-image: url(art/nav/atlas.webp); }
+.cast .still.work { background-image: url(art/nav/work.webp); }
+.cast .still.writing { background-image: url(art/nav/writing.webp); }
+[data-skin='quest'] { --navA: url(art/nav/quest0.webp); --navB: url(art/nav/quest1.webp); }
+[data-skin='north'] { --navA: url(art/nav/north0.webp); --navB: url(art/nav/north1.webp); }
+[data-skin='coast'] { --navA: url(art/nav/coast0.webp); --navB: url(art/nav/coast1.webp); }
+[data-skin='folly'] { --navA: url(art/nav/folly0.webp); --navB: url(art/nav/folly1.webp); }
+html:not([data-skin='dusk']) .cast .still:is(.atlas, .work) { background-image: var(--navA); }
+html:not([data-skin='dusk']) .cast .still.writing { background-image: var(--navB); }
+
+/* Labels appear when an icon is pointed at, focused or tapped. */
+.cast {
+  gap: clamp(22px, 3.6vw, 70px);
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  :root {
+    --glyph: min(19vw, 10.5dvh);
+  }
+  .cast {
+    gap: 9vw;
+  }
+  .cast .navlabel {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+    color: var(--deep);
+  }
+  .cast a:is(:hover, :focus-visible, .held) .navlabel {
+    opacity: 1;
+    transform: translate(-50%, 1px);
+  }
+  /* Inner pages keep the same three icons in the header. */
+  html:not([data-page='home']) #mast {
+    grid-template-columns: auto 1fr auto;
+    --glyph: min(12vw, 6.4dvh);
+  }
+  html:not([data-page='home']) #mast .cast {
+    display: flex;
+    position: static;
+    width: auto;
+    gap: 5.5vw;
+  }
+  html:not([data-page='home']) #pageTitle,
+  html:not([data-page='home']) #mast .exit {
+    display: none;
+  }
+  html:not([data-page='home']) .cast a[aria-current]:after {
+    bottom: -6px;
+  }
+}
+html:not(.interactive) .cast .navlabel {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* The name sits inside the page edges and keeps its proportions. */
+:root[data-type] .name {
+  width: 100%;
+  left: 0;
+}
+:root[data-type] .name .word {
+  transform: scale(var(--fit, 1));
+  transform-origin: 50% 55%;
+}
+:root:is([data-type='novel'], [data-type='storybook'], [data-type='legend']) .name {
+  text-shadow: none;
+  text-transform: none;
+  font-kerning: normal;
+}
+:root[data-type='novel'] .name {
+  font: 400 calc(var(--title) * 1.5) / 1 Novel, Georgia, serif;
+  letter-spacing: -0.025em;
+}
+:root[data-type='storybook'] .name {
+  font: 600 calc(var(--title) * 1.24) / 1 Storybook, Georgia, serif;
+  letter-spacing: -0.04em;
+}
+:root[data-type='legend'] .name {
+  font: 700 calc(var(--title) * 1.32) / 1 Book, Georgia, serif;
+  letter-spacing: -0.012em;
+}
+:root:is([data-type='novel'], [data-type='storybook'], [data-type='legend']) .name .word {
+  color: var(--ivory);
+}
+:is([data-type='novel'], [data-type='storybook']) .word i {
+  font-style: italic;
+  color: var(--gold);
+}
+[data-type='legend'] .word i {
+  color: var(--gold);
+}
+:is([data-type='novel'], [data-type='storybook'], [data-type='legend']) :is(.signature-link, .callout) {
+  color: var(--gold);
+}
+[data-type='novel'] {
+  --title-face: Novel, Georgia, serif;
+  --title-colour: var(--ivory);
+  --highlight: var(--gold);
+}
+[data-type='storybook'] {
+  --title-face: Storybook, Georgia, serif;
+  --title-colour: var(--ivory);
+  --highlight: var(--gold);
+}
+[data-type='legend'] {
+  --title-face: Book, Georgia, serif;
+  --title-colour: var(--ivory);
+  --highlight: var(--gold);
+}
+:is([data-type='folio'], [data-type='novel'], [data-type='storybook'], [data-type='legend']) #inside :is(h1, .about-cv h2#cv-heading) {
+  font-family: var(--title-face);
+  font-weight: 400;
+  font-stretch: 100%;
+  color: var(--title-colour);
+}
+[data-type='storybook'] #inside :is(h1, .about-cv h2#cv-heading) {
+  font-weight: 600;
+}
+[data-type='legend'] #inside :is(h1, .about-cv h2#cv-heading) {
+  font-weight: 700;
+}
+
+/* Lettering choices in the themes dialog. */
+.type-heading {
+  margin-top: 1.3rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #ffffff1c;
+  font-size: 0.9rem;
+  font-weight: 560;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+.type-select {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 0.4rem;
+  padding-top: 0;
+  border-top: 0;
+}
+.type-select [data-type-option='novel'] span {
+  font: 400 clamp(20px, 3.9vw, 50px) / 1 Novel;
+  color: var(--ivory);
+  letter-spacing: -0.02em;
+}
+.type-select [data-type-option='storybook'] span {
+  font: 600 clamp(17px, 3.1vw, 40px) / 1 Storybook;
+  color: var(--ivory);
+  letter-spacing: -0.04em;
+}
+.type-select [data-type-option='legend'] span {
+  font: 700 clamp(18px, 3.3vw, 42px) / 1 Book;
+  color: var(--ivory);
+}
+.type-select :is([data-type-option='novel'], [data-type-option='storybook']) i {
+  font-style: italic;
+  color: var(--gold);
+  margin-left: 0.2em;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .type-select [data-type-option='novel'] span { font-size: 5.4vw; }
+  .type-select [data-type-option='storybook'] span { font-size: 4.4vw; }
+  .type-select [data-type-option='legend'] span { font-size: 4.6vw; }
+}
+
+/* About: now, journey, interests and CV on one page. */
+.kicker {
+  color: var(--deep);
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+}
+.chapter-title {
+  text-align: center;
+  padding-top: 9dvh;
+}
+.about-now {
+  width: min(86%, 1400px);
+  margin: auto;
+  min-height: calc(100dvh - var(--bar));
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 6vw;
+  align-items: center;
+  padding: 2dvh 0 6dvh;
+}
+.now-art .rail {
+  width: 100%;
+  max-width: 62dvh;
+  margin-left: auto;
+}
+#inside .now-copy h1 {
+  margin: 0.4rem 0 1.6rem;
+}
+.now-copy .prose {
+  max-width: 54ch;
+}
+.now-copy .prose p + p {
+  margin-top: 1em;
+}
+:is(.now-copy, .about-cv, .static-interests, .static-journey) .prose a,
+.static-interests a {
+  color: var(--deep);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.8rem;
+  margin-top: 1.4rem;
+}
+.about-journey .atlas-page {
+  min-height: max(600px, calc(100dvh - 6rem));
+}
+.about-interests {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 66%, color-mix(in srgb, var(--deep) 8%, transparent), transparent 45%),
+    linear-gradient(var(--paper), #040713 22%, #040713 70%, var(--paper));
+}
+.about-interests .room {
+  top: 6dvh;
+}
+.about-cv {
+  width: min(86%, 1400px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  gap: 6vw;
+  align-items: start;
+  padding: 12dvh 0 14dvh;
+}
+.cv-head {
+  position: sticky;
+  top: 6dvh;
+}
+#inside .about-cv h2#cv-heading {
+  margin: 0.4rem 0 0.2rem;
+  font-size: clamp(2.4rem, 4.2vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+#inside .about-cv .role {
+  font-size: clamp(1.15rem, 1.6vw, 1.8rem);
+  color: var(--muted);
+}
+.about-cv .cvlinks {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.8rem;
+}
+.about-cv article {
+  max-width: 64ch;
+}
+#inside .about-cv article h2 {
+  margin: 2.2em 0 0.4rem;
+  font-size: clamp(1.4rem, 1.9vw, 2.4rem);
+  color: var(--deep);
+}
+#inside .about-cv article h2:first-child {
+  margin-top: 0;
+}
+#inside .about-cv article h3 {
+  margin: 1.5rem 0 0.1rem;
+}
+#inside .about-cv article p {
+  margin-top: 0.45rem;
+}
+.about-cv article em {
+  font-style: normal;
+  color: var(--muted);
+}
+.about-cv article ul {
+  margin: 0.55rem 0 0;
+  padding-left: 1.15em;
+}
+.about-cv article li {
+  font-size: clamp(1rem, 1.15vw, 1.35rem);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--ink) 85%, var(--muted));
+}
+.about-cv article li + li {
+  margin-top: 0.35rem;
+}
+.about-cv article li::marker {
+  color: var(--deep);
+}
+/* The page without scripting: the same chapters as plain text. */
+.static-journey,
+.static-interests {
+  width: min(86%, 1100px);
+  margin: auto;
+}
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 3rem 0 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2.4rem 3rem;
+}
+#inside .timeline h2 {
+  color: var(--deep);
+}
+#inside .timeline .site {
+  color: var(--muted);
+  margin: 0.2rem 0 0.5rem;
+  font-size: 1rem;
+}
+.static-interests .prose {
+  margin-top: 2rem;
+}
+#inside .static-interests h2 {
+  margin-top: 1.6rem;
+}
+@media (max-width: 900px), (max-width: 1050px) and (orientation: portrait) {
+  .about-now,
+  .about-cv {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    min-height: 0;
+  }
+  .now-art .rail {
+    margin: 0 auto;
+    width: min(88%, 44dvh);
+  }
+  .about-now {
+    padding-top: 1dvh;
+  }
+  .cv-head {
+    position: static;
+  }
+  .about-cv {
+    padding-top: 8dvh;
+  }
+}
+@media print {
+  .about-flow > section:not(.about-cv),
+  .about-cv .cvlinks,
+  .about-cv .kicker {
+    display: none !important;
+  }
+  .about-cv {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+  .cv-head {
+    position: static;
+    margin-bottom: 14pt;
+  }
+  #inside .about-cv h2#cv-heading {
+    font-size: 28pt;
+  }
+  #inside .about-cv article h2 {
+    font-size: 15pt;
+    margin-top: 14pt;
+  }
+  .about-cv article :is(p, li) {
+    font-size: 11pt !important;
+    line-height: 1.4 !important;
+  }
+}
