@@ -138,15 +138,14 @@ const seqs = {
     [1, 140],
     [0, 650],
   ],
+  // Cale stays turned to the train; the frame where he looked back at Jasper is unused.
   rail: [
-    [0, 220],
-    [1, 180],
-    [2, 310],
-    [1, 160],
-    [2, 220],
-    [0, 130],
-    [3, 1150],
-    [0, 690],
+    [0, 900],
+    [1, 260],
+    [2, 420],
+    [1, 220],
+    [2, 380],
+    [0, 1400],
   ],
   writing: [
     [0, 270],
@@ -213,7 +212,9 @@ export function animateFrame(el, key, loop = false, done = () => {}) {
     const [frame, ms] = seqs[key][i++];
     const cell =
       key !== 'pet' && key !== 'nook' && skin() !== 'dusk'
-        ? (key === 'work' || key === 'rail' ? 2 : 0) + (frame >= 2 ? 1 : 0)
+        ? key === 'rail'
+          ? 2
+          : (key === 'work' ? 2 : 0) + (frame >= 2 ? 1 : 0)
         : frame;
     el.style.backgroundPosition = xy[cell];
     clips.set(el, setTimeout(step, ms));
@@ -622,10 +623,6 @@ function route() {
   if (p === 'home') {
     fit();
   } else dispose = mountPage(p, sub, inside, animateFrame);
-  if (p === 'about' && sub) {
-    const chapter = ['now', 'journey', 'interests', 'cv'].includes(sub) ? sub : 'journey';
-    requestAnimationFrame(() => inside.querySelector('#' + chapter)?.scrollIntoView());
-  }
   const article = inside.querySelector('[data-experiment] h1');
   if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });

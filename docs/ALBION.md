@@ -7,9 +7,10 @@ The illustrated home and the archive share a handwritten CI: the C and a cursive
 - Home fits one viewport. Cale and Jasper sit between three illustrated links (About, Projects, Writing) and the name, which fits inside the page edges and is only ever scaled down evenly.
 - Nav labels stay hidden until an icon is pointed at, focused or tapped. The same three icons sit in the header of every page, phones included.
 - Nav icons use the small sheets in `public/portfolio/art/nav/`. The full-size sheets load only for the large home preview.
-- About is one page: Now (the train scene and `content/pages/about.md`), Journey (the globe), Interests (reading and music) and CV (`content/pages/cv.md`, printable). `/cv/` and `/library/` redirect there. The train scenes do not include Jasper.
+- About has four tabs (`#about/now`, `#about/journey`, `#about/interests`, `#about/cv`), one chapter shown at a time: Now (the train scene and `content/pages/about.md`, no kicker or name), Journey (a themed North America map drawn on canvas in `atlas.js`: engraved sea, peaks, pines, compass, travelled route, drag and zoom), Interests (reading and music) and CV (`content/pages/cv.md`, printable). `/cv/` and `/library/` redirect there. The train scenes do not include Jasper and never use the frame where Cale looks back.
+- Projects is a carousel of books (swipe, arrows, dots) with cloth covers, spines, page edges and ribbons. The static `/projects/` page stays a grid fallback.
 - Themes open from the palette icon: Oxford, Quest, North, Sunset and Camelot change the setting and figures. Lettering (Folio, Novel, Storybook, Legend, Marquee, Classic) changes the name and headings independently. The speaker icon plays a short generated melody.
-- Keep artwork, type and scene styles in `public/portfolio/`. Edit the project covers and globe chapters in `content/portfolio.json`.
+- Keep artwork, type and scene styles in `public/portfolio/`. Edit the project covers and map chapters in `content/portfolio.json`.
 
 ## Writing and projects
 

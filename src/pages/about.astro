@@ -10,13 +10,11 @@ const { Content: CvContent } = await render(cv);
 ---
 <Base title={page.data.title} description={page.data.description}>
   <div class="about-flow">
-    <section id="now" class="about-now" aria-labelledby="now-heading">
+    <div class="about-tabs-wrap"><h1 class="visually-hidden">About</h1><nav class="tabs about-tabs" aria-label="About"><a href="#now" aria-current="true">Now</a><a href="#journey">Journey</a><a href="#interests">Interests</a><a href="#cv">CV</a></nav></div>
+    <section id="now" class="about-now" aria-label="Now">
       <div class="now-art"><div class="rail still" role="img" aria-label="Calen fitting a pair of sensors to a train"></div></div>
       <div class="now-copy">
-        <p class="kicker" id="now-heading">Now</p>
-        <h1>Calen Irwin</h1>
         <div class="prose"><Content /></div>
-        <p class="chapters"><a class="link" href="#journey">Journey</a><a class="link" href="#interests">Interests</a><a class="link" href="#cv">CV</a></p>
       </div>
     </section>
     <section id="journey" class="about-journey static-journey" aria-labelledby="journey-heading">
@@ -26,7 +24,7 @@ const { Content: CvContent } = await render(cv);
           <li><h2>{stop.city}</h2><p class="site">{stop.site} · {stop.loc}</p><p>{stop.desc}</p></li>
         ))}
       </ol>
-      <a class="link enhanced" href="/#about/journey">Explore the globe</a>
+      <a class="link enhanced" href="/#about/journey">Explore the map</a>
     </section>
     <section id="interests" class="static-interests" aria-labelledby="interests-heading">
       <p class="kicker chapter-title" id="interests-heading">Interests</p>
@@ -38,10 +36,10 @@ const { Content: CvContent } = await render(cv);
         <p><a href="https://open.spotify.com/playlist/7zoaQeUr7q1h5zGdD0bIDW">Seba Jun on Spotify</a></p>
       </div>
     </section>
-    <section id="cv" class="about-cv" aria-labelledby="cv-heading">
+    <section id="cv" class="about-cv" aria-label="CV">
       <div class="cv-head">
-        <p class="kicker">CV</p>
-        <h2 id="cv-heading">Calen Irwin</h2>
+        <p class="kicker chapter-title">CV</p>
+        <p class="print-name">Calen Irwin</p>
         <p class="role">{site.role}</p>
         <div class="cvlinks">
           {cv.data.download && <a class="link" href={cv.data.download}>PDF</a>}
