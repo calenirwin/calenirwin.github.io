@@ -418,7 +418,9 @@ html:not(.interactive) .cast .navlabel {
 /* About tabs: one chapter at a time. */
 .about-tabs-wrap {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
   padding: 1.5dvh 0 1dvh;
 }
 .about-tabs a {
@@ -476,7 +478,7 @@ html:not(.interactive) .cast .navlabel {
 }
 .track {
   position: relative;
-  width: min(30vw, 40dvh, 420px);
+  width: min(28vw, 34dvh, 380px);
   aspect-ratio: 0.747;
   perspective: 1400px;
   transform-style: preserve-3d;
@@ -506,8 +508,10 @@ html:not(.interactive) .cast .navlabel {
 .carousel-caption {
   text-align: center;
   max-width: min(88vw, 52ch);
-  margin-top: 4dvh;
+  margin-top: max(5.5rem, 9dvh);
   min-height: 7.5rem;
+  position: relative;
+  z-index: 20;
   animation: appear 0.4s var(--ease);
 }
 #inside .carousel-caption h2 {
@@ -565,7 +569,7 @@ html:not(.interactive) .cast .navlabel {
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .track {
-    width: min(58vw, 34dvh);
+    width: min(54vw, 30dvh);
   }
   .carousel .volume {
     transform: translateX(calc(var(--o) * 62%)) translateZ(calc(-160px * min(1, max(var(--o), -1 * var(--o)))))
@@ -578,7 +582,7 @@ html:not(.interactive) .cast .navlabel {
   }
 }
 
-/* Richer covers: cloth grain, a spine, a framed border, a subtitle and a ribbon. */
+/* Richer covers: cloth grain, a spine, a framed border and a ribbon. */
 .cover {
   background-image:
     repeating-linear-gradient(0deg, #ffffff07 0 1px, transparent 1px 3px),
@@ -617,18 +621,6 @@ html:not(.interactive) .cast .navlabel {
   border: 0.75px solid currentColor;
   border-radius: 2px;
 }
-.subtitle {
-  position: absolute;
-  left: 20%;
-  right: 8%;
-  bottom: 5.6%;
-  text-align: right;
-  font-size: 4.6cqw;
-  font-weight: 560;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
 .ribbon {
   position: absolute;
   right: 16%;
@@ -643,11 +635,7 @@ html:not(.interactive) .cast .navlabel {
 .dumb-gull { --ribbon: #f2b632; }
 .hnef { --ribbon: #d9b25a; }
 .pellinore { --ribbon: #8c2f3a; }
-.dumb-gull .subtitle {
-  color: #132034;
-}
-.hnef .frame,
-.hnef .subtitle {
+.hnef .frame {
   color: #e4c06d;
 }
 .hnef .frame {
@@ -664,11 +652,72 @@ html:not(.interactive) .cast .navlabel {
   background: var(--deep);
   box-shadow: 0 0 0 2px var(--paper), 0 0 18px var(--deep);
 }
-.dumb-gull .subtitle {
-  top: 29%;
-  bottom: auto;
-  left: 12%;
-  right: 6%;
-  text-align: center;
-  transform: rotate(-5deg);
+
+/* An open project always shows a way back to the shelf, above the book. */
+.project-open .project-back {
+  grid-column: 1 / -1;
+  justify-self: start;
+  gap: 0.35rem;
+  margin: 0 0 -2dvh -0.3rem;
+}
+
+/* Story and Resume sit under About as a quieter second row. */
+.subtabs {
+  display: flex;
+  gap: 1.4rem;
+}
+.subtabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 0.92rem;
+  color: var(--muted);
+  border-bottom: 1.5px solid transparent;
+}
+.subtabs a:hover {
+  color: var(--ink);
+}
+.subtabs a[aria-current='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--deep);
+}
+
+/* Journey: the Map and Timeline switch lives with the map controls, out of the way. */
+.atlas-page {
+  grid-template-rows: 1fr auto;
+}
+.to-map {
+  position: absolute;
+  z-index: 3;
+  top: 0.4rem;
+  left: 4%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0 0.95rem;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 550;
+  box-shadow: 0 4px 18px #0003;
+}
+.to-map:hover {
+  color: var(--deep);
+}
+.to-map[hidden] {
+  display: none;
+}
+@media (orientation: portrait) and (max-width: 1050px), (max-width: 700px) {
+  /* On phones the map controls sit in one row at the bottom right, clear of the places. */
+  .zoom {
+    left: auto;
+    right: 4%;
+    bottom: 6%;
+    grid-auto-flow: column;
+  }
+  .zoom button {
+    width: 40px;
+    height: 40px;
+  }
 }

@@ -88,7 +88,7 @@ with sync_playwright() as p:
         assert page.locator(".site-header .site-nav a").count() == 3
         # The old CV and Library links open the matching chapters of About.
         page.goto(BASE + "/#cv")
-        page.wait_for_url("**/#about/cv")
+        page.wait_for_url("**/#about/resume")
         page.locator("#inside .about-cv").wait_for()
         assert page.locator("#inside .about-cv h2", has_text="Experience").count() == 1
         assert not errors, errors

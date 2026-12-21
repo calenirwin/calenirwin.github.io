@@ -16,9 +16,7 @@ function book(b) {
     b.id +
     '"><span class="spine" aria-hidden="true"></span><span class="frame" aria-hidden="true"></span><span class="booktitle">' +
     b.name +
-    '</span><div class="bookart"></div><span class="subtitle">' +
-    b.meta +
-    '</span><span class="imprint"></span><span class="ribbon" aria-hidden="true"></span></div>'
+    '</span><div class="bookart"></div><span class="imprint"></span><span class="ribbon" aria-hidden="true"></span></div>'
   );
 }
 const carousel = { last: '' };
@@ -110,9 +108,9 @@ function projects(id, el) {
     return;
   }
   el.innerHTML =
-    '<div class="project-open"><div class="bigbook">' +
+    '<div class="project-open"><a class="back project-back" href="#projects"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>All projects</a><div class="bigbook">' +
     book(b) +
-    '</div><article><a class="back" href="#projects">All projects</a><h1>' +
+    '</div><article><h1>' +
     b.name +
     '</h1><p>' +
     b.body +
@@ -138,24 +136,33 @@ function projects(id, el) {
       s.scrollIntoView({ block: 'nearest' });
     };
 }
-// About has four chapters, one at a time: current work, the journey map, interests and the CV.
+// About has three chapters, one at a time: About (with the resume nested under it), interests and the journey map.
 // The copy comes from the CMS pages, rendered once by Astro into templates.
 const chapters = [
-  ['now', 'Now'],
-  ['journey', 'Journey'],
+  ['now', 'About'],
   ['interests', 'Interests'],
-  ['cv', 'CV'],
+  ['journey', 'Journey'],
 ];
 function about(sub, el, animate) {
   const copy = (id) => document.getElementById(id)?.innerHTML || '';
   const stop = scenes.stops.some((s) => s.key === sub) ? sub : undefined;
-  const chapter = stop ? 'journey' : chapters.some(([k]) => k === sub) ? sub : 'now';
+  if (sub === 'cv') sub = 'resume';
+  const chapter = stop ? 'journey' : sub === 'resume' || chapters.some(([k]) => k === sub) ? sub : 'now';
+  const top = chapter === 'resume' ? 'now' : chapter;
   el.innerHTML =
     '<div class="about-tabs-wrap"><h1 class="visually-hidden">About</h1><nav class="tabs about-tabs" aria-label="About">' +
     chapters
-      .map(([k, label]) => '<a href="#about/' + k + '"' + (k === chapter ? ' aria-current="true"' : '') + '>' + label + '</a>')
+      .map(([k, label]) => '<a href="#about/' + k + '"' + (k === top ? ' aria-current="true"' : '') + '>' + label + '</a>')
       .join('') +
-    '</nav></div><div class="about-chapter"></div>';
+    '</nav>' +
+    (top === 'now'
+      ? '<nav class="subtabs" aria-label="About me"><a href="#about/now"' +
+        (chapter === 'now' ? ' aria-current="true"' : '') +
+        '>Story</a><a href="#about/resume"' +
+        (chapter === 'resume' ? ' aria-current="true"' : '') +
+        '>Resume</a></nav>'
+      : '') +
+    '</div><div class="about-chapter"></div>';
   const view = el.querySelector('.about-chapter');
   if (chapter === 'now') {
     view.innerHTML =
