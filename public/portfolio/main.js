@@ -590,7 +590,7 @@ function route() {
   let [p, sub] = location.hash.slice(1).split('/');
   // CV and Library are now chapters of About. Keep their old links working.
   if (p === 'cv' || (p === 'library' && sub !== 'listen')) {
-    sub = p === 'cv' ? 'cv' : 'interests';
+    sub = p === 'cv' ? 'resume' : 'interests';
     p = 'about';
     history.replaceState(null, '', '#about/' + sub);
   }

@@ -1,15 +1,82 @@
 import { geoConicConformal, geoPath, geoGraticule10, feature, mesh } from './vendor/geo.js';
 import { scenes, safeFields } from './content.js';
-const locations = [["spokane",[-117.39178,47.68526]],["trent",[-78.28956,44.35776]],["ministry",[-78.3333,44.3011]],["queens",[-76.495,44.225]],["toronto",[-79.3833,43.65]]];
-const stops = locations.map(([key,pos]) => ({
-  ...safeFields(scenes.stops.find(stop => stop.key === key) || {}),
-  key, pos,
+const locations = [
+  ['spokane', [-117.39178, 47.68526]],
+  ['trent', [-78.28956, 44.35776]],
+  ['ministry', [-78.3333, 44.3011]],
+  ['queens', [-76.495, 44.225]],
+  ['toronto', [-79.3833, 43.65]],
+];
+const stops = locations.map(([key, pos]) => ({
+  ...safeFields(scenes.stops.find((stop) => stop.key === key) || {}),
+  key,
+  pos,
 }));
+// Before zooming in, the map names the two places rather than every town.
+const regions = [
+  ['Washington', [-118.4, 45.6]],
+  ['Ontario', [-85.2, 49.6]],
+];
+const cityZoom = 2.2;
 const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Hand-placed map ornaments: ranges drawn as little peaks, forests as pines.
-const peaks = [[-121.7,46.9],[-121.2,44.3],[-122.2,41.4],[-118.6,48.9],[-116.2,49.8],[-115.3,51.3],[-117.6,52.6],[-119.6,53.9],[-113.6,48.6],[-111.4,46.6],[-110.6,44.2],[-109.3,42.5],[-106.6,40.2],[-105.6,38.6],[-107.2,37.3],[-106.3,35.6],[-114.6,44.9],[-112.8,41.1],[-120.3,57.1],[-123.4,58.9],[-127.5,55.2],[-131.6,60.3],[-81.6,36.6],[-79.6,38.4],[-77.9,40.3],[-75.1,42.2],[-74.1,44.1],[-71.4,44.3],[-83.4,35.1],[-68.8,46.6]];
-const pines = [[-95,52.6],[-91.5,50.2],[-87.6,49.7],[-84.6,48.9],[-80.6,49.6],[-77.4,48.1],[-74.5,50.4],[-70.5,49.2],[-100.6,55.5],[-105.4,57.2],[-110.2,58.3],[-97.5,57.7],[-89.4,52.9],[-82.7,51.7],[-78.6,46.2],[-123.6,49.8],[-122.8,52.6],[-117.4,47.9],[-116.4,47.1],[-94.2,47.4],[-89.6,46.2],[-85.4,45.8]];
+const peaks = [
+  [-121.7, 46.9],
+  [-121.2, 44.3],
+  [-122.2, 41.4],
+  [-118.6, 48.9],
+  [-116.2, 49.8],
+  [-115.3, 51.3],
+  [-117.6, 52.6],
+  [-119.6, 53.9],
+  [-113.6, 48.6],
+  [-111.4, 46.6],
+  [-110.6, 44.2],
+  [-109.3, 42.5],
+  [-106.6, 40.2],
+  [-105.6, 38.6],
+  [-107.2, 37.3],
+  [-106.3, 35.6],
+  [-114.6, 44.9],
+  [-112.8, 41.1],
+  [-120.3, 57.1],
+  [-123.4, 58.9],
+  [-127.5, 55.2],
+  [-131.6, 60.3],
+  [-81.6, 36.6],
+  [-79.6, 38.4],
+  [-77.9, 40.3],
+  [-75.1, 42.2],
+  [-74.1, 44.1],
+  [-71.4, 44.3],
+  [-83.4, 35.1],
+  [-68.8, 46.6],
+];
+const pines = [
+  [-95, 52.6],
+  [-91.5, 50.2],
+  [-87.6, 49.7],
+  [-84.6, 48.9],
+  [-80.6, 49.6],
+  [-77.4, 48.1],
+  [-74.5, 50.4],
+  [-70.5, 49.2],
+  [-100.6, 55.5],
+  [-105.4, 57.2],
+  [-110.2, 58.3],
+  [-97.5, 57.7],
+  [-89.4, 52.9],
+  [-82.7, 51.7],
+  [-78.6, 46.2],
+  [-123.6, 49.8],
+  [-122.8, 52.6],
+  [-117.4, 47.9],
+  [-116.4, 47.1],
+  [-94.2, 47.4],
+  [-89.6, 46.2],
+  [-85.4, 45.8],
+];
 function art(i) {
   return '<div role="img" aria-label="' + stops[i].alt + '" class="place place' + i + '"></div>';
 }
@@ -61,9 +128,9 @@ export function atlas(sub, elem) {
     bind = (e, n, fn, o = {}) => e.addEventListener(n, fn, { ...o, signal: abort.signal });
   const $ = (s) => elem.querySelector(s);
   elem.innerHTML =
-    '<div class="atlas-page"><div class="atlas-tabs tabs"><button data-v="globe" aria-pressed="true">Map</button><button data-v="flat" aria-pressed="false">Timeline</button></div>' +
+    '<div class="atlas-page"><button class="to-map" data-v="globe" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>' +
     '<div class="globe-view"><div class="map"><canvas tabindex="0" role="application" aria-label="Map of North America. Drag to move. Scroll or use plus and minus to zoom. Left and right keys change chapters."></canvas><div class="pins"></div>' +
-    '<div class="zoom"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="all" aria-label="Show full route" title="Show full route"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.7"/><path d="M12 0v5M12 19v5M0 12h5M19 12h5"/></svg></button></div></div>' +
+    '<div class="zoom"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="all" aria-label="Show full route" title="Show full route"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.7"/><path d="M12 0v5M12 19v5M0 12h5M19 12h5"/></svg></button><button data-v="flat" aria-label="Show as a timeline" title="Timeline"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg></button></div></div>' +
     '<div class="current" aria-live="polite">' +
     detail(index) +
     '</div></div>' +
@@ -106,22 +173,24 @@ export function atlas(sub, elem) {
     h = 0,
     base = 1,
     frame = 0,
-    move = 0,
     travel = 1,
     travelFrom = index,
-    clock = 0,
     scrollStop,
+    wheeling = 0,
     presses = new Map();
   const proj = geoConicConformal().parallels([33, 58]).rotate([97, 0]),
     path = geoPath(proj, ctx),
     grid = geoGraticule10();
-  let colour, accent, ink, ground;
+  let colour, accent, ink, ground, titleFace;
+  const snap = { canvas: document.createElement('canvas'), ok: false };
   function palette() {
     const s = getComputedStyle(document.documentElement);
     colour = s.getPropertyValue('--tint').trim();
     accent = s.getPropertyValue('--deep').trim();
     ink = s.getPropertyValue('--ink').trim();
     ground = s.getPropertyValue('--paper').trim();
+    titleFace = s.getPropertyValue('--title-face').trim() || 'serif';
+    snap.ok = false;
     schedule();
   }
   palette();
@@ -140,13 +209,22 @@ export function atlas(sub, elem) {
       b = proj([-62, 44]),
       c = proj([-98, 60]),
       e = proj([-98, 27]);
+    snap.ok = false;
     base = Math.min((w * 0.92) / Math.abs(b[0] - a[0]), (h * 0.9) / Math.abs(e[1] - c[1]));
     schedule();
   }
   function aim() {
-    proj.scale(base * view[2]).translate([0, 0]);
+    proj
+      .scale(base * view[2])
+      .translate([0, 0])
+      .clipExtent(null);
     const p = proj([view[0], view[1]]);
     proj.translate([w / 2 - p[0], h / 2 - p[1]]);
+    // Only trace what is on screen, so zoomed-in views stay quick.
+    proj.clipExtent([
+      [-30, -30],
+      [w + 30, h + 30],
+    ]);
   }
   function schedule() {
     if (!frame && alive && !flat) frame = requestAnimationFrame(draw);
@@ -154,7 +232,11 @@ export function atlas(sub, elem) {
   // Theme colours are hex; mix them here because not every canvas accepts color-mix().
   const rgb = (c) => {
     if (c === 'transparent') return null;
-    if (c.startsWith('rgb')) return c.match(/[\d.]+/g).slice(0, 3).map(Number);
+    if (c.startsWith('rgb'))
+      return c
+        .match(/[\d.]+/g)
+        .slice(0, 3)
+        .map(Number);
     let x = c.replace('#', '');
     if (x.length === 3) x = [...x].map((d) => d + d).join('');
     return [0, 2, 4].map((i) => parseInt(x.slice(i, i + 2), 16));
@@ -218,69 +300,109 @@ export function atlas(sub, elem) {
     aim();
     const z = view[2];
     ctx.clearRect(0, 0, w, h);
-    // Sea: the theme's ground, lit from the north west, with engraved swell lines.
-    const sea = ctx.createLinearGradient(0, 0, w, h);
-    sea.addColorStop(0, mix(colour, ground, 0.16));
-    sea.addColorStop(1, mix(colour, ground, 0.04));
-    ctx.fillStyle = sea;
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = mix(colour, 'transparent', 0.16);
-    ctx.lineWidth = 1;
-    const drift = reduced() ? 0 : (clock * 0.006) % 26;
-    for (let y = -26 + drift; y < h; y += 26) {
-      ctx.beginPath();
-      for (let x = 0; x <= w; x += 12) ctx.lineTo(x, y + Math.sin(x / 38 + y) * 2.2);
-      ctx.stroke();
-    }
-    shape(grid, null, mix(ink, 'transparent', 0.08), 0.6);
-    const layer = (z > 2.4 && !presses.size && detailCoast) || coast;
-    if (layer) {
-      // Coastal ripples, then the land itself.
-      for (const [k, a] of [[13, 0.07], [8, 0.12], [4, 0.2]]) shape(layer.ground, null, mix(colour, 'transparent', a), k);
-      const fields = ctx.createLinearGradient(0, 0, 0, h);
-      fields.addColorStop(0, mix(mix(ink, colour, 0.62), ground, 0.86));
-      fields.addColorStop(0.6, mix(mix(ink, accent, 0.55), ground, 0.86));
-      fields.addColorStop(1, mix(mix(accent, colour, 0.62), ground, 0.82));
-      ctx.save();
-      ctx.shadowColor = '#0008';
-      ctx.shadowBlur = 10;
-      ctx.shadowOffsetY = 4;
-      shape(layer.ground, fields);
-      ctx.restore();
-      ctx.save();
-      ctx.beginPath();
-      path(layer.ground);
-      ctx.clip();
-      ctx.globalCompositeOperation = 'overlay';
-      ctx.fillStyle = ctx.createPattern(paper(), 'repeat');
+    // While the map moves, reuse the last finished picture, moved and scaled to fit, and paint the full map once it settles.
+    const busy = presses.size > 0 || fly.active || wheeling;
+    if (busy && snap.ok) {
+      const now = [proj.scale(), proj.translate()];
+      proj.scale(snap.scale).translate(snap.translate);
+      const a = proj([view[0], view[1]]);
+      proj.scale(now[0]).translate(now[1]);
+      const k = now[0] / snap.scale;
+      ctx.fillStyle = mix(colour, ground, 0.1);
       ctx.fillRect(0, 0, w, h);
-      ctx.globalCompositeOperation = 'source-over';
-      // A soft inner edge so the land reads as raised paper.
-      shape(layer.ground, null, mix(ground, 'transparent', 0.22), 7);
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(k, k);
+      ctx.translate(-a[0], -a[1]);
+      ctx.drawImage(snap.canvas, 0, 0, w, h);
       ctx.restore();
-      shape(layer.ground, null, mix(ground, 'transparent', 0.7), 1.2);
-      shape(layer.borders, null, mix(ground, 'transparent', 0.55), 1.1, [5, 4]);
-      if (geography) {
-        if (z > 1.3) shape(geography.states, null, mix(ground, 'transparent', 0.25), 0.7, [1.5, 3]);
-        shape(geography.rivers, null, mix(colour, ground, 0.45), z > 4 ? 1.4 : 0.9);
-        shape(geography.lakes, mix(colour, ground, 0.16), mix(ground, 'transparent', 0.7), 0.9);
+    } else {
+      // Sea: the theme's ground, lit from the north west, with engraved swell lines.
+      const sea = ctx.createLinearGradient(0, 0, w, h);
+      sea.addColorStop(0, mix(colour, ground, 0.16));
+      sea.addColorStop(1, mix(colour, ground, 0.04));
+      ctx.fillStyle = sea;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = mix(colour, 'transparent', 0.16);
+      ctx.lineWidth = 1;
+      for (let y = 0; y < h; y += 26) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 12) ctx.lineTo(x, y + Math.sin(x / 38 + y) * 2.2);
+        ctx.stroke();
       }
-      // Ornaments: ranges and forests, in the theme's ink.
-      const s = clamp(5 * Math.sqrt(z), 5, 14);
-      ctx.strokeStyle = mix(ground, 'transparent', 0.6);
-      ctx.lineWidth = 1.3;
-      ctx.lineJoin = 'round';
-      for (const p of peaks) {
-        const q = proj(p);
-        if (q[0] > -20 && q[0] < w + 20 && q[1] > -20 && q[1] < h + 20) peak(q, s);
-      }
-      ctx.fillStyle = mix(colour, ground, 0.55);
-      for (const p of pines) {
-        const q = proj(p);
-        if (q[0] > -20 && q[0] < w + 20 && q[1] > -20 && q[1] < h + 20) {
-          pine([q[0] - s * 0.6, q[1]], s * 0.9);
-          pine([q[0] + s * 0.5, q[1] + s * 0.35], s * 0.75);
+      shape(grid, null, mix(ink, 'transparent', 0.08), 0.6);
+      const layer = (z > 2.4 && !busy && detailCoast) || coast;
+      if (layer) {
+        // Coastal ripples, then the land itself.
+        if (!busy)
+          for (const [k, a] of [
+            [13, 0.07],
+            [8, 0.12],
+            [4, 0.2],
+          ])
+            shape(layer.ground, null, mix(colour, 'transparent', a), k);
+        const fields = ctx.createLinearGradient(0, 0, 0, h);
+        fields.addColorStop(0, mix(mix(ink, colour, 0.62), ground, 0.86));
+        fields.addColorStop(0.6, mix(mix(ink, accent, 0.55), ground, 0.86));
+        fields.addColorStop(1, mix(mix(accent, colour, 0.62), ground, 0.82));
+        ctx.save();
+        if (!busy) {
+          ctx.shadowColor = '#0008';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 4;
         }
+        shape(layer.ground, fields);
+        ctx.restore();
+        if (!busy) {
+          ctx.save();
+          ctx.beginPath();
+          path(layer.ground);
+          ctx.clip();
+          ctx.globalCompositeOperation = 'overlay';
+          ctx.fillStyle = ctx.createPattern(paper(), 'repeat');
+          ctx.fillRect(0, 0, w, h);
+          ctx.globalCompositeOperation = 'source-over';
+          // A soft inner edge so the land reads as raised paper.
+          shape(layer.ground, null, mix(ground, 'transparent', 0.22), 7);
+          ctx.restore();
+        }
+        shape(layer.ground, null, mix(ground, 'transparent', 0.7), 1.2);
+        shape(layer.borders, null, mix(ground, 'transparent', 0.55), 1.1, [5, 4]);
+        if (geography) {
+          if (z > 1.3) shape(geography.states, null, mix(ground, 'transparent', 0.25), 0.7, [1.5, 3]);
+          shape(geography.rivers, null, mix(colour, ground, 0.45), z > 4 ? 1.4 : 0.9);
+          shape(geography.lakes, mix(colour, ground, 0.16), mix(ground, 'transparent', 0.7), 0.9);
+        }
+        // Ornaments: ranges and forests, in the theme's ink.
+        const s = clamp(5 * Math.sqrt(z), 5, 14);
+        ctx.strokeStyle = mix(ground, 'transparent', 0.6);
+        ctx.lineWidth = 1.3;
+        ctx.lineJoin = 'round';
+        for (const p of peaks) {
+          const q = proj(p);
+          if (q[0] > -20 && q[0] < w + 20 && q[1] > -20 && q[1] < h + 20) peak(q, s);
+        }
+        ctx.fillStyle = mix(colour, ground, 0.55);
+        for (const p of pines) {
+          const q = proj(p);
+          if (q[0] > -20 && q[0] < w + 20 && q[1] > -20 && q[1] < h + 20) {
+            pine([q[0] - s * 0.6, q[1]], s * 0.9);
+            pine([q[0] + s * 0.5, q[1] + s * 0.35], s * 0.75);
+          }
+        }
+      }
+      if (!busy) {
+        // Keep this finished picture to slide around while the map moves.
+        if (snap.canvas.width !== canvas.width || snap.canvas.height !== canvas.height) {
+          snap.canvas.width = canvas.width;
+          snap.canvas.height = canvas.height;
+        }
+        const g = snap.canvas.getContext('2d');
+        g.clearRect(0, 0, canvas.width, canvas.height);
+        g.drawImage(canvas, 0, 0);
+        snap.scale = proj.scale();
+        snap.translate = proj.translate();
+        snap.ok = !!layer;
       }
     }
     // The route: travelled legs in ink, the next legs as marching dashes.
@@ -296,7 +418,6 @@ export function atlas(sub, elem) {
       ctx.globalAlpha = done ? 1 : 0.75;
       ctx.lineWidth = done ? 2.6 : 1.8;
       ctx.setLineDash(done ? [] : [5, 6]);
-      ctx.lineDashOffset = reduced() ? 0 : -clock * 0.02;
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
@@ -307,7 +428,7 @@ export function atlas(sub, elem) {
         b = Math.max(index, travelFrom),
         k = index > travelFrom ? travel : 1 - travel;
       const seg = clamp(Math.floor(a + (b - a) * k), a, b - 1),
-        local = (a + (b - a) * k - seg) || 0,
+        local = a + (b - a) * k - seg || 0,
         p = along(arc(pts[seg], pts[seg + 1]), local);
       const glow = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 16);
       glow.addColorStop(0, accent);
@@ -340,6 +461,21 @@ export function atlas(sub, elem) {
     ctx.textAlign = 'center';
     ctx.fillText('N', 0, -31);
     ctx.restore();
+    // Region names until you zoom in far enough for the towns.
+    if (z < cityZoom) {
+      ctx.textAlign = 'center';
+      ctx.font = 'italic 500 ' + Math.round(clamp(15 * Math.sqrt(z), 14, 22)) + 'px ' + titleFace;
+      for (const [name, at] of regions) {
+        const p = proj(at),
+          half = ctx.measureText(name).width / 2 + 8;
+        p[0] = clamp(p[0], half + 24, w - half - 8);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = mix(ink, 'transparent', 0.8);
+        ctx.strokeText(name, p[0], p[1]);
+        ctx.fillStyle = ground;
+        ctx.fillText(name, p[0], p[1]);
+      }
+    }
     // Pins and labels. Nearby campuses share a pin until zoom brings them apart.
     let occupied = [];
     for (const i of [index, ...[0, 1, 2, 3, 4].filter((i) => i !== index)]) {
@@ -356,9 +492,10 @@ export function atlas(sub, elem) {
         dot.style.left = p[0] + 'px';
         dot.style.top = p[1] + 'px';
         dot.classList.toggle('on', i === index);
-        if (i === index || z >= 6) {
+        if (z >= cityZoom) {
           const m = stops[i].city;
           ctx.font = (i === index ? '600 15px' : '500 13px') + ' Mona, sans-serif';
+          if (i !== index && stops[i].city === stops[index].city) continue;
           ctx.textAlign = 'center';
           const pad = ctx.measureText(m).width * 0.5 + 5;
           const bx = clamp(p[0], pad, w - pad),
@@ -372,19 +509,8 @@ export function atlas(sub, elem) {
       }
     }
   }
-  // One quiet loop for the swell, the marching route and the lantern.
-  let last = 0;
-  function tick(t) {
-    if (!alive) return;
-    move = requestAnimationFrame(tick);
-    if (flat || document.hidden || t - last < 33) return;
-    if (reduced() && travel >= 1 && !fly.active) return;
-    clock += t - last;
-    last = t;
-    draw(t);
-  }
-  move = requestAnimationFrame(tick);
-  function fly(target, ms = 1100) {
+  // Nothing animates while the map is still; it only redraws when it moves.
+  function fly(target, ms = 650) {
     const a = view.slice(),
       start = performance.now();
     fly.active = true;
@@ -393,7 +519,11 @@ export function atlas(sub, elem) {
       if (!alive) return;
       const k = reduced() ? 1 : clamp((t - start) / ms, 0, 1),
         s = k * k * (3 - 2 * k);
-      view = [a[0] + (target[0] - a[0]) * s, a[1] + (target[1] - a[1]) * s, Math.exp(Math.log(a[2]) * (1 - s) + Math.log(target[2]) * s)];
+      view = [
+        a[0] + (target[0] - a[0]) * s,
+        a[1] + (target[1] - a[1]) * s,
+        Math.exp(Math.log(a[2]) * (1 - s) + Math.log(target[2]) * s),
+      ];
       travel = s;
       if (k < 1) requestAnimationFrame(step);
       else {
@@ -436,8 +566,7 @@ export function atlas(sub, elem) {
     $('.globe-view').hidden = flat;
     sheet.hidden = !flat;
     $('.atlas-page').classList.toggle('flat', flat);
-    $('[data-v=flat]').setAttribute('aria-pressed', flat);
-    $('[data-v=globe]').setAttribute('aria-pressed', !flat);
+    $('.to-map').hidden = !flat;
     if (flat) slide(index, true);
     else {
       size();
@@ -490,6 +619,11 @@ export function atlas(sub, elem) {
     'wheel',
     (e) => {
       e.preventDefault();
+      clearTimeout(wheeling);
+      wheeling = setTimeout(() => {
+        wheeling = 0;
+        schedule();
+      }, 160);
       magnify(view[2] * Math.exp(-clamp(e.deltaY, -140, 140) * 0.0022));
     },
     { passive: false },
@@ -568,10 +702,10 @@ export function atlas(sub, elem) {
       .catch(() => {});
   return () => {
     alive = false;
-    cancelAnimationFrame(move);
     ro.disconnect();
     abort.abort();
     cancelAnimationFrame(frame);
     clearTimeout(scrollStop);
+    clearTimeout(wheeling);
   };
 }

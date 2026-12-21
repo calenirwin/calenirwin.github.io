@@ -10,21 +10,24 @@ const { Content: CvContent } = await render(cv);
 ---
 <Base title={page.data.title} description={page.data.description}>
   <div class="about-flow">
-    <div class="about-tabs-wrap"><h1 class="visually-hidden">About</h1><nav class="tabs about-tabs" aria-label="About"><a href="#now" aria-current="true">Now</a><a href="#journey">Journey</a><a href="#interests">Interests</a><a href="#cv">CV</a></nav></div>
-    <section id="now" class="about-now" aria-label="Now">
+    <div class="about-tabs-wrap"><h1 class="visually-hidden">About</h1><nav class="tabs about-tabs" aria-label="About"><a href="#now" aria-current="true">About</a><a href="#interests">Interests</a><a href="#journey">Journey</a></nav><nav class="subtabs" aria-label="About me"><a href="#now" aria-current="true">Story</a><a href="#cv">Resume</a></nav></div>
+    <section id="now" class="about-now" aria-label="About">
       <div class="now-art"><div class="rail still" role="img" aria-label="Calen fitting a pair of sensors to a train"></div></div>
       <div class="now-copy">
         <div class="prose"><Content /></div>
       </div>
     </section>
-    <section id="journey" class="about-journey static-journey" aria-labelledby="journey-heading">
-      <p class="kicker chapter-title" id="journey-heading">Journey</p>
-      <ol class="timeline">
-        {portfolio.stops.map(stop => (
-          <li><h2>{stop.city}</h2><p class="site">{stop.site} · {stop.loc}</p><p>{stop.desc}</p></li>
-        ))}
-      </ol>
-      <a class="link enhanced" href="/#about/journey">Explore the map</a>
+    <section id="cv" class="about-cv" aria-label="Resume">
+      <div class="cv-head">
+        <p class="kicker chapter-title">Resume</p>
+        <p class="print-name">Calen Irwin</p>
+        <p class="role">{site.role}</p>
+        <div class="cvlinks">
+          {cv.data.download && <a class="link" href={cv.data.download}>PDF</a>}
+          <a class="link" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </div>
+      <article class="prose"><CvContent /></article>
     </section>
     <section id="interests" class="static-interests" aria-labelledby="interests-heading">
       <p class="kicker chapter-title" id="interests-heading">Interests</p>
@@ -36,17 +39,14 @@ const { Content: CvContent } = await render(cv);
         <p><a href="https://open.spotify.com/playlist/7zoaQeUr7q1h5zGdD0bIDW">Seba Jun on Spotify</a></p>
       </div>
     </section>
-    <section id="cv" class="about-cv" aria-label="CV">
-      <div class="cv-head">
-        <p class="kicker chapter-title">CV</p>
-        <p class="print-name">Calen Irwin</p>
-        <p class="role">{site.role}</p>
-        <div class="cvlinks">
-          {cv.data.download && <a class="link" href={cv.data.download}>PDF</a>}
-          <a class="link" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </div>
-      </div>
-      <article class="prose"><CvContent /></article>
+    <section id="journey" class="about-journey static-journey" aria-labelledby="journey-heading">
+      <p class="kicker chapter-title" id="journey-heading">Journey</p>
+      <ol class="timeline">
+        {portfolio.stops.map(stop => (
+          <li><h2>{stop.city}</h2><p class="site">{stop.site} · {stop.loc}</p><p>{stop.desc}</p></li>
+        ))}
+      </ol>
+      <a class="link enhanced" href="/#about/journey">Explore the map</a>
     </section>
   </div>
 </Base>
