@@ -287,5 +287,5 @@ html:not(.interactive) .cast .navlabel { opacity:1; transform:translate(-50%,0) 
 .account-link a { display:flex; align-items:center; min-height:44px; color:var(--deep); font-weight:540 }
 .account-link { display:grid; justify-content:center; padding-top:15vh }
 @media(max-width:540px){
-  :is(.notes,.atlas-page) > .tabs > * { padding-inline:clamp(6px,2.5vw,13px);font-size:clamp(.875rem,3.7vw,1rem);min-height:44px }
+  .notes > .tabs > * { padding-inline:clamp(6px,2.5vw,13px);font-size:clamp(.875rem,3.7vw,1rem);min-height:44px }
 }

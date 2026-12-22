@@ -10,11 +10,28 @@ const { Content: CvContent } = await render(cv);
 ---
 <Base title={page.data.title} description={page.data.description}>
   <div class="about-flow">
-    <div class="about-tabs-wrap"><h1 class="visually-hidden">About</h1><nav class="tabs about-tabs" aria-label="About"><a href="#now" aria-current="true">About</a><a href="#interests">Interests</a><a href="#journey">Journey</a></nav><nav class="subtabs" aria-label="About me"><a href="#now" aria-current="true">Story</a><a href="#cv">Resume</a></nav></div>
-    <section id="now" class="about-now" aria-label="About">
-      <div class="now-art"><div class="rail still" role="img" aria-label="Calen fitting a pair of sensors to a train"></div></div>
-      <div class="now-copy">
-        <div class="prose"><Content /></div>
+    <div class="about-tabs-wrap"><h1 class="visually-hidden">About</h1><nav class="tabs about-tabs" aria-label="About"><a href="#story" aria-current="true">Story</a><a href="#interests">Interests</a><a href="#cv">Resume</a></nav></div>
+    <section id="story" class="static-story" aria-label="Story">
+      {portfolio.stops.map(stop => (
+        <section class="story-chapter">
+          {stop.key === 'toronto' && <div class="rail still" role="img" aria-label={stop.alt}></div>}
+          <div class="story-copy">
+            <h2>{stop.city}</h2>
+            <p class="site">{stop.site}</p>
+            {stop.key === 'toronto' ? <Content /> : stop.desc.split(/\n\s*\n/).map(text => <p>{text}</p>)}
+          </div>
+        </section>
+      ))}
+      <a class="link enhanced" href="/#about/story">View the map</a>
+    </section>
+    <section id="interests" class="static-interests" aria-labelledby="interests-heading">
+      <p class="kicker chapter-title" id="interests-heading">Interests</p>
+      <div class="prose">
+        <h2>Reading</h2>
+        <p><a href="https://hardcover.app/series/the-devils-joe-abercrombie">The Devils</a> by Joe Abercrombie</p>
+        <p><a href="https://hardcover.app/books/the-once-and-future-king">The Once and Future King</a> by T. H. White</p>
+        <h2>Music</h2>
+        <p><a href="https://open.spotify.com/playlist/7zoaQeUr7q1h5zGdD0bIDW">Seba Jun on Spotify</a></p>
       </div>
     </section>
     <section id="cv" class="about-cv" aria-label="Resume">
@@ -28,25 +45,6 @@ const { Content: CvContent } = await render(cv);
         </div>
       </div>
       <article class="prose"><CvContent /></article>
-    </section>
-    <section id="interests" class="static-interests" aria-labelledby="interests-heading">
-      <p class="kicker chapter-title" id="interests-heading">Interests</p>
-      <div class="prose">
-        <h2>Reading</h2>
-        <p><a href="https://hardcover.app/series/the-devils-joe-abercrombie">The Devils</a> by Joe Abercrombie</p>
-        <p><a href="https://hardcover.app/books/the-once-and-future-king">The Once and Future King</a> by T. H. White</p>
-        <h2>Music</h2>
-        <p><a href="https://open.spotify.com/playlist/7zoaQeUr7q1h5zGdD0bIDW">Seba Jun on Spotify</a></p>
-      </div>
-    </section>
-    <section id="journey" class="about-journey static-journey" aria-labelledby="journey-heading">
-      <p class="kicker chapter-title" id="journey-heading">Journey</p>
-      <ol class="timeline">
-        {portfolio.stops.map(stop => (
-          <li><h2>{stop.city}</h2><p class="site">{stop.site} · {stop.loc}</p><p>{stop.desc}</p></li>
-        ))}
-      </ol>
-      <a class="link enhanced" href="/#about/journey">Explore the map</a>
     </section>
   </div>
 </Base>

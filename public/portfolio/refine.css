@@ -1,5 +1,5 @@
 /* December 21 refinements: lighter navigation art, one nav on every page,
-   About as a single page (now, journey, interests, CV), and more lettering. */
+   About as a single page (story, interests, resume), and more lettering. */
 
 @font-face {
   font-family: Storybook;
@@ -212,7 +212,7 @@ html:not(.interactive) .cast .navlabel {
   .type-select [data-type-option='legend'] span { font-size: 4.6vw; }
 }
 
-/* About: now, journey, interests and CV on one page. */
+/* About: story, interests and resume. */
 .kicker {
   color: var(--deep);
   font-size: 0.9rem !important;
@@ -224,31 +224,7 @@ html:not(.interactive) .cast .navlabel {
   text-align: center;
   padding-top: 9dvh;
 }
-.about-now {
-  width: min(86%, 1400px);
-  margin: auto;
-  min-height: calc(100dvh - var(--bar));
-  display: grid;
-  grid-template-columns: 44% 1fr;
-  gap: 6vw;
-  align-items: center;
-  padding: 2dvh 0 6dvh;
-}
-.now-art .rail {
-  width: 100%;
-  max-width: 62dvh;
-  margin-left: auto;
-}
-#inside .now-copy h1 {
-  margin: 0.4rem 0 1.6rem;
-}
-.now-copy .prose {
-  max-width: 54ch;
-}
-.now-copy .prose p + p {
-  margin-top: 1em;
-}
-:is(.now-copy, .about-cv, .static-interests, .static-journey) .prose a,
+:is(.about-cv, .static-interests) .prose a,
 .static-interests a {
   color: var(--deep);
   text-decoration: underline;
@@ -259,9 +235,6 @@ html:not(.interactive) .cast .navlabel {
   flex-wrap: wrap;
   gap: 0 1.8rem;
   margin-top: 1.4rem;
-}
-.about-journey .atlas-page {
-  min-height: max(600px, calc(100dvh - 6rem));
 }
 .about-interests {
   position: relative;
@@ -339,26 +312,9 @@ html:not(.interactive) .cast .navlabel {
   color: var(--deep);
 }
 /* The page without scripting: the same chapters as plain text. */
-.static-journey,
 .static-interests {
   width: min(86%, 1100px);
   margin: auto;
-}
-.timeline {
-  list-style: none;
-  padding: 0;
-  margin: 3rem 0 1rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 2.4rem 3rem;
-}
-#inside .timeline h2 {
-  color: var(--deep);
-}
-#inside .timeline .site {
-  color: var(--muted);
-  margin: 0.2rem 0 0.5rem;
-  font-size: 1rem;
 }
 .static-interests .prose {
   margin-top: 2rem;
@@ -372,13 +328,6 @@ html:not(.interactive) .cast .navlabel {
     grid-template-columns: 1fr;
     gap: 2rem;
     min-height: 0;
-  }
-  .now-art .rail {
-    margin: 0 auto;
-    width: min(88%, 44dvh);
-  }
-  .about-now {
-    padding-top: 1dvh;
   }
   .cv-head {
     position: static;
@@ -426,9 +375,6 @@ html:not(.interactive) .cast .navlabel {
 .about-tabs a {
   min-height: 42px;
 }
-.about-chapter .atlas-page {
-  min-height: max(560px, calc(100dvh - var(--bar) - 70px));
-}
 .about-chapter > .about-now,
 .about-chapter > .about-cv {
   min-height: calc(100dvh - var(--bar) - 70px);
@@ -450,7 +396,6 @@ html:not(.interactive) .cast .navlabel {
   color: var(--ink);
   font-weight: 560;
 }
-.static-journey,
 .static-interests,
 .about-flow > .about-cv {
   scroll-margin-top: 2rem;
@@ -459,7 +404,7 @@ html:not(.interactive) .cast .navlabel {
   .about-tabs-wrap {
     display: none !important;
   }
-  .print-name {
+  #inside .print-name {
     display: block;
     font-size: 26pt;
     font-weight: 700;
@@ -661,52 +606,123 @@ html:not(.interactive) .cast .navlabel {
   margin: 0 0 -2dvh -0.3rem;
 }
 
-/* Story and Resume sit under About as a quieter second row. */
-.subtabs {
-  display: flex;
-  gap: 1.4rem;
+/* Story: the map stays put while the chapters scroll back through time. */
+.story {
+  display: grid;
+  grid-template-columns: 50% 1fr;
 }
-.subtabs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  font-size: 0.92rem;
-  color: var(--muted);
-  border-bottom: 1.5px solid transparent;
-}
-.subtabs a:hover {
-  color: var(--ink);
-}
-.subtabs a[aria-current='true'] {
-  color: var(--ink);
-  border-bottom-color: var(--deep);
-}
-
-/* Journey: the Map and Timeline switch lives with the map controls, out of the way. */
-.atlas-page {
+.story-map {
+  /* As tall as the space under the tabs, then centred once the page scrolls. */
+  --above: calc(var(--bar) + 70px);
+  position: sticky;
+  top: calc(var(--above) / 2);
+  height: calc(100dvh - var(--above));
+  display: grid;
   grid-template-rows: 1fr auto;
+  align-self: start;
 }
-.to-map {
-  position: absolute;
-  z-index: 3;
-  top: 0.4rem;
-  left: 4%;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 40px;
-  padding: 0 0.95rem;
-  border-radius: 20px;
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: 550;
-  box-shadow: 0 4px 18px #0003;
+.story .map canvas {
+  /* Vertical swipes scroll the story; sideways drags move the map. */
+  touch-action: pan-y;
 }
-.to-map:hover {
+.story .stops {
+  width: 94%;
+  grid-template-columns: repeat(7, 1fr);
+}
+.story .stops:before {
+  left: 7%;
+  right: 7%;
+}
+.story .stops button {
+  font-size: clamp(0.8rem, 0.95vw, 1.05rem);
+  min-height: 48px;
+}
+.story-chapters {
+  padding: 0 7vw 12dvh 4vw;
+}
+.story-chapter {
+  min-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5dvh 0;
+}
+.story-chapter:last-child {
+  min-height: 60dvh;
+}
+.story-chapter .place,
+.story-chapter .rail {
+  width: min(24vw, 30dvh);
+  margin: 0 0 clamp(16px, 2.4dvh, 32px);
+}
+.story-chapter .rail {
+  width: min(30vw, 42dvh);
+}
+#inside .story-copy h2 {
+  font-family: var(--display);
+  font-size: clamp(2rem, 3.4vw, 4.4rem);
+  line-height: 1.06;
+  font-weight: 700;
+}
+#inside .story-copy p {
+  max-width: 54ch;
+  margin-top: 0.9em;
+}
+#inside .story-copy .site {
+  margin-top: 0.3em;
   color: var(--deep);
+  font-weight: 590;
 }
-.to-map[hidden] {
-  display: none;
+.story-copy a {
+  color: var(--deep);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.static-story {
+  width: min(86%, 760px);
+  margin: auto;
+}
+.static-story .story-chapter {
+  min-height: 0;
+}
+@media (max-width: 900px), (max-width: 1050px) and (orientation: portrait) {
+  .story {
+    display: block;
+  }
+  .story-map {
+    display: block;
+    top: 0;
+    height: 32dvh;
+    z-index: 2;
+    background: var(--paper);
+    box-shadow: 0 10px 24px -14px #0008;
+  }
+  .story-map .map {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    mask-image: none;
+  }
+  .story .map canvas {
+    mask-image: none;
+  }
+  .story .stops {
+    display: none;
+  }
+  .story-chapters {
+    padding: 0 6vw 10dvh;
+  }
+  .story-chapter {
+    min-height: 56dvh;
+    scroll-margin-top: 32dvh;
+  }
+  .story-chapter .place {
+    width: min(46vw, 24dvh);
+  }
+  .story-chapter .rail {
+    width: min(72vw, 34dvh);
+  }
 }
 @media (orientation: portrait) and (max-width: 1050px), (max-width: 700px) {
   /* On phones the map controls sit in one row at the bottom right, clear of the places. */
@@ -719,5 +735,20 @@ html:not(.interactive) .cast .navlabel {
   .zoom button {
     width: 40px;
     height: 40px;
+  }
+}
+@media print {
+  .about-cv article {
+    max-width: none;
+  }
+  #inside .about-cv article h3 {
+    margin-top: 10pt;
+  }
+  /* Keep each job's heading with its first lines. */
+  .about-cv article :is(h2, h3, h3 + p) {
+    break-after: avoid;
+  }
+  .about-cv article li {
+    break-inside: avoid;
   }
 }

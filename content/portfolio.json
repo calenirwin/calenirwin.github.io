@@ -27,22 +27,22 @@
   ],
   "stops": [
     {
-      "key": "spokane",
-      "city": "Spokane",
-      "label": "Spokane",
-      "site": "Gonzaga Preparatory School",
-      "loc": "Washington",
-      "desc": "I went to high school in Spokane, Washington. When I think of the Pacific Northwest, I picture the mountains and a tennis court.",
-      "alt": "Calen serving on a tennis court among the pines."
+      "key": "toronto",
+      "city": "Today",
+      "label": "Today",
+      "site": "Hitachi Rail, Toronto",
+      "loc": "Ontario",
+      "desc": "",
+      "alt": "Calen fitting a pair of sensors to a train."
     },
     {
-      "key": "trent",
-      "city": "Peterborough",
-      "label": "Trent",
-      "site": "Trent University",
+      "key": "queens",
+      "city": "Kingston",
+      "label": "Queen’s",
+      "site": "Queen’s University, 2020 to 2023",
       "loc": "Ontario",
-      "desc": "I moved to Peterborough to study computer science at Trent. The Otonabee River runs between the two sides of campus.",
-      "alt": "Crossing the river at Trent with a backpack."
+      "desc": "I started my master’s at Queen’s in 2020, in the BAM Lab (Big Data Analytics and Management). I took courses on neural networks, computer vision and reinforcement learning, and I really loved it. Tindur Sigurdason and I built a version of Hnefatafl for the reinforcement learning one.\n\nI wanted to specialize in something to do with transportation, so I reached out to various companies and made a connection at Hitachi Rail. They were working on autonomous trains, which lined up with my interest in self-driving cars, and rail was a domain I didn’t know much about.\n\nThat became an academic collaboration, supported by a Mitacs scholarship. My master’s project was on finding anomalies in the sensor data from their autonomy platform. I used clustering to group and score patterns in the data, and an LSTM autoencoder to pick out what didn’t fit.",
+      "alt": "Reading outside a limestone building in Kingston."
     },
     {
       "key": "ministry",
@@ -50,26 +50,44 @@
       "label": "Ministry",
       "site": "Ministry of Natural Resources and Forestry",
       "loc": "Ontario",
-      "desc": "I stayed in Peterborough for an internship with the province, working on information systems for biologists and park staff.",
+      "desc": "I spent two summers at the Ministry as a business information systems intern. I worked on a web-based system that biologists used to collect weather measurements, and I helped test the lottery system for the big game draw.\n\nI worked with lots of stakeholders and was involved in everything from design to testing. I really fell in love with seeing information systems used in the real world, in a tangible domain where the work was useful to people.",
       "alt": "A field computer, red canoe and heron beside an Ontario lake."
     },
     {
-      "key": "queens",
-      "city": "Kingston",
-      "label": "Queen’s",
-      "site": "Queen’s University",
+      "key": "trent",
+      "city": "Peterborough",
+      "label": "Trent",
+      "site": "Trent University, 2017 to 2020",
       "loc": "Ontario",
-      "desc": "At Queen’s I studied anomaly detection for my master’s in computer science. Tindur Sigurdason and I also built a version of Hnefatafl for a reinforcement learning course.",
-      "alt": "Reading outside a limestone building in Kingston."
+      "desc": "I moved back to Ontario to study computer science at Trent. I was interested in software engineering at first, so I took courses on software design and databases.\n\nThen I took a data mining course and learned how powerful it can be to understand the patterns in data. It unlocked a world I was completely unfamiliar with. I took all of the courses I could after that, and by fourth year I was a TA for undergraduate courses and a graduate one.",
+      "alt": "Crossing the river at Trent with a backpack."
     },
     {
-      "key": "toronto",
-      "city": "Toronto",
-      "label": "Toronto",
-      "site": "Hitachi Rail",
+      "key": "gonzaga",
+      "city": "Spokane",
+      "label": "High school",
+      "site": "Gonzaga Prep High School",
+      "loc": "Washington",
+      "desc": "In high school I played tennis and a lot of League of Legends. I loved the depth of that game, how competitive it was, and how much it came down to working as a team with your friends.\n\nIt was around that time that I got really interested in autonomous vehicles and self-driving cars, which would carry over into my career later.",
+      "alt": "Calen serving on a tennis court among the pines."
+    },
+    {
+      "key": "spokane",
+      "city": "Spokane",
+      "label": "Childhood",
+      "site": "Childhood",
+      "loc": "Washington",
+      "desc": "I moved to Spokane when I was about three. I learned to read by playing Yu-Gi-Oh! I loved how complex the game was and I was fascinated by the art. I think Japanese art and trading cards are where my passion for design started.\n\nThen I learned to write, and to talk on a keyboard, by playing RuneScape. I was about six or seven, and it got me into fantasy, rich stories and repetitive tasks that can be optimized. Those two games are still big inspirations in my life.\n\nI also liked math and science, and I loved computers. When I was around 12 I had a YouTube channel about Minecraft. I showed my worlds and made guides on how to install map packs, seeds and mods like Mo’ Creatures. I really loved learning how the game worked on the back end.",
+      "alt": ""
+    },
+    {
+      "key": "caledon",
+      "city": "Caledon",
+      "label": "Caledon",
+      "site": "Birthplace",
       "loc": "Ontario",
-      "desc": "For the past five years I’ve worked on train autonomy in the Toronto area. These days I lead a team in advanced algorithms and teach colleagues how to use generative AI.",
-      "alt": "Fitting a sensor to a train with Jasper nearby, against the Toronto skyline."
+      "desc": "I was born in Caledon, Ontario, and lived there for less than a year.",
+      "alt": ""
     }
   ]
 }

@@ -1,22 +1,35 @@
 import { geoConicConformal, geoPath, geoGraticule10, feature, mesh } from './vendor/geo.js';
 import { scenes, safeFields } from './content.js';
+// Newest first, the order the story is told in: [key, position, zoom].
 const locations = [
-  ['spokane', [-117.39178, 47.68526]],
-  ['trent', [-78.28956, 44.35776]],
-  ['ministry', [-78.3333, 44.3011]],
-  ['queens', [-76.495, 44.225]],
-  ['toronto', [-79.3833, 43.65]],
+  ['toronto', [-79.3833, 43.65], 4.2],
+  ['queens', [-76.495, 44.225], 6.5],
+  ['ministry', [-78.3333, 44.3011], 6.5],
+  ['trent', [-78.28956, 44.35776], 6.5],
+  ['gonzaga', [-117.39178, 47.68526], 2.4],
+  ['spokane', [-117.426, 47.6588], 2.4],
+  ['caledon', [-79.86, 43.87], 4.2],
 ];
-const stops = locations.map(([key, pos]) => ({
+const stops = locations.map(([key, pos, zoom]) => ({
   ...safeFields(scenes.stops.find((stop) => stop.key === key) || {}),
   key,
   pos,
+  zoom,
 }));
 // Before zooming in, the map names the two places rather than every town.
 const regions = [
   ['Washington', [-118.4, 45.6]],
   ['Ontario', [-85.2, 49.6]],
 ];
+const towns = {
+  toronto: 'Toronto',
+  queens: 'Kingston',
+  ministry: 'Peterborough',
+  trent: 'Peterborough',
+  gonzaga: 'Spokane',
+  spokane: 'Spokane',
+  caledon: 'Caledon',
+};
 const cityZoom = 2.2;
 const clamp = (v, a, b) => Math.max(a, Math.min(v, b));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,21 +90,28 @@ const pines = [
   [-89.6, 46.2],
   [-85.4, 45.8],
 ];
-function art(i) {
-  return '<div role="img" aria-label="' + stops[i].alt + '" class="place place' + i + '"></div>';
+// Chapters with drawn art. The opening one uses the train scene; the earliest two are words only.
+const drawn = { gonzaga: 0, trent: 1, ministry: 2, queens: 3 };
+function art(d) {
+  if (d.key === 'toronto') return '<div class="rail still" role="img" aria-label="' + d.alt + '"></div>';
+  if (!(d.key in drawn)) return '';
+  return '<div role="img" aria-label="' + d.alt + '" class="place place' + drawn[d.key] + '"></div>';
 }
-function detail(i) {
-  const d = stops[i];
+// The opening chapter's words come from the About page, so they can hold links.
+function chapter(d, intro) {
+  const words =
+    d.key === 'toronto'
+      ? intro
+      : d.desc
+          .split(/\n\s*\n/)
+          .map((p) => '<p>' + p + '</p>')
+          .join('');
   return (
-    '<article class="stop">' +
-    art(i) +
-    '<div class="stopcopy"><h1>' +
-    d.city +
-    '</h1><h2>' +
-    d.site +
-    '</h2><p>' +
-    d.desc +
-    '</p></div></article>'
+    '<section class="story-chapter" id="story-' + d.key + '" aria-label="' + d.label + '">' +
+    art(d) +
+    '<div class="story-copy"><h2>' + d.city + '</h2><p class="site">' + d.site + '</p>' +
+    words +
+    '</div></section>'
   );
 }
 const json = (f) => fetch(new URL('./vendor/' + f + '.json', import.meta.url)).then((r) => r.json());
@@ -117,51 +137,33 @@ function paper() {
   g.putImageData(img, 0, 0);
   return (grain = c);
 }
-export function atlas(sub, elem) {
+export function atlas(sub, elem, intro = '') {
   let index = Math.max(
       0,
       stops.findIndex((p) => p.key === sub),
     ),
-    flat = false,
+    flight = 0,
     alive = true;
   const abort = new AbortController(),
     bind = (e, n, fn, o = {}) => e.addEventListener(n, fn, { ...o, signal: abort.signal });
   const $ = (s) => elem.querySelector(s);
   elem.innerHTML =
-    '<div class="atlas-page"><button class="to-map" data-v="globe" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>' +
-    '<div class="globe-view"><div class="map"><canvas tabindex="0" role="application" aria-label="Map of North America. Drag to move. Scroll or use plus and minus to zoom. Left and right keys change chapters."></canvas><div class="pins"></div>' +
-    '<div class="zoom"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="all" aria-label="Show full route" title="Show full route"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.7"/><path d="M12 0v5M12 19v5M0 12h5M19 12h5"/></svg></button><button data-v="flat" aria-label="Show as a timeline" title="Timeline"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg></button></div></div>' +
-    '<div class="current" aria-live="polite">' +
-    detail(index) +
-    '</div></div>' +
-    '<div class="strip" hidden tabindex="0" aria-label="Timeline from Spokane to Toronto">' +
-    stops.map((s, i) => detail(i)).join('') +
-    '</div>' +
+    '<div class="story"><div class="story-map"><div class="map"><canvas tabindex="0" role="application" aria-label="Map of North America. Drag to move. Use plus and minus to zoom. Left and right keys change chapters."></canvas><div class="pins"></div>' +
+    '<div class="zoom"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="all" aria-label="Show full route" title="Show full route"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.7"/><path d="M12 0v5M12 19v5M0 12h5M19 12h5"/></svg></button></div></div>' +
     '<nav class="stops" aria-label="Chapters">' +
-    stops
-      .map(
-        (d, i) =>
-          '<button aria-label="' +
-          d.site +
-          ', ' +
-          d.city +
-          '" data-ch="' +
-          i +
-          '"><i></i><span>' +
-          d.label +
-          '</span></button>',
-      )
-      .join('') +
-    '</nav></div>';
+    stops.map((d, i) => '<button data-ch="' + i + '"><i></i><span>' + d.label + '</span></button>').join('') +
+    '</nav></div><div class="story-chapters">' +
+    stops.map((d) => chapter(d, intro)).join('') +
+    '</div></div>';
   const canvas = $('canvas'),
     ctx = canvas.getContext('2d'),
-    sheet = $('.strip'),
     map = $('.map'),
+    sections = [...elem.querySelectorAll('.story-chapter')],
     buttons = [...elem.querySelectorAll('[data-ch]')];
   const dots = stops.map((d, i) => {
     const dot = document.createElement('button');
     dot.className = 'pin';
-    dot.setAttribute('aria-label', d.label + ', ' + d.loc);
+    dot.setAttribute('aria-label', d.label + ', ' + towns[d.key]);
     dot.onclick = () => choose(i);
     $('.pins').append(dot);
     return dot;
@@ -175,7 +177,6 @@ export function atlas(sub, elem) {
     frame = 0,
     travel = 1,
     travelFrom = index,
-    scrollStop,
     wheeling = 0,
     presses = new Map();
   const proj = geoConicConformal().parallels([33, 58]).rotate([97, 0]),
@@ -195,7 +196,6 @@ export function atlas(sub, elem) {
   }
   palette();
   function size() {
-    if (flat) return;
     w = canvas.clientWidth;
     h = canvas.clientHeight;
     if (!w || !h) return;
@@ -227,7 +227,7 @@ export function atlas(sub, elem) {
     ]);
   }
   function schedule() {
-    if (!frame && alive && !flat) frame = requestAnimationFrame(draw);
+    if (!frame && alive) frame = requestAnimationFrame(draw);
   }
   // Theme colours are hex; mix them here because not every canvas accepts color-mix().
   const rgb = (c) => {
@@ -296,7 +296,7 @@ export function atlas(sub, elem) {
   }
   function draw(now = performance.now()) {
     frame = 0;
-    if (!alive || flat || !w || !h) return;
+    if (!alive || !w || !h) return;
     aim();
     const z = view[2];
     ctx.clearRect(0, 0, w, h);
@@ -477,8 +477,9 @@ export function atlas(sub, elem) {
       }
     }
     // Pins and labels. Nearby campuses share a pin until zoom brings them apart.
-    let occupied = [];
-    for (const i of [index, ...[0, 1, 2, 3, 4].filter((i) => i !== index)]) {
+    let occupied = [],
+      labels = [];
+    for (const i of new Set([index, ...stops.keys()])) {
       const p = pts[i],
         dot = dots[i];
       dot.hidden =
@@ -493,13 +494,16 @@ export function atlas(sub, elem) {
         dot.style.top = p[1] + 'px';
         dot.classList.toggle('on', i === index);
         if (z >= cityZoom) {
-          const m = stops[i].city;
+          const m = towns[stops[i].key];
           ctx.font = (i === index ? '600 15px' : '500 13px') + ' Mona, sans-serif';
-          if (i !== index && stops[i].city === stops[index].city) continue;
+          if (i !== index && m === towns[stops[index].key]) continue;
           ctx.textAlign = 'center';
           const pad = ctx.measureText(m).width * 0.5 + 5;
           const bx = clamp(p[0], pad, w - pad),
             by = p[1] < 58 ? p[1] + 32 : p[1] - 20;
+          // Skip a name that would run into one already drawn; the chosen town is drawn first.
+          if (labels.some(([x, y, half]) => Math.abs(x - bx) < half + pad && Math.abs(y - by) < 18)) continue;
+          labels.push([bx, by, pad]);
           ctx.lineWidth = 4;
           ctx.strokeStyle = mix(ink, 'transparent', 0.85);
           ctx.strokeText(m, bx, by);
@@ -512,11 +516,13 @@ export function atlas(sub, elem) {
   // Nothing animates while the map is still; it only redraws when it moves.
   function fly(target, ms = 650) {
     const a = view.slice(),
-      start = performance.now();
+      start = performance.now(),
+      id = ++flight;
     fly.active = true;
     travel = 0;
     function step(t) {
-      if (!alive) return;
+      // A newer move takes over from this one.
+      if (!alive || id !== flight) return;
       const k = reduced() ? 1 : clamp((t - start) / ms, 0, 1),
         s = k * k * (3 - 2 * k);
       view = [
@@ -536,88 +542,51 @@ export function atlas(sub, elem) {
     requestAnimationFrame(step);
   }
   function locate(i) {
-    const [lng, lat] = stops[i].pos;
-    fly([lng, lat, i === 0 ? 2.4 : i === 4 ? 4.2 : 6.5]);
+    fly([...stops[i].pos, stops[i].zoom]);
   }
   function select(i) {
     if (i !== index) travelFrom = index;
     index = i;
     buttons.forEach((e, j) => e.setAttribute('aria-current', i === j ? 'step' : 'false'));
-    $('.current').innerHTML = detail(i);
-    [...sheet.children].forEach((node, j) => {
-      node.classList.toggle('centred', i === j);
-      node.setAttribute('aria-hidden', i !== j);
-    });
   }
-  function slide(i, instant = false) {
-    const t = sheet.children[i];
-    sheet.scrollTo({
-      left: t.offsetLeft + t.clientWidth / 2 - sheet.clientWidth / 2,
-      behavior: instant || reduced() ? 'instant' : 'smooth',
-    });
-  }
-  function choose(i) {
-    select(i);
-    if (flat) slide(i);
-    else locate(i);
-  }
-  function mode(useStrip) {
-    flat = useStrip;
-    $('.globe-view').hidden = flat;
-    sheet.hidden = !flat;
-    $('.atlas-page').classList.toggle('flat', flat);
-    $('.to-map').hidden = !flat;
-    if (flat) slide(index, true);
-    else {
-      size();
-      locate(index);
-    }
+  // Moving to a chapter scrolls the page; the map follows whichever chapter is being read.
+  function choose(i, instant = false) {
+    sections[i].scrollIntoView({ block: 'start', behavior: instant || reduced() ? 'instant' : 'smooth' });
   }
   function magnify(scale) {
     view = [view[0], view[1], clamp(scale, 0.8, 14)];
     schedule();
   }
   buttons.forEach((b, i) => (b.onclick = () => choose(i)));
-  [...sheet.children].forEach((node, i) => {
-    node.onclick = () => {
-      if (i !== index) choose(i);
-    };
-  });
-  $('[data-v=flat]').onclick = () => mode(true);
-  $('[data-v=globe]').onclick = () => mode(false);
   $('[data-zoom=all]').onclick = () => fly(overview);
   $('[data-zoom=in]').onclick = () => fly([view[0], view[1], clamp(view[2] * 1.7, 0.8, 14)], 380);
   $('[data-zoom=out]').onclick = () => fly([view[0], view[1], clamp(view[2] / 1.7, 0.8, 14)], 380);
-  bind(
-    sheet,
-    'scroll',
-    () => {
-      clearTimeout(scrollStop);
-      scrollStop = setTimeout(() => {
-        if (!flat) return;
-        const dist = [...sheet.children].map((t) =>
-          Math.abs(t.offsetLeft + t.clientWidth / 2 - sheet.scrollLeft - sheet.clientWidth / 2),
-        );
-        select(dist.indexOf(Math.min(...dist)));
-      }, 100);
-    },
-    { passive: true },
-  );
-  bind(
-    sheet,
-    'wheel',
-    (e) => {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.ctrlKey) {
-        e.preventDefault();
-        sheet.scrollLeft += e.deltaY;
-      }
-    },
-    { passive: false },
-  );
+  let reading = 0;
+  function read() {
+    reading = 0;
+    if (!alive) return;
+    // On phones the map covers the top of the page, so measure from the space the words have.
+    const narrow = getComputedStyle($('.story')).display === 'block',
+      top = narrow ? $('.story-map').getBoundingClientRect().bottom : 0,
+      line = top + (innerHeight - top) * 0.45;
+    let i = 0;
+    sections.forEach((s, j) => {
+      if (s.getBoundingClientRect().top <= line) i = j;
+    });
+    // The last chapter is short; count it as reached at the end of the page.
+    if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = sections.length - 1;
+    if (i !== index) {
+      select(i);
+      locate(i);
+    }
+  }
+  bind(window, 'scroll', () => (reading ||= requestAnimationFrame(read)), { passive: true });
   bind(
     canvas,
     'wheel',
     (e) => {
+      // A plain wheel scrolls the story; pinch or Ctrl + wheel zooms.
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       clearTimeout(wheeling);
       wheeling = setTimeout(() => {
@@ -663,9 +632,9 @@ export function atlas(sub, elem) {
     if (document.querySelector('dialog[open]') || e.metaKey || e.altKey || e.ctrlKey) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      choose(clamp(index + (e.key === 'ArrowRight' ? 1 : -1), 0, 4));
+      choose(clamp(index + (e.key === 'ArrowRight' ? 1 : -1), 0, stops.length - 1));
     }
-    if (!flat && ['+', '=', '-'].includes(e.key)) {
+    if (['+', '=', '-'].includes(e.key)) {
       e.preventDefault();
       magnify(view[2] * (e.key === '-' ? 0.7 : 1.5));
     }
@@ -675,17 +644,17 @@ export function atlas(sub, elem) {
   ro.observe(canvas);
   select(index);
   size();
-  if (sub === 'timeline') mode(true);
-  else if (index) locate(index);
+  if (index) {
+    choose(index, true);
+    locate(index);
+  }
   if (!coast)
     json('world')
       .then((w) => {
         coast = land(w);
         schedule();
       })
-      .catch(() => {
-        if (alive) mode(true);
-      });
+      .catch(() => {});
   if (!geography)
     json('water')
       .then((w) => {
@@ -705,7 +674,7 @@ export function atlas(sub, elem) {
     ro.disconnect();
     abort.abort();
     cancelAnimationFrame(frame);
-    clearTimeout(scrollStop);
+    cancelAnimationFrame(reading);
     clearTimeout(wheeling);
   };
 }

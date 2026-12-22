@@ -136,42 +136,30 @@ function projects(id, el) {
       s.scrollIntoView({ block: 'nearest' });
     };
 }
-// About has three chapters, one at a time: About (with the resume nested under it), interests and the journey map.
+// About has three tabs, one at a time: the story beside its map, interests and the resume.
 // The copy comes from the CMS pages, rendered once by Astro into templates.
 const chapters = [
-  ['now', 'About'],
+  ['story', 'Story'],
   ['interests', 'Interests'],
-  ['journey', 'Journey'],
+  ['resume', 'Resume'],
 ];
 function about(sub, el, animate) {
   const copy = (id) => document.getElementById(id)?.innerHTML || '';
-  const stop = scenes.stops.some((s) => s.key === sub) ? sub : undefined;
   if (sub === 'cv') sub = 'resume';
-  const chapter = stop ? 'journey' : sub === 'resume' || chapters.some(([k]) => k === sub) ? sub : 'now';
-  const top = chapter === 'resume' ? 'now' : chapter;
+  // Everything else, old "now" and "journey" links included, opens the story; a stop's key opens it there.
+  const chapter = chapters.some(([k]) => k === sub) ? sub : 'story';
   el.innerHTML =
     '<div class="about-tabs-wrap"><h1 class="visually-hidden">About</h1><nav class="tabs about-tabs" aria-label="About">' +
     chapters
-      .map(([k, label]) => '<a href="#about/' + k + '"' + (k === top ? ' aria-current="true"' : '') + '>' + label + '</a>')
+      .map(([k, label]) => '<a href="#about/' + k + '"' + (k === chapter ? ' aria-current="true"' : '') + '>' + label + '</a>')
       .join('') +
-    '</nav>' +
-    (top === 'now'
-      ? '<nav class="subtabs" aria-label="About me"><a href="#about/now"' +
-        (chapter === 'now' ? ' aria-current="true"' : '') +
-        '>Story</a><a href="#about/resume"' +
-        (chapter === 'resume' ? ' aria-current="true"' : '') +
-        '>Resume</a></nav>'
-      : '') +
-    '</div><div class="about-chapter"></div>';
+    '</nav></div><div class="about-chapter"></div>';
   const view = el.querySelector('.about-chapter');
-  if (chapter === 'now') {
-    view.innerHTML =
-      '<section class="about-now"><div class="now-art"><div class="rail still" role="img" aria-label="Calen fitting a pair of sensors to a train"></div></div>' +
-      '<div class="now-copy"><div class="prose">' + copy('about-copy') + '</div></div></section>';
+  if (chapter === 'story') {
+    const leave = atlas(sub, view, copy('about-copy'));
     animate(view.querySelector('.rail'), 'rail', true);
-    return;
+    return leave;
   }
-  if (chapter === 'journey') return atlas(stop, view);
   if (chapter === 'interests') {
     view.classList.add('about-interests');
     return library(undefined, view);
