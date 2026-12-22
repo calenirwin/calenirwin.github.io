@@ -94,13 +94,15 @@ with sync_playwright() as p:
                 page.get_by_role("button", name="Themes", exact=True).click()
                 page.locator(f'#themes [data-option="{theme}"]').click()
                 page.locator(f'html[data-skin="{theme}"] #pet .pair').wait_for()
+                portrait = "sculpt" if theme == "dusk" else theme
                 assert page.locator("#pet .pair").evaluate(
-                    """async el => {
+                    """async (el, portrait) => {
                         const image = new Image();
                         image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
                         await image.decode();
-                        return image.naturalWidth === image.naturalHeight;
-                    }"""
+                        return image.src.endsWith('/art/' + portrait + '.webp') &&
+                            image.naturalWidth === image.naturalHeight;
+                    }""", portrait
                 )
                 page.screenshot(path=str(OUT / f"theme-{theme}.png"))
         # Home enhances three real links and keeps the name still with reduced motion.
