@@ -23,22 +23,33 @@ I work on train autonomy, from designing the data collection system to testing t
 
 ### Ontario Ministry of Natural Resources and Forestry
 
-*Intern · Peterborough, Ontario*
+*Business Information Systems Intern · Peterborough, Ontario · Two summers*
 
-- Worked on information systems for provincial biologists and park staff.
+- Worked on a web-based data collection system for biologists recording weather measurements.
+- Tested the lottery system for the province’s big game draw.
+
+### Trent University
+
+*Teaching Assistant · Peterborough, Ontario*
+
+- Assisted with a graduate-level course in fourth year, as well as undergraduate computer science courses.
 
 ## Education
 
 ### Queen’s University
 
-*MSc, Computer Science · Kingston, Ontario*
+*MSc, Computer Science · Kingston, Ontario · Started 2020*
 
-- Research in anomaly detection.
+- Studied AI in the Big Data Analytics and Management (BAM) Lab, with courses in neural networks, computer vision and reinforcement learning.
+- Master’s project with Hitachi Rail, supported by a Mitacs scholarship: anomaly detection in time series sensor data from their autonomy platform, using DTW k-means clustering and LSTM models.
 - Built [Hnefatafl](/projects/hnefatafl/) with Tindur Sigurdason, a reinforcement learning project for CISC-856 in winter 2021.
 
 ### Trent University
 
-*Honours BCS · Peterborough, Ontario*
+*Honours BSc, Computer Science · Peterborough, Ontario*
+
+- Specialization in AI and data analysis.
+- Courses in data mining, software design and databases.
 
 ## Projects
 
@@ -48,4 +59,6 @@ I work on train autonomy, from designing the data collection system to testing t
 ## Skills
 
 - Python, C++, C and Bash
-- Autonomy and sensing for rail, anomaly detection, reinforcement learning, generative AI training and enablement
+- Machine learning: anomaly detection, time series analysis, clustering, neural networks, computer vision, reinforcement learning
+- Autonomy and sensing for rail, data collection design, databases
+- Generative AI training and enablement
