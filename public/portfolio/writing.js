@@ -235,7 +235,7 @@ export function writing(sub, el, animate) {
   );
   const template = article || document.querySelector('#writing-index');
   el.replaceChildren(template.content.cloneNode(true));
-  for (const a of el.querySelectorAll('[data-slug]')) a.href = '#writing/' + a.dataset.slug;
+  for (const a of el.querySelectorAll('[data-slug]')) a.dataset.route = 'writing/' + a.dataset.slug;
   const back = el.querySelector('.back');
   if (back) back.href = '#writing';
   return enhanceWriting(el, animate);

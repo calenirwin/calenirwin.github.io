@@ -149,6 +149,8 @@ with sync_playwright() as p:
             "blog/",
             "projects/",
             "projects/hnefatafl/",
+            "projects/dumb-gull/",
+            "projects/pellinore/",
             "about/",
         ]:
             page.goto(BASE + "/" + route)
@@ -173,12 +175,12 @@ with sync_playwright() as p:
         page.get_by_role("heading", name="Pellinore").wait_for()
         assert page.locator(".project-status").inner_text() == "Coming soon"
         page.get_by_role("link", name="All projects").click()
-        page.locator('.front[href="#projects/pellinore"]').wait_for()
+        page.locator('.front[href="/projects/pellinore/"]').wait_for()
         page.get_by_role("button", name="Next project").click()
-        page.locator('.front[href="#projects/dumb-gull"]').wait_for()
+        page.locator('.front[href="/projects/dumb-gull/"]').wait_for()
         assert page.locator(".project-status").inner_text() == "Coming soon"
         page.get_by_role("button", name="Hnefatafl").click()
-        page.locator('.front[href="#projects/hnef"]').wait_for()
+        page.locator('.front[href="/projects/hnefatafl/"]').wait_for()
         assert page.get_by_role("link", name="Play prototype").get_attribute("href") == "https://calenirwin.com/gym-hnef/"
         assert page.locator(".project-summary").evaluate(
             "(e) => ['left', 'start'].includes(getComputedStyle(e).textAlign)"
@@ -240,7 +242,7 @@ with sync_playwright() as p:
         # Home enhances three real links and keeps the name still with reduced motion.
         assert page.locator(".site-header .site-nav a[data-scene]").count() == 3
         assert page.locator(".signature-link svg").is_visible()
-        assert page.get_by_role("link", name="About").get_attribute("href") == "#about"
+        assert page.get_by_role("link", name="About").get_attribute("href") == "/about/"
         assert page.locator(".big-footer-name").is_visible()
         assert (
             page.locator(".big-footer-name").evaluate("(e)=>getComputedStyle(e).animationName")

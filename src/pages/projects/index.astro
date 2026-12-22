@@ -14,7 +14,7 @@ const extra = (await publishedProjects()).filter(p => !covers.some(book => book.
     {covers.map(book => (
       <article class="shelf-entry" id={book.id}>
         <a aria-label={book.name} class="volume" data-project={book.id}
-          href={book.project ? `/projects/${book.project}/` : '#' + book.id}>
+          href={`/projects/${book.project || book.id}/`}>
           <ProjectCover book={book} />
         </a>
         <h2>{book.name}</h2>

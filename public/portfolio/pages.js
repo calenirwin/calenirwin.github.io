@@ -3,11 +3,12 @@ import { library } from './library.js';
 import { writing } from './writing.js';
 import { scenes, escapeText } from './content.js';
 // Use the same rendered covers, copy and links as the standalone project pages.
-const books = scenes.projects.map(({ id, name }) => {
+const books = scenes.projects.map(({ id, name, project }) => {
   const template = document.getElementById('book-' + id)?.content;
   return {
     id: escapeText(id),
     name: escapeText(name),
+    url: '/projects/' + encodeURIComponent(project || id) + '/',
     cover: template?.querySelector('.cover').outerHTML,
     summary: template?.querySelector('.project-summary').outerHTML,
   };
@@ -24,8 +25,7 @@ function projects(id, el) {
       books
         .map(
           (t, i) =>
-            '<a class="volume" href="#projects/' +
-            t.id +
+            '<a class="volume" href="' + t.url + '" data-project="' + t.id +
             '" aria-label="' +
             t.name +
             '" aria-roledescription="slide" data-i="' +
@@ -35,9 +35,9 @@ function projects(id, el) {
             '</a>',
         )
         .join('') +
-      '</div><div class="carousel-info"><div class="carousel-caption" aria-live="polite" aria-atomic="true"></div><div class="carousel-controls"><button class="prev" aria-label="Previous project"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5-7 7 7 7"/></svg></button><div class="dots">' +
+      '</div><div class="carousel-info"><div class="carousel-caption" aria-live="polite" aria-atomic="true"></div><div class="carousel-controls"><button class="prev" aria-label="Previous project"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5-7 7 7 7"/></svg></button><div class="dots">' +
       books.map((t, i) => '<button aria-label="' + t.name + '" data-dot="' + i + '"></button>').join('') +
-      '</div><button class="next" aria-label="Next project"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section>';
+      '</div><button class="next" aria-label="Next project"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section>';
     const tiles = [...el.querySelectorAll('.volume')],
       caption = el.querySelector('.carousel-caption'),
       dotEls = [...el.querySelectorAll('[data-dot]')];
@@ -53,13 +53,14 @@ function projects(id, el) {
         t.tabIndex = o === 0 ? 0 : -1;
         t.setAttribute('aria-hidden', o !== 0);
       });
-      dotEls.forEach((d, j) => d.setAttribute('aria-current', j === current));
+      dotEls.forEach((d, j) => d.setAttribute('aria-current', j === current ? 'true' : 'false'));
       const selected = books[current];
       caption.innerHTML =
-        '<h2><a href="#projects/' + selected.id + '">' + selected.name + '</a></h2>' + selected.summary;
+        '<h2><a href="' + selected.url + '" data-project="' + selected.id + '">' + selected.name + '</a></h2>' + selected.summary;
     }
     tiles.forEach((tile, j) => {
       tile.onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
         if (carousel.swiped) {
           e.preventDefault();
           carousel.swiped = false;
@@ -105,7 +106,7 @@ function projects(id, el) {
   }
   carousel.last = b.id;
   el.innerHTML =
-    '<div class="project-open"><a class="back project-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>' +
+    '<div class="project-open"><a class="back project-back" href="/projects/" data-route="projects"><span aria-hidden="true">←</span> All projects</a>' +
     '<div class="bigbook">' + b.cover + '</div><article><h1>' + b.name + '</h1>' + b.summary + '</article></div>';
 }
 // About has three tabs, one at a time: the story beside its map, interests and the resume.

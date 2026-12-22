@@ -1,6 +1,7 @@
 import { initAppearance } from './looks.js';
-import { mountPage } from './pages.js';
-import { enhanceWriting } from './writing.js';
+// Interior scenes and their map engine are not needed for the initial home.
+let pagesModule;
+const loadPages = () => pagesModule ??= import('./pages.js').catch(error => { pagesModule = undefined; throw error; });
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const root = document.documentElement,
@@ -14,16 +15,20 @@ const house = $('#home'),
   pet = $('#pet');
 // Real destinations remain usable without JavaScript or if the bundle fails.
 const onHome = () => house && !house.hidden;
-if (house) {
-  for (const a of $$('[data-route]')) a.href = '#' + a.dataset.route;
-  $('.exit').href = '#home';
-  pet.disabled = false;
-} else {
-  for (const a of nav) {
-    if (a.dataset.route !== 'writing') a.href = '/#' + a.dataset.route;
-  }
-  for (const a of $$('[data-project]')) a.href = '/#projects/' + a.dataset.project;
-}
+const normalClick = e => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+if (house) pet.disabled = false;
+// Keep actual hrefs for crawlers, copy-link, new tabs and the static fallback.
+// Only an ordinary click opts into the animated in-place experience.
+document.addEventListener('click', e => {
+  if (e.defaultPrevented || !normalClick(e)) return;
+  const a = e.target.closest('a[data-route], a[data-project], a.exit');
+  if (!a) return;
+  const destination = a.dataset.route || (a.dataset.project ? 'projects/' + a.dataset.project : 'home');
+  if (!house && (destination === 'home' || destination === 'writing')) return;
+  e.preventDefault();
+  if (house) location.hash = destination;
+  else location.assign('/#' + destination);
+});
 root.classList.add('interactive');
 const illustrated = () => root.dataset.art !== 'sculpt';
 const pages = {
@@ -59,7 +64,6 @@ if (house) {
   tick();
   setInterval(tick, 15000);
 }
-const idle = window.requestIdleCallback || ((f) => setTimeout(f, 600));
 // Warm just the two small contact sheets when there is intent to open the picker.
 function preparePicker() {
   ready('styles/portraits');
@@ -70,7 +74,10 @@ for (const event of ['pointerenter', 'pointerdown', 'focus']) {
   $('#wardrobe').addEventListener(event, preparePicker, { once: true });
 }
 const petSheet = () => (skin() === 'dusk' ? 'boop' : skin() + 'pet');
-if (house) idle(() => { if (!illustrated()) ready(petSheet()); });
+// Do not download the 454 KB pet sprite for visitors who never use it.
+for (const event of ['pointerenter', 'focus']) pet?.addEventListener(event, () => {
+  if (!quiet() && !illustrated()) ready(petSheet());
+});
 const xy = ['0 0', '100% 0', '0 100%', '100% 100%'];
 const seqs = {
   atlas: [
@@ -263,6 +270,8 @@ async function preview(a) {
   a.classList.add('held');
   animateFrame(a.firstElementChild, key, true);
   if (onHome()) {
+    // Intent preloads the interior bundle without delaying the initial page.
+    loadPages().catch(() => {});
     // Keep the last pose on screen until its replacement has decoded.
     const file = illustrated() ? 'styles/' + root.dataset.art + '/' + key
       : skin() === 'dusk' ? key : skin() + (key === 'writing' ? '1' : '0');
@@ -304,6 +313,7 @@ nav.forEach((a, i) => {
     touchIndex = e.pointerType === 'touch' ? i : -1;
   };
   a.onclick = (e) => {
+    if (!normalClick(e)) return;
     if (touchIndex === i && e.detail && onHome() && !quiet()) {
       if (hover === a && touchTimer) {
         endPreview();
@@ -313,7 +323,7 @@ nav.forEach((a, i) => {
       preview(a);
       touchIndex = -1;
       clearTimeout(touchTimer);
-      touchTimer = setTimeout(() => (location.hash = a.hash), 810);
+      touchTimer = setTimeout(() => (location.hash = a.dataset.route), 810);
     }
   };
 });
@@ -449,7 +459,9 @@ document.addEventListener('keydown', (e) => {
     else if (location.hash.startsWith('#writing/')) location.hash = 'writing';
     else location.hash = location.hash.startsWith('#library/') ? 'about/interests' : 'home';
   }
-  if (onHome() && !e.altKey && !e.metaKey && !e.ctrlKey && ['ArrowLeft', 'ArrowRight'].includes(e.key))
+  if (onHome() && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey &&
+      !e.target.closest('input, textarea, select, [contenteditable], a, button') &&
+      ['ArrowLeft', 'ArrowRight'].includes(e.key))
     cycle(e.key === 'ArrowRight' ? 1 : -1);
 });
 document.addEventListener('pointermove', (e) => {
@@ -529,8 +541,9 @@ function sky() {
   window.addEventListener('skin', size);
   size();
 }
-let dispose;
-function route() {
+let dispose, routeVersion = 0;
+async function route() {
+  const version = ++routeVersion;
   let [p, sub] = location.hash.slice(1).split('/');
   // CV and Library are now chapters of About. Keep their old links working.
   if (p === 'cv' || (p === 'library' && sub !== 'listen')) {
@@ -558,11 +571,25 @@ function route() {
   $('#pageTitle').textContent = label;
   document.title = p === 'about' && sub === 'resume' ? 'Calen Irwin · Résumé' : (label ? label + ' · ' : '') + 'Calen Irwin';
   for (const a of nav) {
-    if (a.hash === '#' + (listening ? 'about' : p)) a.setAttribute('aria-current', 'page');
+    if (a.dataset.route === (listening ? 'about' : p)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   window.scrollTo(0, 0);
-  if (p !== 'home') dispose = mountPage(p, sub, inside, animateFrame);
+  if (p !== 'home') {
+    inside.setAttribute('aria-busy', 'true');
+    try {
+      const { mountPage } = await loadPages();
+      if (version !== routeVersion) return;
+      dispose = mountPage(p, sub, inside, animateFrame);
+    } catch (error) {
+      if (version !== routeVersion) return;
+      const fallback = p === 'projects' ? '/projects/' : p === 'writing' ? '/blog/' : '/about/';
+      location.replace(fallback);
+      return;
+    } finally {
+      if (version === routeVersion) inside.removeAttribute('aria-busy');
+    }
+  } else inside.removeAttribute('aria-busy');
   const article = inside.querySelector('[data-experiment] h1');
   if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });
@@ -572,5 +599,5 @@ if (house) {
   route();
   sky();
 } else if (root.dataset.page === 'writing') {
-  enhanceWriting($('#inside'), animateFrame);
+  import('./writing.js').then(({ enhanceWriting }) => enhanceWriting($('#inside'), animateFrame)).catch(() => {});
 }

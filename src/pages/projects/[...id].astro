@@ -6,20 +6,27 @@ import ProjectDetails from '../../components/ProjectDetails.astro';
 import ProjectPreview from '../../components/ProjectPreview.astro';
 import { publishedProjects, visibleCovers } from '../../lib/content';
 export async function getStaticPaths() {
-  return (await publishedProjects()).map(project => ({ params: { id: project.id }, props: { project } }));
+  const projects = await publishedProjects();
+  const covers = await visibleCovers();
+  return [
+    ...projects.map(project => ({ params: { id: project.id }, props: { project, book: covers.find(b => b.project === project.id) } })),
+    ...covers.filter(book => !book.project && !projects.some(p => p.id === book.id))
+      .map(book => ({ params: { id: book.id }, props: { project: null, book } })),
+  ];
 }
-const { project } = Astro.props;
-const { Content } = await render(project);
-const book = (await visibleCovers()).find(b => b.project === project.id);
+const { project, book } = Astro.props;
+const Content = project ? (await render(project)).Content : null;
+const title = project?.data.title ?? book!.name;
+const description = project?.data.description ?? book!.body;
 ---
-<Base title={project.data.title} description={project.data.description}>
+<Base title={title} description={description}>
   <div class="project-open">
     <a class="back project-back" href="/projects/"><span aria-hidden="true">←</span> All projects</a>
-    {book ? <div class="bigbook"><ProjectCover book={book} /></div> : <ProjectPreview project={project} />}
+    {book ? <div class="bigbook"><ProjectCover book={book} /></div> : project && <ProjectPreview project={project} />}
     <article>
-      <h1>{project.data.title}</h1>
-      <ProjectDetails book={book ?? { ...project.data, body: project.data.description }} />
-      {project.body?.trim() && <div class="prose"><Content /></div>}
+      <h1>{title}</h1>
+      {book ? <ProjectDetails book={book} /> : project && <ProjectDetails book={{ ...project.data, body: project.data.description }} />}
+      {project?.body?.trim() && Content && <div class="prose"><Content /></div>}
     </article>
   </div>
 </Base>

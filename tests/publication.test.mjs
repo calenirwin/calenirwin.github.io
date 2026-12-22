@@ -124,6 +124,14 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
   for (const book of covers.filter(b => b.id !== 'hnef')) {
     assert.equal(shelf.includes('data-project="' + book.id + '"'), book.published === true);
   }
+  for (const book of covers.filter(b => b.published === true && !b.project)) {
+    const route = `/projects/${book.id}/`;
+    const detail = read(`dist${route}index.html`);
+    assert.ok(locations.includes(`https://calenirwin.com${route}`), route);
+    assert.ok(shelf.includes(`href="${route}"`), route);
+    assert.ok(detail.includes(`href="https://calenirwin.com${route}"`), route);
+    assert.ok(detail.includes(book.name), route);
+  }
   const blog = read('dist/blog/index.html');
   assert.ok(blog.includes('writing-desk'));
   // Only Cale's own writing is published; the two constructed notes are gone.
