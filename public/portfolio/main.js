@@ -71,62 +71,6 @@ if (house) {
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 600));
 const petSheet = () => (skin() === 'dusk' ? 'boop' : skin() + 'pet');
 if (house) idle(() => ready(petSheet()));
-let audio,
-  volume,
-  playing = false,
-  musicTimer,
-  bar = 0;
-function note(hz, amp, duration, delay = 0) {
-  if (!playing) return;
-  const t = audio.currentTime + delay,
-    o = audio.createOscillator(),
-    g = audio.createGain();
-  o.type = 'sine';
-  o.frequency.value = hz;
-  o.connect(g);
-  g.connect(volume);
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(amp, t + Math.min(0.32, duration / 10));
-  g.gain.exponentialRampToValueAtTime(0.00005, t + duration);
-  o.start(t);
-  o.stop(t + duration + 0.1);
-}
-function music() {
-  if (!playing || document.hidden) return;
-  const seq = [
-    0, 7, 14, 16, 7, 12, 19, 14, -3, 4, 12, 16, 4, 12, 7, 14, -5, 2, 11, 14, 12, 7, 2, 11, -8, -1, 7, 11,
-    14, 7, 4, 2,
-  ];
-  const rootNote = { dusk: 196, north: 146.83, quest: 220, coast: 233.08, folly: 174.61 }[skin()];
-  const f = rootNote * Math.pow(2, seq[bar % seq.length] / 12);
-  if (bar % 8 === 0) {
-    note(f * 0.5, 0.045, 8);
-    note(f * 1.5, 0.012, 5);
-  }
-  note(f * (bar % 3 === 1 ? 2 : 1), 0.024, 3.7);
-  note(f * 2.002, 0.006, 3.1, 0.075);
-  bar++;
-}
-$('#sound').onclick = async () => {
-  audio ||= new (window.AudioContext || window.webkitAudioContext)();
-  if (!volume) {
-    volume = audio.createGain();
-    volume.connect(audio.destination);
-    volume.gain.value = 0;
-  }
-  await audio.resume();
-  playing = !playing;
-  volume.gain.setTargetAtTime(playing ? 0.78 : 0, audio.currentTime, 0.08);
-  clearInterval(musicTimer);
-  if (playing) {
-    music();
-    musicTimer = setInterval(music, 1110);
-  }
-  const btn = $('#sound');
-  btn.setAttribute('aria-pressed', playing);
-  btn.title = playing ? 'Stop music' : 'Play music';
-  btn.setAttribute('aria-label', btn.title);
-};
 const xy = ['0 0', '100% 0', '0 100%', '100% 100%'];
 const seqs = {
   atlas: [
@@ -259,8 +203,6 @@ if (pet)
     const file = petSheet();
     if (pet.classList.contains('busy')) return;
     pet.classList.add('busy');
-    note(660, 0.04, 1.1);
-    note(880, 0.05, 1.2, 0.18);
     if (quiet()) {
       hearts();
       setTimeout(stopPet, 900);
@@ -318,7 +260,6 @@ function preview(a) {
     stage.classList.add('preview');
     animateFrame(large, key, true);
   }
-  note([392, 493.88, 587.33, 659.25, 783.99][nav.indexOf(a)], 0.035, 1.4);
 }
 
 // Treat the gutters as part of the nav. Allow a small detour outside its bounds.
@@ -440,8 +381,6 @@ async function dress(k) {
     for (const el of [$('.horizon'), $('.pair')])
       el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 470, easing: 'ease-out' });
   window.dispatchEvent(new Event('skin'));
-  note(523, 0.05, 1.4);
-  note(783.99, 0.035, 1.4, 0.1);
 }
 $('#wardrobe').onclick = () => {
   endPreview();
@@ -606,15 +545,13 @@ function route() {
   stopPet();
   if (modal.open) modal.close();
   root.dataset.page = p;
-  if (listening && playing) $('#sound').click();
-  $('#sound').hidden = listening;
   house.hidden = p !== 'home';
   const inside = $('#inside');
   inside.hidden = p === 'home';
   inside.replaceChildren();
   const label = listening ? 'About' : pages[p];
   $('#pageTitle').textContent = label;
-  document.title = (label ? label + ' · ' : '') + 'Calen Irwin';
+  document.title = p === 'about' && sub === 'resume' ? 'Calen Irwin · Résumé' : (label ? label + ' · ' : '') + 'Calen Irwin';
   for (const a of nav) {
     if (a.hash === '#' + (listening ? 'about' : p)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

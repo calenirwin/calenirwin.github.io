@@ -2,11 +2,9 @@
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import portfolio from '../../content/portfolio.json';
-import site from '../../content/settings.json';
+import Resume from '../components/Resume.astro';
 const page = (await getEntry('pages', 'about'))!;
-const cv = (await getEntry('pages', 'cv'))!;
 const { Content } = await render(page);
-const { Content: CvContent } = await render(cv);
 ---
 <Base title={page.data.title} description={page.data.description}>
   <div class="about-flow">
@@ -34,17 +32,6 @@ const { Content: CvContent } = await render(cv);
         <p><a href="https://open.spotify.com/playlist/7zoaQeUr7q1h5zGdD0bIDW">Seba Jun on Spotify</a></p>
       </div>
     </section>
-    <section id="cv" class="about-cv" aria-label="Resume">
-      <div class="cv-head">
-        <p class="kicker chapter-title">Resume</p>
-        <p class="print-name">Calen Irwin</p>
-        <p class="role">{site.role}</p>
-        <div class="cvlinks">
-          {cv.data.download && <a class="link" href={cv.data.download}>PDF</a>}
-          <a class="link" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        </div>
-      </div>
-      <article class="prose"><CvContent /></article>
-    </section>
+    <Resume />
   </div>
 </Base>

@@ -79,7 +79,7 @@ function listen(el) {
     <div class="phonograph">
       ${from}
       <h1>Seba Jun</h1>
-      <iframe title="Seba Jun playlist on Spotify" src="https://open.spotify.com/embed/playlist/${playlist}?theme=0" width="100%" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <iframe title="Seba Jun playlist on Spotify" src="https://open.spotify.com/embed/playlist/${playlist}?theme=0" width="100%" height="352" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       <a class="service" href="${spotify}" ${outside}>Open in Spotify</a>
       <a class="live-music" hidden ${outside}><span>Playing now on Spotify</span><strong></strong></a>
     </div></section>`,

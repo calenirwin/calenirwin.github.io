@@ -52,13 +52,59 @@ with sync_playwright() as p:
         page.keyboard.press("Enter")
         page.wait_for_url("**/#projects/pellinore")
         page.get_by_role("heading", name="Pellinore").wait_for()
+        assert page.locator(".project-status").inner_text() == "Coming soon"
+        page.get_by_role("link", name="All projects").click()
+        page.locator('.front[href="#projects/pellinore"]').wait_for()
+        page.get_by_role("button", name="Next project").click()
+        page.locator('.front[href="#projects/dumb-gull"]').wait_for()
+        assert page.locator(".project-status").inner_text() == "Coming soon"
+        page.get_by_role("button", name="Hnefatafl").click()
+        page.locator('.front[href="#projects/hnef"]').wait_for()
+        assert page.get_by_role("link", name="Play prototype").get_attribute("href") == "https://calenirwin.com/gym-hnef/"
+        assert page.locator(".project-summary").evaluate(
+            "(e) => ['left', 'start'].includes(getComputedStyle(e).textAlign)"
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.wait_for_timeout(700)
+        page.screenshot(path=str(OUT / f"carousel-{w}.png"), full_page=True)
         page.goto(BASE + "/projects/hnefatafl/")
         assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
         page.goto(BASE + "/")
+        assert page.locator("audio, #sound").count() == 0
+        # The portrait returns after Jasper's animation, including for keyboard users.
+        pet = page.get_by_role("button", name="Pet Jasper")
+        assert page.locator("#pet .pair").is_visible()
+        if w in (390, 1440):
+            pet.focus()
+            page.keyboard.press("Enter")
+            page.locator("#pet .boop").wait_for(state="visible", timeout=5000)
+            assert page.locator("#pet .pair").is_hidden()
+            page.locator("#pet .pair").wait_for(state="visible", timeout=5000)
+            assert page.locator("#pet .boop").is_hidden()
+            page.reload()
         page.keyboard.press("Tab")
         page.keyboard.press("Enter")
         assert page.locator("#main").evaluate("(e)=>e===document.activeElement")
         page.emulate_media(reduced_motion="reduce")
+        pet.click()
+        assert page.locator("#pet .pair").is_visible()
+        assert page.locator("#pet .boop").is_hidden()
+        if w == 1440:
+            for theme in ["quest", "north", "coast", "folly", "dusk"]:
+                page.get_by_role("button", name="Themes", exact=True).click()
+                page.locator(f'#themes [data-option="{theme}"]').click()
+                page.locator(f'html[data-skin="{theme}"] #pet .pair').wait_for()
+                portrait = "sculpt" if theme == "dusk" else theme
+                assert page.locator("#pet .pair").evaluate(
+                    """async (el, portrait) => {
+                        const image = new Image();
+                        image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+                        await image.decode();
+                        return image.src.endsWith('/art/' + portrait + '.webp') &&
+                            image.naturalWidth === image.naturalHeight;
+                    }""", portrait
+                )
+                page.screenshot(path=str(OUT / f"theme-{theme}.png"))
         # Home enhances three real links and keeps the name still with reduced motion.
         assert page.locator(".site-header .site-nav a[data-scene]").count() == 3
         assert page.locator(".signature-link svg").is_visible()
@@ -91,11 +137,21 @@ with sync_playwright() as p:
         page.wait_for_url("**/#about/resume")
         page.locator("#inside .about-cv").wait_for()
         assert page.locator("#inside .about-cv h2", has_text="Experience").count() == 1
+        assert page.locator("#inside .about-cv #research-and-patents").is_visible()
+        assert page.locator(".cvlinks a[href='/files/calen-irwin-cv.pdf']").is_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.evaluate("document.fonts.ready")
+        page.screenshot(path=str(OUT / f"resume-{w}.png"), full_page=True)
+        if w == 1440:
+            page.pdf(
+                path=str(OUT / "calen-irwin-cv.pdf"), format="Letter",
+                prefer_css_page_size=True, tagged=True,
+            )
         assert not errors, errors
         report.append(
             {
                 "width": w,
-                "portfolio": "routes, overflow, skip focus, project covers by keyboard, verified links, reduced motion passed",
+                "portfolio": "routes, overflow, skip focus, carousel, project links, silent portrait, reduced motion and resume passed",
                 "pageErrors": errors,
             }
         )

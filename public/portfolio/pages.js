@@ -1,26 +1,20 @@
 import { atlas } from './atlas.js';
 import { library } from './library.js';
 import { writing } from './writing.js';
-import { scenes, safeFields, escapeText } from './content.js';
-const actions = new Map([
-  ['dumb-gull', {}],
-  ['hnef', { href: '/projects/hnefatafl/', link: 'Project and demo' }],
-  ['pellinore', { href: 'https://www.linkedin.com/in/calen-b-irwin', link: 'Connect on LinkedIn' }],
-]);
-const books = scenes.projects
-  .filter((p) => actions.has(p.id))
-  .map((p) => ({ ...safeFields(p), ...actions.get(p.id) }));
-function book(b) {
-  return (
-    '<div class="cover ' +
-    b.id +
-    '"><span class="spine" aria-hidden="true"></span><span class="frame" aria-hidden="true"></span><span class="booktitle">' +
-    b.name +
-    '</span><div class="bookart"></div><span class="imprint"></span><span class="ribbon" aria-hidden="true"></span></div>'
-  );
-}
+import { scenes, escapeText } from './content.js';
+// Use the same rendered covers, copy and links as the standalone project pages.
+const books = scenes.projects.map(({ id, name }) => {
+  const template = document.getElementById('book-' + id)?.content;
+  return {
+    id: escapeText(id),
+    name: escapeText(name),
+    cover: template?.querySelector('.cover').outerHTML,
+    summary: template?.querySelector('.project-summary').outerHTML,
+  };
+});
 const carousel = { last: '' };
 function projects(id, el) {
+  if (!books.length) return;
   const b = books.find((d) => d.id === id);
   if (!b) {
     // A carousel of books: the chosen one faces you, the others turn away on either side.
@@ -37,13 +31,13 @@ function projects(id, el) {
             '" aria-roledescription="slide" data-i="' +
             i +
             '">' +
-            book(t) +
+            t.cover +
             '</a>',
         )
         .join('') +
-      '</div><div class="carousel-caption" aria-live="polite"></div><div class="carousel-controls"><button class="prev" aria-label="Previous project"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5-7 7 7 7"/></svg></button><div class="dots">' +
+      '</div><div class="carousel-info"><div class="carousel-caption" aria-live="polite" aria-atomic="true"></div><div class="carousel-controls"><button class="prev" aria-label="Previous project"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5-7 7 7 7"/></svg></button><div class="dots">' +
       books.map((t, i) => '<button aria-label="' + t.name + '" data-dot="' + i + '"></button>').join('') +
-      '</div><button class="next" aria-label="Next project"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 5 7 7-7 7"/></svg></button></div></section>';
+      '</div><button class="next" aria-label="Next project"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section>';
     const tiles = [...el.querySelectorAll('.volume')],
       caption = el.querySelector('.carousel-caption'),
       dotEls = [...el.querySelectorAll('[data-dot]')];
@@ -60,7 +54,9 @@ function projects(id, el) {
         t.setAttribute('aria-hidden', o !== 0);
       });
       dotEls.forEach((d, j) => d.setAttribute('aria-current', j === current));
-      caption.innerHTML = '<h2>' + books[current].name + '</h2><p>' + books[current].body + '</p><a class="link" href="#projects/' + books[current].id + '">Open</a>';
+      const selected = books[current];
+      caption.innerHTML =
+        '<h2><a href="#projects/' + selected.id + '">' + selected.name + '</a></h2>' + selected.summary;
     }
     tiles.forEach((tile, j) => {
       tile.onclick = (e) => {
@@ -74,7 +70,7 @@ function projects(id, el) {
           show(j);
         }
       };
-      const cover = tile.firstChild;
+      const cover = tile.firstElementChild;
       tile.onpointermove = (e) => {
         if (j !== current || e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const r = tile.getBoundingClientRect();
@@ -107,34 +103,10 @@ function projects(id, el) {
     show(current);
     return;
   }
+  carousel.last = b.id;
   el.innerHTML =
-    '<div class="project-open"><a class="back project-back" href="#projects"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>All projects</a><div class="bigbook">' +
-    book(b) +
-    '</div><article><h1>' +
-    b.name +
-    '</h1><p>' +
-    b.body +
-    '</p><h2>' +
-    b.meta +
-    '</h2><p>' +
-    b.end +
-    '</p>' +
-    (b.href
-      ? '<a class="link" href="' +
-        b.href +
-        (b.href.startsWith('/') ? '">' : '" target="_blank" rel="noopener noreferrer">') +
-        b.link +
-        '</a>'
-      : '<button id="catch" class="link">Open a sample catch</button><section id="example" hidden><h2>One game, two questions</h2><p>Could two people play the same board position from opposite sides, then compare the moves they thought were obvious?</p><a class="link" href="/projects/">Explore projects</a></section>') +
-    '</article></div>';
-  const more = el.querySelector('#catch');
-  if (more)
-    more.onclick = () => {
-      more.hidden = true;
-      const s = el.querySelector('#example');
-      s.hidden = false;
-      s.scrollIntoView({ block: 'nearest' });
-    };
+    '<div class="project-open"><a class="back project-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>' +
+    '<div class="bigbook">' + b.cover + '</div><article><h1>' + b.name + '</h1>' + b.summary + '</article></div>';
 }
 // About has three tabs, one at a time: the story beside its map, interests and the resume.
 // The copy comes from the CMS pages, rendered once by Astro into templates.
@@ -164,11 +136,7 @@ function about(sub, el, animate) {
     view.classList.add('about-interests');
     return library(undefined, view);
   }
-  view.innerHTML =
-    '<section class="about-cv"><div class="cv-head"><p class="print-name">Calen Irwin</p><p class="role">Senior AI Developer</p><div class="cvlinks">' +
-    (scenes.download ? '<a class="link" href="' + escapeText(scenes.download) + '">PDF</a>' : '') +
-    '<button class="link" id="print">Print</button><a class="link" href="https://www.linkedin.com/in/calen-b-irwin" target="_blank" rel="noopener noreferrer">LinkedIn</a></div></div>' +
-    '<article class="prose">' + copy('cv-copy') + '</article></section>';
+  view.innerHTML = copy('cv-copy');
   view.querySelector('#print').onclick = () => window.print();
 }
 export function mountPage(p, sub, el, animate) {

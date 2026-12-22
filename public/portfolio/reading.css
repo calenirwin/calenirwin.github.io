@@ -274,15 +274,8 @@ summary {
   max-width: min(65vw, 40dvh);
   margin: 0 auto 1.5rem;
 }
-.fallback-project {
-  padding-block: 1rem;
-}
-.interactive .fallback-project,
 html:not(.interactive) .enhanced {
   display: none;
-}
-.reading:not(:has(> a)):has(.fallback-project) {
-  padding-block: 0;
 }
 @media (max-width: 760px) {
   .writing-desk,

@@ -1,5 +1,4 @@
 ---
 title: Projects
-description: Experiments and side projects I'm working on
+description: Software projects and consulting by Calen Irwin.
 ---
-Experiments and side projects I'm working on

@@ -9,7 +9,22 @@ export async function publishedProjects() {
 export const dateLabel = (date: Date) => new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(date);
 export const readingMinutes = (body = '') => Math.max(1, Math.ceil(body.replace(/[`#>*_[\]()!-]/g, ' ').trim().split(/\s+/).filter(Boolean).length / 220));
 
+// A linked book uses its published project page as the single source of copy and links.
+type Cover = { id: string; published: boolean; project?: string; name?: string; body?: string; status?: string };
 export async function visibleCovers() {
-  const published = new Set((await publishedProjects()).map(p => p.id));
-  return portfolio.projects.filter(p => p.published === true && (p.id !== 'hnef' || published.has('hnefatafl')));
+  const pages = new Map((await publishedProjects()).map(p => [p.id, p.data]));
+  return portfolio.projects.flatMap((book: Cover) => {
+    if (book.published !== true) return [];
+    const page = book.project ? pages.get(book.project) : undefined;
+    if (book.project && !page) return [];
+    return [{
+      ...book,
+      name: page?.title ?? book.name ?? '',
+      body: page?.description ?? book.body ?? '',
+      status: page?.status ?? book.status ?? '',
+      demo: page?.demo ?? '',
+      github: page?.github ?? '',
+    }];
+  });
 }
+export type Book = Awaited<ReturnType<typeof visibleCovers>>[number];

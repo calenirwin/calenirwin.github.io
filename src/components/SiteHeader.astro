@@ -21,9 +21,6 @@ const active = (href: string) => path === href ? 'page' : path.startsWith(href) 
     )}
   </nav>
   <div class="tools">
-    <button id="sound" type="button" aria-label="Play music" aria-pressed="false" title="Play music">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>
-    </button>
     <button id="wardrobe" aria-label="Themes" title="Themes" aria-haspopup="dialog" aria-controls="themes" aria-expanded="false">
       <svg class="palette" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.6-9 8.3 0 4.5 3.7 8.3 8.4 8.3 1.6 0 2.3-.9 2.3-1.9 0-1.4-1.2-1.7-1.2-3 0-1 .8-1.8 2-1.8h2.4c2.6 0 4.1-1.6 4.1-4 0-3.4-3.9-5.9-9-5.9Z"/><circle class="dab a" cx="7.6" cy="11.4" r="1.35"/><circle class="dab b" cx="10.4" cy="7.6" r="1.35"/><circle class="dab c" cx="15" cy="7.8" r="1.35"/><circle class="dab d" cx="17.6" cy="11.2" r="1.15"/></svg>
     </button>

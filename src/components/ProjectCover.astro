@@ -1,0 +1,13 @@
+---
+import type { Book } from '../lib/content';
+interface Props { book: Book; }
+const { book } = Astro.props;
+---
+<div class={`cover ${book.id}`} aria-hidden="true">
+  <span class="spine"></span>
+  {book.id !== 'pellinore' && <span class="frame"></span>}
+  <span class="booktitle">{book.name}</span>
+  <div class="bookart"></div>
+  <span class="imprint"></span>
+  <span class="ribbon"></span>
+</div>

@@ -1,31 +1,28 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { visibleCovers, publishedProjects } from '../../lib/content';
 import { getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCover from '../../components/ProjectCover.astro';
+import ProjectDetails from '../../components/ProjectDetails.astro';
+import { visibleCovers, publishedProjects } from '../../lib/content';
 const page = (await getEntry('pages', 'projects'))!;
 const covers = await visibleCovers();
-const projects = await publishedProjects();
-const extra = projects.filter(p => p.id !== 'hnefatafl' || !covers.some(c => c.id === 'hnef'));
+const extra = (await publishedProjects()).filter(p => !covers.some(book => book.project === p.id));
 ---
 <Base title={page.data.title} description={page.data.description}>
   <h1 class="visually-hidden">{page.data.title}</h1>
   <div class="shelf">
     {covers.map(book => (
-      <a aria-label={book.name} class="volume" data-project={book.id}
-        href={book.id === 'hnef' ? '/projects/hnefatafl/' : '#' + book.id}>
-        <div class={`cover ${book.id}`}>
-          <span class="booktitle">{book.name}</span><div class="bookart"></div><span class="imprint"></span>
-        </div>
-      </a>
+      <article class="shelf-entry" id={book.id}>
+        <a aria-label={book.name} class="volume" data-project={book.id}
+          href={book.project ? `/projects/${book.project}/` : '#' + book.id}>
+          <ProjectCover book={book} />
+        </a>
+        <h2>{book.name}</h2>
+        <ProjectDetails book={book} />
+      </article>
     ))}
   </div>
-  <div class="reading">
+  {extra.length > 0 && <div class="reading">
     {extra.map(p => <a class="link" href={`/projects/${p.id}/`}>{p.data.title}</a>)}
-    {covers.filter(b => b.id !== 'hnef').map(b =>
-      <section id={b.id} class="fallback-project">
-        <h2>{b.name}</h2><p>{b.body}</p><p>{b.end}</p>
-        {b.id === 'pellinore' && <a class="link" href="https://www.linkedin.com/in/calen-b-irwin">Connect on LinkedIn</a>}
-      </section>
-    )}
-  </div>
+  </div>}
 </Base>
