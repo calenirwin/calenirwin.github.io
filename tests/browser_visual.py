@@ -40,6 +40,53 @@ def check_art(locator, file, position=None):
         assert offsets == position.split(), result
 
 
+def check_appearance(page, width):
+    """Exercise the same picker at desktop and phone sizes, then restore defaults."""
+    panel = page.locator("#looks")
+    open_picker = page.get_by_role("button", name="Appearance", exact=True)
+    open_picker.click()
+    assert panel.locator('[data-axis="style"]').count() == 11
+    assert panel.locator('[data-axis="font"]').count() == 18
+    assert panel.locator('.theme .option-label').all_text_contents() == [
+        "Default", "Gielinor", "Skyrim", "Leonida", "Camelot"
+    ]
+    assert "5 outfits" in panel.locator(".feature").inner_text()
+    assert page.locator("#signature").bounding_box()["y"] < 844
+    panel.screenshot(path=str(OUT / f"appearance-{width}.png"))
+    panel.locator('[data-value="duelist"]').click()
+    if width < 900:
+        panel.locator('[data-part="theme"]').click()
+    assert panel.locator("#coverage").inner_text() == "Scenery only"
+    panel.locator('[data-value="coast"]').click()
+    if width < 900:
+        panel.locator('[data-part="font"]').click()
+    else:
+        panel.locator("#next-font").click()
+        assert "Autograph" in panel.locator("#face-name").inner_text()
+        panel.locator("#all-fonts").click()
+    panel.locator('[data-value="arcade"]').click()
+    page.locator('html[data-art="duelist"][data-skin="coast"][data-type="arcade"] #signature svg').wait_for()
+    page.keyboard.press("Escape")
+    if width >= 900:
+        assert panel.locator("#font-stepper").is_visible()
+        page.keyboard.press("Escape")
+    panel.wait_for(state="hidden")
+    page.locator('html[data-art="sculpt"][data-skin="dusk"][data-type="northstar"] #signature svg').wait_for()
+    open_picker.click()
+    panel.locator("#roll").click()
+    chosen = panel.locator('[data-axis][aria-pressed="true"]').evaluate_all(
+        "(buttons) => buttons.map(b => b.dataset.value)"
+    )
+    assert len(chosen) == 3 and all(x != y for x, y in zip(chosen, ("sculpt", "dusk", "northstar")))
+    panel.locator("#done").click()
+    page.reload()
+    assert page.locator("html").evaluate("(e)=>[e.dataset.art,e.dataset.skin,e.dataset.type]") == chosen
+    open_picker.click()
+    panel.locator("#reset").click()
+    panel.locator("#done").click()
+    page.locator('html[data-art="sculpt"][data-skin="dusk"][data-type="northstar"] #signature svg').wait_for()
+
+
 with sync_playwright() as p:
     b = p.chromium.launch(
         executable_path=os.environ.get("CHROMIUM") or None, args=["--no-sandbox"]
@@ -112,10 +159,13 @@ with sync_playwright() as p:
         pet.click()
         assert page.locator("#pet .pair").is_visible()
         assert page.locator("#pet .boop").is_hidden()
+        if w in (390, 1440):
+            check_appearance(page, w)
         if w == 1440:
             for theme in ["quest", "north", "coast", "folly", "dusk"]:
-                page.get_by_role("button", name="Themes", exact=True).click()
-                page.locator(f'#themes [data-option="{theme}"]').click()
+                page.get_by_role("button", name="Appearance", exact=True).click()
+                page.locator(f'#looks [data-axis="theme"][data-value="{theme}"]').click()
+                page.get_by_role("button", name="Done", exact=True).click()
                 page.locator(f'html[data-skin="{theme}"] #pet .pair').wait_for()
                 portrait = "sculpt" if theme == "dusk" else theme
                 check_art(page.locator("#pet .pair"), portrait)

@@ -1,5 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
+import Appearance from '../components/Appearance.astro';
+import appearance from '../lib/appearance.json';
 import Metadata from '../components/Metadata.astro';
 import ProjectCover from '../components/ProjectCover.astro';
 import ProjectDetails from '../components/ProjectDetails.astro';
@@ -29,38 +31,28 @@ const scenes = {
 };
 ---
 <!doctype html>
-<html lang="en-CA" data-skin="dusk" data-page={section} data-type="folio">
+<html lang="en-CA" data-skin="dusk" data-page={section} data-type="northstar" data-art="sculpt">
 <head>
   <Metadata {...Astro.props} />
   {Astro.props.redirect && <meta http-equiv="refresh" content={`0; url=${Astro.props.redirect}`} />}
   {Astro.props.redirect && <meta name="robots" content="noindex" />}
   <link rel="preload" as="font" href="/portfolio/fonts/mona.woff2" type="font/woff2" crossorigin />
-  {home && <link rel="preload" as="image" href="/portfolio/art/dusk.webp" />}
-  {home && <link rel="preload" as="image" href="/portfolio/art/sculpt.webp" />}
+  {home && <link rel="preload" as="font" href="/portfolio/fonts/titles/northstar.woff2" type="font/woff2" crossorigin />}
   {styles.map(href => <link rel="stylesheet" href={href} />)}
   <script is:inline type="importmap" set:html={JSON.stringify({ imports })} />
+  <script is:inline type="application/json" id="appearance-options" set:html={JSON.stringify(appearance).replace(/</g,'\\u003c')} />
   <script is:inline src={assetUrl('appearance.js')}></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<div id="portfolio">
 <SiteHeader />
 <main id="main" tabindex="-1">
   {home && <slot />}
   <div id="inside" hidden={home}>{!home && <slot />}</div>
 </main>
-<dialog id="themes" aria-labelledby="theme-heading">
-  <div class="dialoghead"><h2 id="theme-heading">Themes</h2><button class="close" aria-label="Close themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="22" height="22" stroke-width="1.8"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
-  <div class="choices"></div>
-  <h3 class="type-heading">Lettering</h3>
-  <div class="type-select" role="group" aria-label="Lettering">
-   <button data-type-option="folio"><span>Calen <i>Irwin</i></span>Folio</button>
-   <button data-type-option="novel"><span>Calen <i>Irwin</i></span>Novel</button>
-   <button data-type-option="storybook"><span>Calen <i>Irwin</i></span>Storybook</button>
-   <button data-type-option="legend"><span>Calen Irwin</span>Legend</button>
-   <button data-type-option="marquee"><span>Calen Irwin</span>Marquee</button>
-   <button data-type-option="classic"><span>Calen Irwin</span>Classic</button>
-  </div>
-</dialog>
+</div>
+<Appearance />
 {home && scenes.projects.map(book => (
   <template id={`book-${book.id}`}><ProjectCover book={book} /><ProjectDetails book={book} /></template>
 ))}

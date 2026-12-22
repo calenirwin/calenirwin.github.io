@@ -1,0 +1,228 @@
+{
+  "art": [
+    {
+      "id": "sculpt",
+      "name": "Default",
+      "outfits": [
+        "dusk",
+        "quest",
+        "north",
+        "coast",
+        "folly"
+      ]
+    },
+    {
+      "id": "gouache",
+      "name": "Gouache"
+    },
+    {
+      "id": "low-poly",
+      "name": "Low Poly"
+    },
+    {
+      "id": "shonen",
+      "name": "Shōnen"
+    },
+    {
+      "id": "woodcut",
+      "name": "Woodcut"
+    },
+    {
+      "id": "16-bit",
+      "name": "16-bit"
+    },
+    {
+      "id": "felt",
+      "name": "Felt"
+    },
+    {
+      "id": "stained-glass",
+      "name": "Stained Glass"
+    },
+    {
+      "id": "sunday-comics",
+      "name": "Sunday Comics"
+    },
+    {
+      "id": "champion",
+      "name": "Champion"
+    },
+    {
+      "id": "duelist",
+      "name": "Duelist"
+    }
+  ],
+  "themes": [
+    {
+      "id": "dusk",
+      "name": "Default"
+    },
+    {
+      "id": "quest",
+      "name": "Gielinor"
+    },
+    {
+      "id": "north",
+      "name": "Skyrim"
+    },
+    {
+      "id": "coast",
+      "name": "Leonida"
+    },
+    {
+      "id": "folly",
+      "name": "Camelot"
+    }
+  ],
+  "fonts": [
+    {
+      "id": "northstar",
+      "name": "Northstar",
+      "family": "Custom lettering for Calen Irwin",
+      "box": "39.58 -721.5 4910.75 733.5"
+    },
+    {
+      "id": "autograph",
+      "name": "Autograph",
+      "family": "Damion",
+      "box": "71.29 -704.59 4522.62 716.8",
+      "space": -14
+    },
+    {
+      "id": "velocity",
+      "name": "Velocity",
+      "family": "Audiowide",
+      "box": "58.65 -709.96 6532.55 719.73",
+      "caps": true,
+      "matrix": "matrix(0.91 0 -0.22 1 0 0)",
+      "track": -38,
+      "space": 53
+    },
+    {
+      "id": "blackletter",
+      "name": "Blackletter",
+      "family": "Pirata One",
+      "box": "50.0 -790.0 4004.0 790.0",
+      "track": 6,
+      "space": 25
+    },
+    {
+      "id": "arcade",
+      "name": "Arcade",
+      "family": "Jersey 10",
+      "box": "0.0 -535.71 3798.0 535.71",
+      "space": 48
+    },
+    {
+      "id": "bubble",
+      "name": "Bubble",
+      "family": "Cherry Bomb One",
+      "box": "25.0 -728.0 5144.04 729.0",
+      "track": 12,
+      "space": -54
+    },
+    {
+      "id": "deco",
+      "name": "Deco",
+      "family": "Limelight",
+      "box": "41.25 -722.17 6091.81 749.02",
+      "caps": true,
+      "matrix": "matrix(0.96 0 0 1 0 0)",
+      "track": -27,
+      "space": 38
+    },
+    {
+      "id": "brush",
+      "name": "Brush",
+      "family": "Caveat Brush",
+      "box": "38.83 -684.38 3768.14 740.58",
+      "track": -24,
+      "space": 22
+    },
+    {
+      "id": "disco",
+      "name": "Disco",
+      "family": "Monoton",
+      "box": "25.98 -843.75 7414.52 878.91",
+      "caps": true,
+      "matrix": "matrix(0.95 0 0 1 0 0)",
+      "track": 14,
+      "space": 92
+    },
+    {
+      "id": "groove",
+      "name": "Groove",
+      "family": "Shrikhand",
+      "box": "51.0 -750.0 6061.0 759.0",
+      "track": -6,
+      "space": 18
+    },
+    {
+      "id": "runway",
+      "name": "Runway",
+      "family": "Bodoni Moda Italic",
+      "box": "54.0 -760.0 4791.0 770.0",
+      "track": -40,
+      "space": 32
+    },
+    {
+      "id": "wide",
+      "name": "Wide",
+      "family": "Unbounded",
+      "box": "34.3 -835.0 6775.72 852.0",
+      "matrix": "matrix(0.98 0 0 1 0 0)",
+      "track": -9,
+      "space": 1
+    },
+    {
+      "id": "folio",
+      "name": "Folio",
+      "family": "DM Serif Display",
+      "box": "20.0 -701.0 4934.0 719.0",
+      "track": -16,
+      "space": 26
+    },
+    {
+      "id": "novel",
+      "name": "Novel",
+      "family": "Instrument Serif Italic",
+      "box": "55.0 -743.0 4167.14 753.0",
+      "track": -5,
+      "space": 30
+    },
+    {
+      "id": "storybook",
+      "name": "Storybook",
+      "family": "Fraunces",
+      "box": "39.5 -743.5 5347.5 762.0",
+      "track": -28,
+      "space": 26
+    },
+    {
+      "id": "legend",
+      "name": "Legend",
+      "family": "Cormorant Garamond",
+      "box": "49.0 -636.0 6492.0 654.67",
+      "caps": true,
+      "track": 10,
+      "space": 30
+    },
+    {
+      "id": "marquee",
+      "name": "Marquee",
+      "family": "Anton",
+      "box": "31.25 -867.19 4537.29 875.0",
+      "caps": true,
+      "track": -6,
+      "space": 26
+    },
+    {
+      "id": "classic",
+      "name": "Classic",
+      "family": "Mona Sans",
+      "box": "27.0 -741.0 5388.0 751.0",
+      "track": -32,
+      "space": 13
+    }
+  ]
+}

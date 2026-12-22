@@ -68,117 +68,8 @@
 .signature-link svg {
   width: clamp(47px, 4.4vw, 77px);
 }
-.word i {
-  font-style: normal;
-}
-:root[data-type='folio'] .name,
-:root[data-type='marquee'] .name {
-  width: 105.4vw;
-  position: relative;
-  left: calc(-1 * var(--edge) - 2.7vw);
-  letter-spacing: -0.062em;
-  word-spacing: 0.02em;
-  transform: none;
-  text-shadow: none;
-  font:
-    normal 400 calc(var(--title) * 1.36) / 1 Edition,
-    Georgia,
-    serif;
-  font-kerning: normal;
-}
-:root[data-type='folio'] .name .word {
-  color: var(--ivory);
-  transform: translate(-0.012em, -0.055em) scaleX(var(--fit, 1));
-}
-[data-type='folio'] .word i {
-  font-style: italic;
-  color: var(--gold);
-}
-:root[data-type='marquee'] .name {
-  width: 105vw;
-  left: calc(-1 * var(--edge) - 2.5vw);
-  letter-spacing: -0.018em;
-  font:
-    400 calc(var(--title) * 1.105) / 1 Marquee,
-    Impact,
-    sans-serif;
-  color: var(--poster);
-  text-transform: uppercase;
-}
-[data-type='marquee'] .name .word {
-  transform: translateY(-0.025em) scaleX(var(--fit, 1));
-}
 [data-type='marquee'] .signature-link {
   color: var(--poster);
-}
-#themes {
-  padding: clamp(18px, 2.3vw, 36px);
-  overflow-x: hidden;
-  max-height: 92dvh;
-}
-#themes .dialoghead {
-  margin: 0 0 1.2rem;
-}
-#themes h2 {
-  font-family: Edition, Georgia, serif;
-  letter-spacing: -0.024em;
-  font-weight: 400;
-  color: var(--ivory);
-}
-.type-select {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 1.3rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid #ffffff1c;
-  gap: 8px;
-}
-.type-select button {
-  font-size: 0.93rem;
-  color: var(--muted);
-  padding: 8px 3px;
-  letter-spacing: -0.025em;
-  min-width: 0;
-}
-.type-select span {
-  display: flex;
-  white-space: pre;
-  height: 54px;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 8px;
-}
-.type-select [data-type-option='folio'] span {
-  font: 400 clamp(18px, 3.45vw, 44px) / 1 Edition;
-  letter-spacing: -0.045em;
-  color: var(--ivory);
-}
-.type-select [data-type-option='folio'] i {
-  color: var(--gold);
-  margin-left: 0.09em;
-}
-.type-select [data-type-option='marquee'] span {
-  font: 400 clamp(16px, 2.7vw, 36px) / 1 Marquee;
-  color: var(--poster);
-  text-transform: uppercase;
-}
-.type-select [data-type-option='classic'] span {
-  font: 780 clamp(14px, 2.5vw, 32px) / 1 var(--sans);
-  color: white;
-  letter-spacing: -0.05em;
-}
-.type-select button:is([aria-pressed='true'], :hover) {
-  color: var(--deep);
-}
-.type-select button[aria-pressed='true']::after {
-  content: '';
-  display: block;
-  width: 26px;
-  height: 3px;
-  margin: 6px auto -9px;
-  background: currentColor;
-  border-radius: 70% 30%;
-  transform: rotate(-5deg);
 }
 .manage-link {
   display: block;
@@ -197,41 +88,6 @@
   }
   .signature-link svg {
     width: 41px;
-  }
-  #themes .dialoghead {
-    margin-bottom: 8px;
-  }
-  #themes .choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 10px;
-    justify-content: center;
-  }
-  #themes .choices button {
-    width: 30%;
-    font-size: 0.88rem;
-  }
-  #themes .choices img {
-    width: 100%;
-    height: auto;
-  }
-  #themes .type-select {
-    gap: 4px;
-  }
-  .type-select span {
-    height: 36px;
-  }
-  .type-select [data-type-option='folio'] span {
-    font-size: 4.85vw;
-  }
-  .type-select [data-type-option='marquee'] span {
-    font-size: 4.35vw;
-  }
-  .type-select [data-type-option='classic'] span {
-    font-size: 3.96vw;
-  }
-  .type-select button {
-    font-size: 0.87rem;
   }
 }
 @media (orientation: landscape) and (max-width: 920px) {
@@ -253,26 +109,6 @@
   }
 }
 @media (max-height: 590px) and (orientation: landscape) {
-  #themes {
-    padding: 12px 20px;
-  }
-  #themes .dialoghead {
-    margin-bottom: 2px;
-  }
-  #themes .choices img {
-    height: 24dvh;
-  }
-  #themes .choices button {
-    gap: 4px;
-  }
-  .type-select {
-    margin-top: 2px;
-    padding-top: 4px;
-  }
-  .type-select span {
-    height: 30px;
-    margin-bottom: 4px;
-  }
   .manage-link {
     margin: 6px auto 0;
   }
@@ -281,9 +117,7 @@
 /* Keep the first paint usable on a static host. */
 html:not(.interactive) #mast .tools { visibility:hidden }
 html:not(.interactive) .duo { pointer-events:none; opacity:1 }
-html:not(.interactive) .word { font-size:min(18vw,30dvh) }
 html:not(.interactive) .cast .navlabel { opacity:1; transform:translate(-50%,0) }
-#home .big-footer-name { display:inline-block }
 .account-link a { display:flex; align-items:center; min-height:44px; color:var(--deep); font-weight:540 }
 .account-link { display:grid; justify-content:center; padding-top:15vh }
 @media(max-width:540px){

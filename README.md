@@ -30,7 +30,7 @@ after the Cloudflare site is reviewed.
 
 Astro renders the front page and five ordinary destination links. The modules in
 `public/portfolio/` add the illustrated scenes, themes, globe and projection room.
-The homepage defaults to Oxford and Folio. Signature artwork lives in
+The Appearance panel previews art style, theme and lettering. The homepage defaults to the original portrait, its original landscape and Northstar. Signature artwork lives in
 `src/components/Mark.astro` and `public/favicon.svg`.
 
 GitHub Pages serves the featured books, film and embedded Spotify playlist.
