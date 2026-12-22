@@ -1,4 +1,6 @@
 // The same names, settings and lettering are used across the homepage and permanent URLs.
+import { reframe } from './picker-motion.js';
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 const root = document.documentElement;
@@ -10,6 +12,16 @@ const options = { style: art, theme: themes, font: fonts };
 const defaults = { style: art[0].id, theme: themes[0].id, font: fonts[0].id };
 const find = (axis, id) => options[axis].find((item) => item.id === id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Don't queue entrances if the visitor is stepping through choices rapidly.
+function reveal(el, offset, duration) {
+  if (reduced.matches || !el.animate || !looks.open) return;
+  el.getAnimations().filter(a => a.id === 'reveal').forEach(a => a.cancel());
+  el.animate(
+    { opacity: [.35, 1], translate: [offset, '0 0'] },
+    { id: 'reveal', duration, easing: 'cubic-bezier(.2,.75,.22,1)' },
+  );
+}
 
 export function initAppearance(applyLook, beforeOpen) {
   const choice = { style: root.dataset.art, theme: root.dataset.skin, font: root.dataset.type };
@@ -36,13 +48,21 @@ export function initAppearance(applyLook, beforeOpen) {
       '</text></svg>'
     );
   }
-  function showFace(id) {
-    const face = find('font', id);
-    const signature = $('#signature .big-footer-name');
-    if (signature && signature.dataset.face !== id) {
-      signature.innerHTML = typeset(face);
-      signature.dataset.face = id;
+  async function lettering(el, face) {
+    if (!el || el.dataset.face === face.id) return;
+    el.dataset.face = face.id;
+    const first = !el.firstElementChild;
+    const family = '1em CI' + face.id;
+    if (!first && document.fonts && !document.fonts.check(family, 'Calen Irwin')) {
+      // Keep the existing name visible until the new font is ready.
+      await document.fonts.load(family, 'Calen Irwin').catch(() => {});
+      if (el.dataset.face !== face.id) return;
     }
+    el.innerHTML = typeset(face);
+    if (!first) reveal(el.firstElementChild, '0 4px', 180);
+  }
+  function showFace(id) {
+    lettering($('#signature .big-footer-name'), find('font', id));
     root.dataset.type = id;
   }
   // Single font list, shared between the large drawer and the phone tab.
@@ -69,8 +89,7 @@ export function initAppearance(applyLook, beforeOpen) {
     const face = find('font', choice.font);
     const proof = $('#font-proof');
     if (proof.dataset.face !== choice.font) {
-      proof.innerHTML = typeset(face);
-      proof.dataset.face = choice.font;
+      lettering(proof, face);
       $('#face-name').textContent = face.name;
       $('#current-font').setAttribute('aria-label', face.name + ', browse fonts');
     }
@@ -79,10 +98,13 @@ export function initAppearance(applyLook, beforeOpen) {
   let returnToFont = 'all-fonts';
   function fontView(full, returnFocus = true) {
     const scroller = $('.looks-scroll');
+    if (full) looks.style.setProperty('--pane-height', looks.offsetHeight + 'px');
+    else looks.style.removeProperty('--pane-height');
     looks.classList.toggle('font-view', full);
     $('#all-fonts').setAttribute('aria-expanded', String(full));
     scroller.scrollTop = 0;
     showFace(choice.font);
+    if (returnFocus) reveal(scroller, full ? '12px 0' : '-12px 0', 230);
     if (full) {
       const chosen = $('#font-list [aria-pressed=true]');
       if (returnFocus) chosen.focus({ preventScroll: true });
@@ -142,12 +164,15 @@ export function initAppearance(applyLook, beforeOpen) {
   const tick =
     '<span class="tick" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.2 8 3.1 3 6.5-6.4"/></svg></span>';
   function pickGroup(group) {
+    const direction = Object.keys(options).indexOf(group) - Object.keys(options).indexOf(activeTab);
     activeTab = group;
     $$('#looks [data-part]').forEach((b) =>
       b.setAttribute('aria-pressed', String(group === b.dataset.part)),
     );
     $$('#looks section').forEach((p) => p.classList.toggle('active', p.id === group + '-pane'));
     $('#looks .looks-scroll').scrollTop = 0;
+    if (direction && phone.matches)
+      reveal($('.looks-scroll'), direction > 0 ? '12px 0' : '-12px 0', 220);
     if (group === 'font' && phone.matches) revealFont();
   }
   function summary() {
@@ -181,10 +206,11 @@ export function initAppearance(applyLook, beforeOpen) {
       dice.animate(
         [
           { transform: 'rotate(0) scale(1)' },
-          { transform: 'rotate(200deg) scale(.75)' },
-          { transform: 'rotate(360deg) scale(1)' },
+          { transform: 'translateY(-5px) rotate(185deg) scale(1.09)', offset: .46 },
+          { transform: 'translateY(1px) rotate(371deg) scale(.96)', offset: .83 },
+          { transform: 'translateY(0) rotate(360deg) scale(1)' },
         ],
-        { duration: 385, easing: 'cubic-bezier(.22,.65,.26,1)' },
+        { duration: 440, easing: 'cubic-bezier(.25,.53,.36,1)' },
       );
     }
     for (const group of Object.keys(options)) {
@@ -334,7 +360,7 @@ export function initAppearance(applyLook, beforeOpen) {
     fontView(false, false);
     pickGroup('style');
     sync({ save: false });
-    root.dataset.picker = 'open';
+    reframe(true);
     opener.setAttribute('aria-expanded', 'true');
     looks.showModal();
     $('.looks-scroll').scrollTop = 0;
@@ -342,8 +368,8 @@ export function initAppearance(applyLook, beforeOpen) {
   }
   function closeAppearance() {
     if (!looks.open) return;
+    reframe(false);
     looks.close();
-    delete root.dataset.picker;
     opener.setAttribute('aria-expanded', 'false');
     // Hovering a font previews it without changing the selected font.
     showFace(choice.font);

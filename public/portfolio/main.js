@@ -60,6 +60,15 @@ if (house) {
   setInterval(tick, 15000);
 }
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 600));
+// Warm just the two small contact sheets when there is intent to open the picker.
+function preparePicker() {
+  ready('styles/portraits');
+  ready('styles/scenery');
+  document.fonts?.load('1em Edition', 'Appearance').catch(() => {});
+}
+for (const event of ['pointerenter', 'pointerdown', 'focus']) {
+  $('#wardrobe').addEventListener(event, preparePicker, { once: true });
+}
 const petSheet = () => (skin() === 'dusk' ? 'boop' : skin() + 'pet');
 if (house) idle(() => { if (!illustrated()) ready(petSheet()); });
 const xy = ['0 0', '100% 0', '0 100%', '100% 100%'];
@@ -212,6 +221,7 @@ if (pet)
   };
 const cast = $('.cast');
 const projection = $('.projection');
+let previewExit;
 let hover,
   leaveTimer,
   touchTimer,
@@ -225,16 +235,26 @@ function releaseIcon() {
   hover.classList.remove('held');
   hover = null;
 }
-function endPreview() {
+function endPreview(immediate = false) {
   clearTimeout(leaveTimer);
   releaseIcon();
   if (projection?.firstElementChild) {
     freeze(projection.firstElementChild);
-    projection.replaceChildren();
+    if (quiet() || immediate === true || !onHome()) {
+      previewExit?.cancel();
+      projection.replaceChildren();
+    } else if (stage.classList.contains('preview')) {
+      previewExit = projection.animate({ opacity: [1, 0], translate: ['0', '0 5px'] }, {
+        duration: 170, easing: 'ease-out',
+      });
+      previewExit.onfinish = () => {
+        if (!stage.classList.contains('preview')) projection.replaceChildren();
+      };
+    }
   }
   stage?.classList.remove('preview');
 }
-function preview(a) {
+async function preview(a) {
   clearTimeout(leaveTimer);
   if (hover === a || modal.open) return;
   releaseIcon();
@@ -243,13 +263,22 @@ function preview(a) {
   a.classList.add('held');
   animateFrame(a.firstElementChild, key, true);
   if (onHome()) {
+    // Keep the last pose on screen until its replacement has decoded.
+    const file = illustrated() ? 'styles/' + root.dataset.art + '/' + key
+      : skin() === 'dusk' ? key : skin() + (key === 'writing' ? '1' : '0');
+    if (!quiet()) await ready(file);
+    if (a !== hover || !onHome() || modal.open) return;
+    previewExit?.cancel();
     // The same sprite stays mounted for the entire visit to the navigation.
     // Swapping its sheet preserves the entrance animation and keeps the portrait hidden.
     const large = projection.firstElementChild || document.createElement('span');
+    const change = large.parentNode && large.className !== 'still ' + key;
+    const previous = change && !quiet() && capture(large);
     large.className = 'still ' + key;
     if (!large.parentNode) projection.append(large);
     stage.classList.add('preview');
     animateFrame(large, key, true);
+    if (previous) dissolve(large, previous, 160);
   }
 }
 
@@ -312,6 +341,38 @@ if (house) {
   setTimeout(cue, 1200);
   setInterval(cue, 4900);
 }
+
+// Hold the outgoing image while the new one comes in. Capture the exact
+// sprite frame, including its crop, rather than reloading a whole scene.
+function capture(el) {
+  const { backgroundImage, backgroundPosition, backgroundSize, opacity } = getComputedStyle(el);
+  const frame = { backgroundImage, backgroundPosition, backgroundSize, opacity };
+  if (el.parentElement === projection) {
+    Object.assign(frame, {
+      left: el.offsetLeft + 'px', top: el.offsetTop + 'px',
+      width: el.offsetWidth + 'px', height: el.offsetHeight + 'px',
+    });
+  }
+  return frame;
+}
+function dissolve(el, previous, duration = 280) {
+  if (previous.backgroundImage === 'none') return;
+  const backdrop = el.classList.contains('scenery');
+  const old = document.createElement('span');
+  old.className = 'outgoing-art';
+  old.setAttribute('aria-hidden', 'true');
+  Object.assign(old.style, previous);
+  if (backdrop) {
+    // The landscape is opaque. Revealing it underneath keeps the sky lit.
+    el.prepend(old);
+  } else {
+    el.after(old);
+    el.animate({ opacity: [0, 1] }, { duration, easing: 'ease-out' });
+  }
+  const fade = old.animate({ opacity: [previous.opacity, 0] }, { duration, easing: 'ease-in-out' });
+  fade.onfinish = fade.oncancel = () => old.remove();
+}
+
 // Decode the requested artwork before swapping the stage. Older loads cannot
 // override a later selection, roll or reset.
 let requested = '';
@@ -334,23 +395,29 @@ async function applyLook({ style, theme }) {
   if (requested !== key) return;
 
   stopPet();
-  endPreview();
-  for (const a of nav) freeze(a.firstElementChild);
+  endPreview(true);
   const sceneChanged = skin() !== theme;
+  const changing = [];
+  if (!quiet()) {
+    if (onHome() && (sceneChanged || theme === 'dusk')) changing.push($('.scenery'));
+    if (root.dataset.art !== style || original) {
+      if (onHome()) changing.push($('.pair'));
+      changing.push(...nav.map(a => a.firstElementChild));
+    }
+  }
+  const before = changing.map(capture);
+  for (const a of nav) freeze(a.firstElementChild);
   root.dataset.art = style;
   root.dataset.skin = theme;
+  changing.forEach((el, i) => dissolve(el, before[i]));
   if (sceneChanged) {
     $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
     if ($('#inside .rail')) animateFrame($('#inside .rail'), 'rail', true);
     window.dispatchEvent(new Event('skin'));
   }
-  if (onHome() && !quiet()) {
-    for (const el of [$('.horizon'), $('.pair')])
-      el.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
-  }
 }
 const { cycle, closeAppearance } = initAppearance(applyLook, () => {
-  endPreview();
+  endPreview(true);
   stopPet();
 });
 
@@ -382,7 +449,7 @@ document.addEventListener('keydown', (e) => {
     cycle(e.key === 'ArrowRight' ? 1 : -1);
 });
 document.addEventListener('pointermove', (e) => {
-  if (!onHome() || quiet() || e.pointerType !== 'mouse') return;
+  if (!onHome() || quiet() || modal.open || e.pointerType !== 'mouse') return;
   house.style.setProperty('--shift', (e.clientX / innerWidth - 0.5) * -1.15 + '%');
 });
 function sky() {
@@ -401,7 +468,8 @@ function sky() {
     canvas.width = w * d;
     canvas.height = h * d;
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    stars = Array.from({ length: Math.min(210, 100 + w / 18) }, (_, i) => ({
+    // Store normalized positions once. Resizing the scene must not re-roll the sky.
+    stars ??= Array.from({ length: Math.min(210, 100 + w / 18) }, (_, i) => ({
       x: Math.random(),
       y: Math.random(),
       p: Math.random() * 6.28,
@@ -409,13 +477,13 @@ function sky() {
       s: 0.35 + Math.random() * 0.7,
       i,
     }));
-    draw(0);
+    draw(performance.now(), true);
   }
-  function draw(t) {
+  function draw(t, resized = false) {
     cancelAnimationFrame(raf);
     if (house.hidden || document.hidden || !w) return;
     if (!quiet()) raf = requestAnimationFrame(draw);
-    if (t && t - last < 33) return;
+    if (!resized && t - last < 33) return;
     last = t;
     ctx.clearRect(0, 0, w, h);
     const theme = skin(),

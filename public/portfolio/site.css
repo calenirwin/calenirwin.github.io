@@ -93,6 +93,12 @@ html {
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
 }
+html, #home, .horizon {
+  transition: background-color 340ms ease;
+}
+#signature, .callout, .signature-link, .colophon {
+  transition: color 260ms ease;
+}
 body,
 h1,
 h2,
@@ -501,7 +507,9 @@ html:not([data-skin='dusk']) .still:is(.work, .rail) {
 }
 .scenery {
   position: absolute;
-  inset: -1%;
+  inset: auto -1% -1%;
+  height: 102%;
+  transform-origin: center bottom;
   background-image: var(--land);
   background-position: center bottom;
   background-repeat: no-repeat;
@@ -545,6 +553,12 @@ html:not([data-skin='dusk']) .still:is(.work, .rail) {
 .pair {
   background: var(--portrait) center bottom/contain no-repeat;
 }
+.outgoing-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
 .duo {
   border-radius: 50% 50% 12% 12%;
   transition: opacity 0.18s;
@@ -563,7 +577,7 @@ html:not([data-skin='dusk']) .still:is(.work, .rail) {
 }
 .projection .still {
   width: 100%;
-  animation: appear 0.32s var(--ease) both;
+  animation: appear 0.25s var(--ease);
 }
 .projection .rail,
 .projection .work {
@@ -578,7 +592,7 @@ html:not([data-skin='dusk']) .projection .still {
 @keyframes appear {
   from {
     opacity: 0;
-    translate: 0 12px;
+    translate: 0 7px;
   }
   to {
     opacity: 1;
@@ -661,8 +675,8 @@ html:not([data-skin='dusk']) .projection .still {
     bottom: calc(var(--base) + 4dvh);
   }
   .scenery {
-    background-size: 100% min(60vw, 100%);
-    mask-image: linear-gradient(to top, black 0, black 40vw, transparent 60vw);
+    height: min(60vw, 102%);
+    mask-image: linear-gradient(transparent, black 33%);
   }
 }
 @media (max-width: 760px) and (orientation: portrait) {
@@ -700,8 +714,7 @@ html:not([data-skin='dusk']) .projection .still {
     bottom: calc(var(--base) + 3.1dvh);
   }
   .scenery {
-    background-size: 100% 79vw;
-    mask-image: linear-gradient(to top, black 0, black 54vw, transparent 78vw);
+    height: min(79vw, 102%);
   }
   .tools {
     gap: 10px;

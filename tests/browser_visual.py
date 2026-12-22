@@ -40,11 +40,41 @@ def check_art(locator, file, position=None):
         assert offsets == position.split(), result
 
 
+def check_picker_motion(page):
+    """Sample both directions in the same frame as each layout change."""
+    for trigger in ("#wardrobe", "#looks .dismiss"):
+        result = page.evaluate(
+            """async trigger => {
+                const panel = document.querySelector('#looks');
+                const pet = document.querySelector('#pet');
+                const start = pet.getBoundingClientRect();
+                document.querySelector(trigger).click();
+                const first = pet.getBoundingClientRect();
+                const shift = pet.getAnimations().find(a =>
+                    a.effect.getKeyframes().some(k => k.transform));
+                const drawer = panel.getAnimations().find(a => a.transitionProperty === 'transform');
+                const direction = getComputedStyle(panel).flexDirection;
+                if (!shift || !drawer) return {missing: true};
+                const jump = Math.hypot(start.x - first.x, start.y - first.y);
+                const sameSpeed = shift.effect.getTiming().duration === drawer.effect.getTiming().duration;
+                await Promise.all([shift.finished, drawer.finished]);
+                const end = pet.getBoundingClientRect();
+                return {jump, sameSpeed, direction, travel: Math.hypot(start.x - end.x, start.y - end.y)};
+            }""",
+            trigger,
+        )
+        assert not result.get("missing"), result
+        assert result["jump"] < 1 and result["travel"] > 20, result
+        assert result["sameSpeed"] and result["direction"] == "column", result
+    assert page.locator("#wardrobe").evaluate("(e) => e === document.activeElement")
+
+
 def check_appearance(page, width):
     """Exercise the same picker at desktop and phone sizes, then restore defaults."""
     panel = page.locator("#looks")
     open_picker = page.get_by_role("button", name="Appearance", exact=True)
     open_picker.click()
+    assert not page.locator("#pet").evaluate("(el) => el.getAnimations().length")
     assert panel.locator('[data-axis="style"]').count() == 11
     assert panel.locator('[data-axis="font"]').count() == 18
     assert panel.locator('.theme .option-label').all_text_contents() == [
@@ -160,6 +190,8 @@ with sync_playwright() as p:
         page.keyboard.press("Tab")
         page.keyboard.press("Enter")
         assert page.locator("#main").evaluate("(e)=>e===document.activeElement")
+        if w in (390, 1440):
+            check_picker_motion(page)
         page.emulate_media(reduced_motion="reduce")
         pet.click()
         assert page.locator("#pet .pair").is_visible()
