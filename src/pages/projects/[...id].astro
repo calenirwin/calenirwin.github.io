@@ -1,21 +1,25 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ProjectCover from '../../components/ProjectCover.astro';
+import ProjectDetails from '../../components/ProjectDetails.astro';
 import ProjectPreview from '../../components/ProjectPreview.astro';
-import { publishedProjects } from '../../lib/content';
-export async function getStaticPaths() { return (await publishedProjects()).map(project => ({ params: { id: project.id }, props: { project } })); }
+import { publishedProjects, visibleCovers } from '../../lib/content';
+export async function getStaticPaths() {
+  return (await publishedProjects()).map(project => ({ params: { id: project.id }, props: { project } }));
+}
 const { project } = Astro.props;
 const { Content } = await render(project);
+const book = (await visibleCovers()).find(b => b.project === project.id);
 ---
 <Base title={project.data.title} description={project.data.description}>
-  <article class="reading page-section project-page">
-    <a class="back" href="/projects/">All projects</a>
-    <header class="article-header"><h1>{project.data.title}</h1></header>
-    <ProjectPreview project={project} />
-    <div class="project-links">
-      {project.data.demo && <a class="link" href={project.data.demo}>Open project</a>}
-      {project.data.github && <a class="link" href={project.data.github}>Source code</a>}
-    </div>
-    <div class="prose"><Content /></div>
-  </article>
+  <div class="project-open">
+    <a class="back project-back" href="/projects/"><span aria-hidden="true">←</span> All projects</a>
+    {book ? <div class="bigbook"><ProjectCover book={book} /></div> : <ProjectPreview project={project} />}
+    <article>
+      <h1>{project.data.title}</h1>
+      <ProjectDetails book={book ?? { ...project.data, body: project.data.description }} />
+      {project.body?.trim() && <div class="prose"><Content /></div>}
+    </article>
+  </div>
 </Base>

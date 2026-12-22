@@ -1,11 +1,15 @@
 ---
 import Arrow from './Arrow.astro';
-import type { CollectionEntry } from 'astro:content';
-interface Props { project: CollectionEntry<'projects'>; }
-const { project } = Astro.props;
+import type { Book } from '../lib/content';
+interface Props { book: Pick<Book, 'body' | 'status' | 'demo' | 'github'>; }
+const { book } = Astro.props;
 ---
-{project.data.description && <p class="project-description">{project.data.description}</p>}
-<div class="project-links">
-  {project.data.demo && <a class="project-primary" href={project.data.demo}>Open project <Arrow /></a>}
-  {project.data.github && <a href={project.data.github}>Source code <Arrow /></a>}
+<div class="project-summary">
+  {book.body && <p>{book.body}</p>}
+  {book.demo || book.github ? (
+    <div class="project-links">
+      {book.demo && <a class="link" href={book.demo}>{book.status === 'Prototype' ? 'Play prototype' : 'Open project'} <Arrow /></a>}
+      {book.github && <a class="link" href={book.github}>Source code <Arrow /></a>}
+    </div>
+  ) : book.status && <p class="project-status">{book.status}</p>}
 </div>

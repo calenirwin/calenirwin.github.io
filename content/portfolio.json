@@ -4,25 +4,20 @@
       "id": "dumb-gull",
       "published": true,
       "name": "Dumb Gull",
-      "body": "A second-hand market for half-finished ideas. A promising repository goes quiet, or someone describes the same problem for the third time. What would it take to pick up where they left off?",
-      "meta": "The Daily Catch",
-      "end": "A short edition pairs a find with the evidence behind it and one small experiment worth trying."
+      "body": "A marketplace for unfinished software projects and ideas.",
+      "status": "Coming soon"
     },
     {
       "id": "hnef",
       "published": true,
-      "name": "Hnefatafl",
-      "body": "One side has to get a king out. The other has to trap him. Tindur Sigurdason and I built a reinforcement learning project around that imbalance at Queen’s in 2021.",
-      "meta": "Two boards",
-      "end": "A compact 5 × 5 game makes it easy to compare moves. An experimental 11 × 11 version adds the Copenhagen rules."
+      "project": "hnefatafl"
     },
     {
       "id": "pellinore",
       "published": true,
       "name": "Pellinore",
-      "body": "I’m developing Pellinore as a consulting practice for engineering teams. I want to help teams decide where AI could save time and how to measure its effect on the quality of their work.",
-      "meta": "A first engagement",
-      "end": "Pick a decision, build a small prototype and compare it with the current process. Where did it save time? Which errors did the reviewer still have to catch?"
+      "body": "Technology consulting for small businesses and entrepreneurs deciding which new tools to adopt and how to use them.",
+      "status": "Coming soon"
     }
   ],
   "stops": [

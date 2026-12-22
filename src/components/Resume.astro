@@ -1,0 +1,28 @@
+---
+import { getEntry, render } from 'astro:content';
+import site from '../../content/settings.json';
+
+interface Props { interactive?: boolean }
+const { interactive = false } = Astro.props;
+const cv = (await getEntry('pages', 'cv'))!;
+const { Content } = await render(cv);
+const download = cv.data.download;
+---
+<section id="cv" class="about-cv" aria-label="Resume">
+  <div class="cv-head">
+    {!interactive && <p class="kicker chapter-title">Resume</p>}
+    <p class="print-name">{site.name}</p>
+    <p class="role">{site.role}</p>
+    <p class="print-contact">
+      <a href="https://calenirwin.com/">calenirwin.com</a>
+      <a href={site.linkedin}>LinkedIn</a>
+      <a href={site.github}>GitHub</a>
+    </p>
+    <div class="cvlinks">
+      {download.startsWith('/files/') && <a class="link" href={download}>PDF</a>}
+      {interactive && <button class="link" id="print">Print</button>}
+      <a class="link" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    </div>
+  </div>
+  <article class="prose"><Content /></article>
+</section>
