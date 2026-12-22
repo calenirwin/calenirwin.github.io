@@ -172,24 +172,29 @@
 
 :root {
   --drawer: clamp(424px, min(36vw, 58dvh), 520px);
+  --picker-inset: clamp(10px, 1.65dvh, 22px);
   --speed: cubic-bezier(0.2, 0.76, 0.2, 1);
   --picker-gap: clamp(11px, 2.45dvh, 32px);
 }
 #looks {
   position: fixed;
-  inset: 0 0 0 auto;
-  max-height: none;
+  inset: var(--picker-inset) var(--picker-inset) var(--picker-inset) auto;
+  max-height: calc(100dvh - 2 * var(--picker-inset));
   max-width: none;
   width: var(--drawer);
-  height: 100vh;
-  height: 100dvh;
-  margin: 0;
+  height: fit-content;
+  margin: auto 0;
+  overflow: hidden;
+  border-radius: 28px;
   padding: 0;
   box-sizing: border-box;
   border: 0;
   background: linear-gradient(150deg, #152a40, #0d1d2f 56%, #0e2032);
   color: #f6f4ed;
-  box-shadow: -12px 0 62px #02081440;
+  box-shadow:
+    0 0 0 1px #c5def333,
+    0 18px 54px #02081455,
+    0 4px 12px #02081424;
   z-index: 6;
   text-align: left;
   font:
@@ -261,7 +266,8 @@
   color: var(--dim);
   width: 44px;
   height: 44px;
-  margin-right: -10px;
+  margin-right: -6px;
+  background: #ffffff08;
   border-radius: 50%;
 }
 #looks .dismiss:hover {
@@ -271,7 +277,8 @@
 #looks .looks-scroll {
   padding: var(--picker-gap) var(--pad) 12px;
   overflow: auto;
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -326,7 +333,7 @@
   width: 100%;
   height: var(--cell);
   position: relative;
-  border-radius: 10px;
+  border-radius: 13px;
   display: block;
   background: #1a324e;
   isolation: isolate;
@@ -365,8 +372,7 @@
   opacity: 0.78;
 }
 #looks .themes .tile {
-  height: clamp(44px, 5.75dvh, 60px);
-  border-radius: 8px;
+  border-radius: 11px;
 }
 #looks .tick {
   display: none;
@@ -411,33 +417,24 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: clamp(14px, 1.75vw, 28px);
-  padding: clamp(10px, 1.75dvh, 21px) var(--pad)
-    max(env(safe-area-inset-bottom), clamp(16px, 2.65dvh, 33px));
-  color: var(--pale);
-  font-size: clamp(15px, 1.1vw, 17px);
+  gap: 14px;
+  padding: 0 var(--pad) 10px;
 }
-#looks .looks-actions button {
-  display: flex;
-  gap: 8px;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  letter-spacing: -0.012em;
+#looks .looks-actions::before,
+#looks .looks-actions::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #bdd8f222;
 }
 #looks #reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--dim);
-  margin-right: auto;
-  font-weight: 460;
-}
-#looks #done {
-  background: var(--accent);
-  color: #112435;
-  padding: 0 clamp(25px, 2.2vw, 38px);
-  height: clamp(44px, 5.65dvh, 55px);
-  font-weight: 660;
-  border-radius: 99px;
 }
 #looks button:active {
   transform: scale(0.97);
@@ -460,9 +457,6 @@
   #looks #reset:hover {
     color: white;
   }
-  #looks #done:hover {
-    background: #ffebbd;
-  }
 }
 @media (min-width: 901px) and (max-height: 825px) {
   :root {
@@ -479,10 +473,6 @@
   #looks .looks-head {
     padding-top: 14px;
   }
-  #looks .looks-actions {
-    padding-top: 7px;
-    padding-bottom: 16px;
-  }
   #looks .looks-scroll h3 {
     margin-bottom: 8px;
   }
@@ -498,6 +488,7 @@
 @media (max-width: 900px) and (orientation: landscape) {
   :root {
     --drawer: clamp(325px, 46vw, 400px);
+    --picker-inset: 8px;
   }
   #looks {
     --pad: 16px;
@@ -510,31 +501,32 @@
   #looks .looks-head {
     padding-top: 8px;
   }
-  #looks .looks-actions {
-    padding-block: 7px;
-  }
 }
 @media (max-width: 900px) and (orientation: portrait) {
   :root {
     --sheet-height: clamp(55dvh, calc(320px + 24dvh), 65dvh);
+    --picker-inset: 8px;
     --drawer: 100%;
   }
   #looks {
-    inset: auto 0 0;
-    width: 100%;
-    height: var(--sheet-height);
-    --pad: clamp(16px, 5vw, 52px);
+    inset: auto var(--picker-inset) max(var(--picker-inset), env(safe-area-inset-bottom));
+    width: auto;
+    margin: 0;
+    height: calc(var(--sheet-height) - max(var(--picker-inset), env(safe-area-inset-bottom)));
+    --pad: clamp(11px, calc(5vw - 6px), 46px);
     --cell: clamp(46px, min(8.65dvh, 17.7vw), 93px);
     --unit: 14px;
-    box-shadow: 0 -10px 36px #02101a3b;
-    border-radius: 23px 23px 0 0;
+    border-radius: 24px;
     background: linear-gradient(140deg, #13283e, #0e1e2f);
   }
   #looks .looks-head {
-    padding: 8px var(--pad) 2px;
+    padding: 10px var(--pad) 2px;
   }
   #looks h2 {
     font-size: 27px;
+  }
+  #looks .looks-actions {
+    padding-bottom: 4px;
   }
   #looks .looks-tabs {
     display: flex;
@@ -587,17 +579,6 @@
   #looks .themes .tile {
     height: clamp(55px, 11dvh, 120px);
   }
-  #looks .looks-actions {
-    padding: 8px var(--pad) max(12px, env(safe-area-inset-bottom));
-    gap: clamp(11px, 4.1vw, 26px);
-    font-size: 15px;
-  }
-  #looks .looks-actions button {
-    gap: 6px;
-  }
-  #looks .looks-actions #done {
-    padding-inline: 25px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #looks[open],
@@ -648,20 +629,13 @@
   #looks .styles .looks-option {
     gap: 3px;
   }
-  #looks .looks-actions {
-    padding-top: 6px;
-    padding-bottom: max(9px, env(safe-area-inset-bottom));
-  }
 }
 @media (max-width: 370px) and (orientation: portrait) {
   #looks {
-    --pad: 13px;
+    --pad: 11px;
   }
   #looks .style[data-value='champion'] > span:last-child {
     font-stretch: 88%;
-  }
-  #looks .looks-actions {
-    gap: 14px;
   }
 }
 
@@ -811,12 +785,6 @@
   right: 2px;
   top: 2px;
 }
-#looks .looks-actions {
-  justify-content: space-between;
-}
-#looks .looks-actions #done {
-  min-width: 120px;
-}
 @media (min-width: 901px) and (max-height: 825px) {
   #looks .theme-head {
     margin-bottom: 8px;
@@ -888,9 +856,6 @@
   #looks .feature .option-label,
   #looks .outfit-count {
     white-space: nowrap;
-  }
-  #looks .looks-actions #done {
-    min-width: 106px;
   }
 }
 @media (max-width: 900px) and (orientation: portrait) and (max-height: 770px) {
@@ -1014,8 +979,9 @@
   grid-template-columns: 50px 1fr 50px;
   gap: 8px;
   padding: 0 12px;
-  border-radius: 14px;
-  background: #1a3046;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px #c5dcf414;
+  background: linear-gradient(120deg, #1d354d, #172d42);
 }
 #looks #prev-font,
 #looks #next-font {
@@ -1353,7 +1319,7 @@ html:not([data-art='sculpt']) .callout {
 [data-page='home'][data-picker='open'] #portfolio {
   container-type: size;
   position: relative;
-  width: calc(100% - var(--drawer));
+  width: calc(100% - var(--drawer) - var(--picker-inset));
   height: 100dvh;
   overflow: hidden;
 }
@@ -1458,6 +1424,9 @@ html:not([data-art='sculpt']) .callout {
     --title: min(15cqw, 20cqh);
     --foot: 2.3cqh;
     --actor: min(62cqw, calc(100cqh - var(--base) - var(--bar) - 6cqh));
+  }
+  [data-picker='open'] #home .signature {
+    bottom: var(--foot);
   }
   [data-picker='open'] #home .colophon {
     display: none;

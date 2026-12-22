@@ -12,8 +12,7 @@ const find = (axis, id) => options[axis].find((item) => item.id === id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function initAppearance(applyLook, beforeOpen) {
-  let current = { style: root.dataset.art, theme: root.dataset.skin, font: root.dataset.type };
-  let choice = { ...current };
+  const choice = { style: root.dataset.art, theme: root.dataset.skin, font: root.dataset.type };
   let activeTab = 'style';
   let built = false;
 
@@ -159,7 +158,8 @@ export function initAppearance(applyLook, beforeOpen) {
     ].join(', ');
   }
 
-  function sync() {
+  function sync({ save = true } = {}) {
+    if (save) saveSelection();
     $$('#looks [data-axis]').forEach((b) =>
       b.setAttribute('aria-pressed', String(choice[b.dataset.axis] === b.dataset.value)),
     );
@@ -303,19 +303,17 @@ export function initAppearance(applyLook, beforeOpen) {
     $$('#looks [data-part]').forEach((b) => (b.onclick = () => pickGroup(b.dataset.part)));
     $('#roll').onclick = (e) => roll(e.currentTarget);
     $('#reset').onclick = () => {
-      choice = { ...defaults };
+      Object.assign(choice, defaults);
       sync();
       if (looks.classList.contains('font-view') || (phone.matches && activeTab === 'font')) revealFont();
     };
-    $('#looks .dismiss').onclick = () => finishPicking(false);
-    $('#done').onclick = () => finishPicking(true);
+    $('#looks .dismiss').onclick = closeAppearance;
   }
   function saveSelection() {
-    current = { ...choice };
     try {
-      localStorage.setItem('ci:skin', current.theme);
-      localStorage.setItem('ci:art', current.style);
-      localStorage.setItem('ci:type', current.font);
+      localStorage.setItem('ci:skin', choice.theme);
+      localStorage.setItem('ci:art', choice.style);
+      localStorage.setItem('ci:type', choice.font);
     } catch {
       /* Keep the selection in memory if persistence is unavailable. */
     }
@@ -333,31 +331,28 @@ export function initAppearance(applyLook, beforeOpen) {
       setupType();
       built = true;
     }
-    choice = { ...current };
     fontView(false, false);
     pickGroup('style');
-    sync();
+    sync({ save: false });
     root.dataset.picker = 'open';
     opener.setAttribute('aria-expanded', 'true');
     looks.showModal();
     $('.looks-scroll').scrollTop = 0;
     $('#looks-title').focus({ preventScroll: true });
   }
-  function finishPicking(apply) {
+  function closeAppearance() {
     if (!looks.open) return;
-    if (apply) saveSelection();
-    else choice = { ...current };
     looks.close();
     delete root.dataset.picker;
     opener.setAttribute('aria-expanded', 'false');
-    showFace(current.font);
-    applyLook(current);
+    // Hovering a font previews it without changing the selected font.
+    showFace(choice.font);
     opener.focus({ preventScroll: true });
   }
   function cycle(dir) {
     if (looks.open) return;
-    const index = themes.findIndex((t) => t.id === current.theme);
-    choice = { ...current, theme: themes[(index + dir + themes.length) % themes.length].id };
+    const index = themes.findIndex((t) => t.id === choice.theme);
+    choice.theme = themes[(index + dir + themes.length) % themes.length].id;
     saveSelection();
     applyLook(choice);
   }
@@ -365,13 +360,13 @@ export function initAppearance(applyLook, beforeOpen) {
   looks.addEventListener('cancel', (e) => {
     e.preventDefault();
     if (looks.classList.contains('font-view')) fontView(false);
-    else finishPicking(false);
+    else closeAppearance();
   });
   looks.addEventListener('click', (e) => {
     if (e.target !== looks) return;
     const r = looks.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-      finishPicking(false);
+      closeAppearance();
   });
   looks.addEventListener('keydown', (e) => {
     if (e.key.toLowerCase() === 'r' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -379,6 +374,6 @@ export function initAppearance(applyLook, beforeOpen) {
       $('#roll').click();
     }
   });
-  showFace(current.font);
-  return { cycle, cancelAppearance: () => finishPicking(false) };
+  showFace(choice.font);
+  return { cycle, closeAppearance };
 }

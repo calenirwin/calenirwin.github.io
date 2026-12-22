@@ -313,7 +313,7 @@ if (house) {
   setInterval(cue, 4900);
 }
 // Decode the requested artwork before swapping the stage. Older loads cannot
-// override a later roll, reset, or cancelled preview.
+// override a later selection, roll or reset.
 let requested = '';
 async function applyLook({ style, theme }) {
   const key = style + ':' + theme;
@@ -349,7 +349,7 @@ async function applyLook({ style, theme }) {
       el.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
   }
 }
-const { cycle, cancelAppearance } = initAppearance(applyLook, () => {
+const { cycle, closeAppearance } = initAppearance(applyLook, () => {
   endPreview();
   stopPet();
 });
@@ -476,7 +476,7 @@ function route() {
   dispose = null;
   endPreview();
   stopPet();
-  if (modal.open) cancelAppearance();
+  if (modal.open) closeAppearance();
   root.dataset.page = p;
   house.hidden = p !== 'home';
   const inside = $('#inside');
