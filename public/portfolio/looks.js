@@ -1,6 +1,4 @@
 // The same names, settings and lettering are used across the homepage and permanent URLs.
-import { reframe } from './picker-motion.js';
-
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 const root = document.documentElement;
@@ -62,10 +60,12 @@ export function initAppearance(applyLook, beforeOpen) {
     if (!first) reveal(el.firstElementChild, '0 4px', 180);
   }
   function showFace(id) {
-    lettering($('#signature .big-footer-name'), find('font', id));
+    const face = find('font', id);
+    lettering($('#signature .big-footer-name'), face);
+    if (built) lettering($('#font-proof'), face);
     root.dataset.type = id;
   }
-  // Single font list, shared between the large drawer and the phone tab.
+  // The gallery and the phone tab share a single font list.
   function fontButton(b, face) {
     b.setAttribute('aria-label', face.name);
     b.innerHTML =
@@ -76,7 +76,7 @@ export function initAppearance(applyLook, beforeOpen) {
       '<svg class="chosen" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3.5 10.2 8 14.6 16.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     b.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'mouse' && !e.buttons && (e.movementX || e.movementY) && looks.open)
-        showFace(face.id);
+        lettering($('#font-proof'), face);
     });
   }
   function revealFont() {
@@ -87,18 +87,14 @@ export function initAppearance(applyLook, beforeOpen) {
   }
   function syncFonts() {
     const face = find('font', choice.font);
-    const proof = $('#font-proof');
-    if (proof.dataset.face !== choice.font) {
-      lettering(proof, face);
-      $('#face-name').textContent = face.name;
-      $('#current-font').setAttribute('aria-label', face.name + ', browse fonts');
-    }
+    $('#face-name').textContent = face.name;
+    $('#current-font').setAttribute('aria-label', face.name + ', browse fonts');
     showFace(choice.font);
   }
   let returnToFont = 'all-fonts';
   function fontView(full, returnFocus = true) {
     const scroller = $('.looks-scroll');
-    if (full) looks.style.setProperty('--pane-height', looks.offsetHeight + 'px');
+    if (full) looks.style.setProperty('--pane-height', getComputedStyle(looks).height);
     else looks.style.removeProperty('--pane-height');
     looks.classList.toggle('font-view', full);
     $('#all-fonts').setAttribute('aria-expanded', String(full));
@@ -360,7 +356,8 @@ export function initAppearance(applyLook, beforeOpen) {
     fontView(false, false);
     pickGroup('style');
     sync({ save: false });
-    reframe(true);
+    // Preserve the existing scrollbar space on long pages during scroll lock.
+    if (innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
     opener.setAttribute('aria-expanded', 'true');
     looks.showModal();
     $('.looks-scroll').scrollTop = 0;
@@ -368,8 +365,8 @@ export function initAppearance(applyLook, beforeOpen) {
   }
   function closeAppearance() {
     if (!looks.open) return;
-    reframe(false);
     looks.close();
+    root.style.removeProperty('scrollbar-gutter');
     opener.setAttribute('aria-expanded', 'false');
     // Hovering a font previews it without changing the selected font.
     showFace(choice.font);

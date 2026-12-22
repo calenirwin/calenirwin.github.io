@@ -41,31 +41,38 @@ def check_art(locator, file, position=None):
 
 
 def check_picker_motion(page):
-    """Sample both directions in the same frame as each layout change."""
+    """Only the centred modal should move, in either direction."""
     for trigger in ("#wardrobe", "#looks .dismiss"):
         result = page.evaluate(
             """async trigger => {
                 const panel = document.querySelector('#looks');
-                const pet = document.querySelector('#pet');
-                const start = pet.getBoundingClientRect();
+                const stage = ['#pet', '#signature', '.horizon', '#mast .cast', '#wardrobe'];
+                const frame = () => stage.flatMap(selector => {
+                    const r = document.querySelector(selector).getBoundingClientRect();
+                    return [r.x, r.y, r.width, r.height];
+                });
+                const start = frame();
                 document.querySelector(trigger).click();
-                const first = pet.getBoundingClientRect();
-                const shift = pet.getAnimations().find(a =>
-                    a.effect.getKeyframes().some(k => k.transform));
-                const drawer = panel.getAnimations().find(a => a.transitionProperty === 'transform');
-                const direction = getComputedStyle(panel).flexDirection;
-                if (!shift || !drawer) return {missing: true};
-                const jump = Math.hypot(start.x - first.x, start.y - first.y);
-                const sameSpeed = shift.effect.getTiming().duration === drawer.effect.getTiming().duration;
-                await Promise.all([shift.finished, drawer.finished]);
-                const end = pet.getBoundingClientRect();
-                return {jump, sameSpeed, direction, travel: Math.hypot(start.x - end.x, start.y - end.y)};
+                const pop = panel.getAnimations().find(a => a.transitionProperty === 'transform');
+                if (!pop) return {missing: trigger};
+                let movement = 0, offset = 0;
+                const sample = () => {
+                    movement = Math.max(movement, ...frame().map((v, i) => Math.abs(v - start[i])));
+                    const r = panel.getBoundingClientRect();
+                    if (r.width) offset = Math.max(offset, Math.abs(r.x + (r.width - innerWidth) / 2),
+                        Math.abs(r.y + (r.height - innerHeight) / 2));
+                };
+                while (pop.playState === 'running') {
+                    sample();
+                    await new Promise(requestAnimationFrame);
+                }
+                sample();
+                return {movement, offset};
             }""",
             trigger,
         )
         assert not result.get("missing"), result
-        assert result["jump"] < 1 and result["travel"] > 20, result
-        assert result["sameSpeed"] and result["direction"] == "column", result
+        assert result["movement"] < 0.5 and result["offset"] < 1, result
     assert page.locator("#wardrobe").evaluate("(e) => e === document.activeElement")
 
 
@@ -83,7 +90,8 @@ def check_appearance(page, width):
     assert "5 outfits" in panel.locator(".feature").inner_text()
     assert panel.locator("#done").count() == 0
     assert panel.evaluate("(el) => parseFloat(getComputedStyle(el).borderBottomRightRadius) > 0")
-    assert page.locator("#signature").bounding_box()["y"] < 844
+    assert panel.evaluate("el => el.matches(':modal') && !el.getAnimations().length")
+    assert panel.locator(".look-preview #font-proof svg").is_visible()
     panel.screenshot(path=str(OUT / f"appearance-{width}.png"))
     panel.locator('[data-value="duelist"]').click()
     if width < 900:
@@ -98,6 +106,12 @@ def check_appearance(page, width):
         panel.locator("#all-fonts").click()
     panel.locator('[data-value="arcade"]').click()
     page.locator('html[data-art="duelist"][data-skin="coast"][data-type="arcade"] #signature svg').wait_for()
+    panel.locator('#font-proof[data-face="arcade"] svg').wait_for()
+    assert page.evaluate("""() => {
+        const image = s => getComputedStyle(document.querySelector(s)).backgroundImage;
+        return image('.look-pair') === image('#pet .pair') &&
+            image('.look-land') === image('#home .scenery');
+    }""")
     page.mouse.click(4, 4)
     panel.wait_for(state="hidden")
     page.reload()

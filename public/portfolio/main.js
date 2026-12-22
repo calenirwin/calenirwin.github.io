@@ -357,7 +357,7 @@ function capture(el) {
 }
 function dissolve(el, previous, duration = 280) {
   if (previous.backgroundImage === 'none') return;
-  const backdrop = el.classList.contains('scenery');
+  const backdrop = el.matches('.scenery, .look-land');
   const old = document.createElement('span');
   old.className = 'outgoing-art';
   old.setAttribute('aria-hidden', 'true');
@@ -390,7 +390,7 @@ async function applyLook({ style, theme }) {
     ? (theme === 'dusk' ? ['atlas', 'work', 'writing'] : [theme + '0', theme + '1']).map(k => 'nav/' + k)
     : [base + 'nav'];
 
-  if (onHome()) icons.push(portrait, landscape);
+  if (onHome() || modal.open) icons.push(portrait, landscape);
   await Promise.all(icons.map(ready));
   if (requested !== key) return;
 
@@ -399,9 +399,13 @@ async function applyLook({ style, theme }) {
   const sceneChanged = skin() !== theme;
   const changing = [];
   if (!quiet()) {
-    if (onHome() && (sceneChanged || theme === 'dusk')) changing.push($('.scenery'));
+    if (sceneChanged || theme === 'dusk') {
+      if (onHome()) changing.push($('.scenery'));
+      if (modal.open) changing.push($('.look-land'));
+    }
     if (root.dataset.art !== style || original) {
       if (onHome()) changing.push($('.pair'));
+      if (modal.open) changing.push($('.look-pair'));
       changing.push(...nav.map(a => a.firstElementChild));
     }
   }
