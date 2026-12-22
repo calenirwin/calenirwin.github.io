@@ -12,16 +12,16 @@ Product-minded AI developer working on safe autonomous rail systems and enterpri
 
 ### Hitachi Rail
 
-*Senior AI Developer · Toronto, Ontario*
+*Senior AI Developer, Team Lead · Toronto, Ontario · 2022 to present*
 
-Core contributor to the advanced algorithms team, a fast-paced research team working on train autonomy.
+Team lead and core contributor on the advanced algorithms team, a fast-paced research team working on train autonomy.
 
 - Work on design, implementation, testing, research and formal reporting to de-risk novel technology.
-- Co-authored a patent.
+- Co-inventor on a US patent application, [System of and Method for Designing Reflector Array for Vehicle Localization](https://patents.justia.com/patent/20260188912) (US 2026/0188912, published July 2026).
 - Take part in hardware and software integration and field testing, including sensor nodes, calibration and diagnostics.
 - Work on data collection systems and real-time software, including time synchronization, buffering and message handling.
 - Carry out exploratory data analysis, complex data analysis and modelling.
-- Act as scrum master for the team, leading daily stand-ups, agile meetings and sprint reviews.
+- Lead the team as scrum master, running daily stand-ups, agile meetings and sprint reviews.
 - Created the curriculum for generative AI fundamentals training and delivered it across all departments.
 - Present a regular series on the current state of AI to the internal AI community.
 
@@ -42,7 +42,7 @@ Core contributor to the advanced algorithms team, a fast-paced research team wor
 
 ### Queen’s University
 
-*MSc, Computer Science · Kingston, Ontario · Started 2020*
+*MSc, Computer Science · Kingston, Ontario · 2020 to 2023*
 
 - Studied AI in the Big Data Analytics and Management (BAM) Lab, with courses in neural networks, computer vision and reinforcement learning.
 - Master’s project: an academic collaboration with Hitachi Rail, supported by a Mitacs scholarship, on anomaly detection in time series sensor data from an autonomy platform.
@@ -51,7 +51,7 @@ Core contributor to the advanced algorithms team, a fast-paced research team wor
 
 ### Trent University
 
-*Honours BSc, Computer Science · Peterborough, Ontario*
+*Honours BSc, Computer Science · Peterborough, Ontario · 2017 to 2020*
 
 - Specialization in AI and data analysis.
 - Courses in data mining, software design and databases.

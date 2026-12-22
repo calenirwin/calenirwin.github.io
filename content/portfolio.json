@@ -39,7 +39,7 @@
       "key": "queens",
       "city": "Kingston",
       "label": "Queen’s",
-      "site": "Queen’s University",
+      "site": "Queen’s University, 2020 to 2023",
       "loc": "Ontario",
       "desc": "I started my master’s at Queen’s in 2020, in the BAM Lab (Big Data Analytics and Management). I took courses on neural networks, computer vision and reinforcement learning, and I really loved it. Tindur Sigurdason and I built a version of Hnefatafl for the reinforcement learning one.\n\nI wanted to specialize in something to do with transportation, so I reached out to various companies and made a connection at Hitachi Rail. They were working on autonomous trains, which lined up with my interest in self-driving cars, and rail was a domain I didn’t know much about.\n\nThat became an academic collaboration, supported by a Mitacs scholarship. My master’s project was on finding anomalies in the sensor data from their autonomy platform. I used clustering to group and score patterns in the data, and an LSTM autoencoder to pick out what didn’t fit.",
       "alt": "Reading outside a limestone building in Kingston."
@@ -57,7 +57,7 @@
       "key": "trent",
       "city": "Peterborough",
       "label": "Trent",
-      "site": "Trent University",
+      "site": "Trent University, 2017 to 2020",
       "loc": "Ontario",
       "desc": "I moved back to Ontario to study computer science at Trent. I was interested in software engineering at first, so I took courses on software design and databases.\n\nThen I took a data mining course and learned how powerful it can be to understand the patterns in data. It unlocked a world I was completely unfamiliar with. I took all of the courses I could after that, and by fourth year I was a TA for undergraduate courses and a graduate one.",
       "alt": "Crossing the river at Trent with a backpack."
