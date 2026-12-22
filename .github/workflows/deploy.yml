@@ -13,12 +13,23 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_WEB_ANALYTICS_TOKEN }}
+      PUBLIC_PORTFOLIO_EVENTS: ${{ vars.PUBLIC_PORTFOLIO_EVENTS || 'true' }}
+      PUBLIC_CF_WEB_ANALYTICS_ENABLED: ${{ vars.PUBLIC_CF_WEB_ANALYTICS_ENABLED || 'true' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
+      # Use the standing scoped deploy credential, only in this setup step.
+      # The idempotent helper creates at most one manual site for this domain.
+      - name: Configure portfolio Web Analytics
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash scripts/configure-rum-ci.sh --apply
       - run: npm ci
       - run: npm run type-check
       # Real feed items for Breadcrumbs, baked into the static pages; never fails the build.

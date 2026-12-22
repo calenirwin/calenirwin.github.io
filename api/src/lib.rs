@@ -8,6 +8,7 @@
 use worker::*;
 
 mod access;
+mod analytics;
 mod bulletin;
 mod breadcrumbs;
 mod chat;
@@ -20,6 +21,7 @@ fn start() {
 #[event(fetch)]
 async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     let router = Router::new();
+    let router = analytics::routes(router);
     let router = chat::routes(router);
     let router = bulletin::routes(router);
     let router = breadcrumbs::routes(router);

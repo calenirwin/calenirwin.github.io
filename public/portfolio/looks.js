@@ -23,6 +23,7 @@ function reveal(el, offset, duration) {
 
 export function initAppearance(applyLook, beforeOpen) {
   const choice = { style: root.dataset.art, theme: root.dataset.skin, font: root.dataset.type };
+  let savedChoice = { ...choice };
   let activeTab = 'style';
   let built = false;
 
@@ -179,8 +180,8 @@ export function initAppearance(applyLook, beforeOpen) {
     ].join(', ');
   }
 
-  function sync({ save = true } = {}) {
-    if (save) saveSelection();
+  function sync({ save = true, source = 'selection' } = {}) {
+    if (save) saveSelection(source);
     $$('#looks [data-axis]').forEach((b) =>
       b.setAttribute('aria-pressed', String(choice[b.dataset.axis] === b.dataset.value)),
     );
@@ -213,7 +214,7 @@ export function initAppearance(applyLook, beforeOpen) {
       const list = options[group].filter((v) => v.id !== choice[group]);
       choice[group] = list[Math.floor(Math.random() * list.length)].id;
     }
-    sync();
+    sync({ source: 'roll' });
     if (looks.classList.contains('font-view') || (phone.matches && activeTab === 'font')) revealFont();
   }
   const phone = matchMedia('(max-width:900px) and (orientation:portrait)');
@@ -326,12 +327,15 @@ export function initAppearance(applyLook, beforeOpen) {
     $('#roll').onclick = (e) => roll(e.currentTarget);
     $('#reset').onclick = () => {
       Object.assign(choice, defaults);
-      sync();
+      sync({ source: 'reset' });
       if (looks.classList.contains('font-view') || (phone.matches && activeTab === 'font')) revealFont();
     };
     $('#looks .dismiss').onclick = closeAppearance;
   }
-  function saveSelection() {
+  function saveSelection(source = 'selection') {
+    const changed = Object.fromEntries(Object.entries(choice).filter(([axis, value]) => savedChoice[axis] !== value));
+    savedChoice = { ...choice };
+    if (Object.keys(changed).length) window.dispatchEvent(new CustomEvent('portfolio:appearance', { detail: { source, changed } }));
     try {
       localStorage.setItem('ci:skin', choice.theme);
       localStorage.setItem('ci:art', choice.style);
@@ -376,7 +380,7 @@ export function initAppearance(applyLook, beforeOpen) {
     if (looks.open) return;
     const index = themes.findIndex((t) => t.id === choice.theme);
     choice.theme = themes[(index + dir + themes.length) % themes.length].id;
-    saveSelection();
+    saveSelection('cycle');
     applyLook(choice);
   }
   opener.onclick = openPicker;

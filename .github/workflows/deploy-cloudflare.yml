@@ -20,6 +20,9 @@ jobs:
       PUBLIC_TLDRAW_LICENSE_KEY: ${{ secrets.PUBLIC_TLDRAW_LICENSE_KEY }}
       # This build runs next to the API Worker (src/lib/api.ts); the Pages build does not.
       PUBLIC_SITE_API: 'true'
+      PUBLIC_CF_WEB_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_WEB_ANALYTICS_TOKEN }}
+      PUBLIC_PORTFOLIO_EVENTS: ${{ vars.PUBLIC_PORTFOLIO_EVENTS || 'true' }}
+      PUBLIC_CF_WEB_ANALYTICS_ENABLED: ${{ vars.PUBLIC_CF_WEB_ANALYTICS_ENABLED || 'true' }}
     steps:
       - uses: actions/checkout@v4
         if: env.CLOUDFLARE_API_TOKEN != ''
@@ -28,6 +31,10 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      # Reuse only; Pages owns initial manual RUM creation, avoiding races.
+      - name: Read portfolio Web Analytics site
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: bash scripts/configure-rum-ci.sh
       - run: npm ci
         if: env.CLOUDFLARE_API_TOKEN != ''
       - uses: dtolnay/rust-toolchain@stable
@@ -49,7 +56,8 @@ jobs:
       - name: Ensure the R2 media bucket exists
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: scripts/ensure-r2.sh
-      - run: npx wrangler deploy
+      # One opt-in switch controls both the browser events and their Worker receiver.
+      - run: npx wrangler deploy --var "PORTFOLIO_ANALYTICS_ENABLED:${PUBLIC_PORTFOLIO_EVENTS:-false}"
         if: env.CLOUDFLARE_API_TOKEN != ''
       # The chat's cookie-signing key is just a random string, so CI makes one the first
       # time and never prints it. Rotate by deleting it in the dashboard; the next deploy makes a new one.
@@ -71,6 +79,12 @@ jobs:
         run: |
           base=https://calenirwin.calen-irwin.workers.dev
           curl -fsS --retry 5 --retry-all-errors "$base/api/health"
+          if [[ "$PUBLIC_PORTFOLIO_EVENTS" == true ]]; then
+            curl -fsS --retry 5 --retry-all-errors -X POST "$base/api/analytics/event" \
+              -H 'Origin: https://calenirwin.com' -H 'Content-Type: text/plain' \
+              -d '{"event":"deployment_probe","section":"home"}'
+            echo 'Portfolio event receiver accepted a synthetic deployment probe.'
+          fi
           chat=$(curl -fsS --retry 5 --retry-all-errors "$base/api/chat/config")
           echo "Chat config: $chat"
           # Names only (never values), to see which keys the Worker has as secrets.

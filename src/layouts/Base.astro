@@ -22,6 +22,13 @@ interface Props {
 const path = Astro.url.pathname;
 const home = path === '/';
 const section = home ? 'home' : path.startsWith('/blog/') ? 'writing' : path.split('/')[1];
+// Both values are public browser configuration, never API credentials.
+const analyticsPage = !Astro.props.redirect && ['home', 'about', 'projects', 'writing'].includes(section);
+const rumToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN ?? '';
+const analyticsEvents = import.meta.env.PUBLIC_PORTFOLIO_EVENTS === 'true';
+const analyticsConfig = analyticsPage && ((/^[a-f0-9]{32}$/i.test(rumToken)) || analyticsEvents)
+  ? { rumToken: /^[a-f0-9]{32}$/i.test(rumToken) ? rumToken : '', events: analyticsEvents }
+  : null;
 const about = (await getEntry('pages', 'about'))!;
 const { Content: AboutCopy } = await render(about);
 const scenes = {
@@ -59,6 +66,8 @@ const scenes = {
 {home && <template id="about-copy"><AboutCopy /></template>}
 {home && <template id="cv-copy"><Resume interactive /></template>}
 <script is:inline type="application/json" id="scene-copy" set:html={JSON.stringify(scenes).replace(/</g,'\\u003c')} />
+{analyticsConfig && <script is:inline id="portfolio-analytics" type="application/json" set:html={JSON.stringify(analyticsConfig)} />}
+{analyticsConfig && <script is:inline type="module" src={imports['/portfolio/analytics.js']}></script>}
 <script is:inline type="module" src={imports['/portfolio/main.js']}></script>
 </body>
 </html>

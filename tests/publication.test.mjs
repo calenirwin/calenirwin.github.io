@@ -60,6 +60,7 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.match(read('dist/blog/verification-mdx/index.html'), /The answer is 42/);
     const home = read('dist/index.html');
     assert.match(home, /class="big-footer-name"/);
+    if (!process.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN && process.env.PUBLIC_PORTFOLIO_EVENTS !== 'true') assert.doesNotMatch(home, /id="portfolio-analytics"/);
     assert.doesNotMatch(home, /DRAFT_SENTINEL_724/);
     const signature = read('dist/favicon.svg').match(/<path d="([^"]+)"/)[1];
     assert.ok(home.includes(signature), 'The favicon and home signature must match');

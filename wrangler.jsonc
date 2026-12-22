@@ -23,6 +23,9 @@
   },
   "observability": { "enabled": true },
 
+  // Anonymous, aggregate portfolio metrics. Writing is independently opt-in.
+  "analytics_engine_datasets": [{ "binding": "PORTFOLIO_ANALYTICS", "dataset": "portfolio_events_v1" }],
+
   // ---- Shared storage (Bulletin, Breadcrumbs). Wrangler creates the D1 database on deploy;
   // the Cloudflare workflow creates the R2 bucket if it is missing.
   "d1_databases": [
@@ -36,7 +39,8 @@
   },
   "migrations": [{ "tag": "chat-v1", "new_sqlite_classes": ["ChatBudget"] }],
   "ratelimits": [
-    { "name": "CHAT_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }
+    { "name": "CHAT_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } },
+    { "name": "PORTFOLIO_ANALYTICS_LIMIT", "namespace_id": "1002", "simple": { "limit": 600, "period": 60 } }
   ],
   // Email Routing can only deliver to verified addresses; the recipient is the CALE_EMAIL secret.
   "send_email": [{ "name": "EMAIL" }],

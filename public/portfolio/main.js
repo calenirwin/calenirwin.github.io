@@ -544,6 +544,9 @@ function sky() {
 let dispose, routeVersion = 0;
 async function route() {
   const version = ++routeVersion;
+  delete root.dataset.analyticsRoute;
+  delete root.dataset.analyticsProject;
+  window.dispatchEvent(new Event('portfolio:route-start'));
   let [p, sub] = location.hash.slice(1).split('/');
   // CV and Library are now chapters of About. Keep their old links working.
   if (p === 'cv' || (p === 'library' && sub !== 'listen')) {
@@ -593,6 +596,10 @@ async function route() {
   const article = inside.querySelector('[data-experiment] h1');
   if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });
+  // Only committed mounts count, never the click, a pending hash or a stale load.
+  root.dataset.analyticsRoute = listening ? 'about' : p;
+  if (p === 'projects' && inside.querySelector('.project-open')) root.dataset.analyticsProject = sub;
+  window.dispatchEvent(new Event('portfolio:route-ready'));
 }
 if (house) {
   window.addEventListener('hashchange', route);
