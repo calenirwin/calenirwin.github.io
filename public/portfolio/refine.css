@@ -653,6 +653,10 @@ html:not(.interactive) .cast .navlabel {
 }
 .story-chapter .rail {
   width: min(30vw, 42dvh);
+  /* Soften the edge of the platform where it meets the page. */
+  mask-image: linear-gradient(black 84%, transparent 99%),
+    linear-gradient(to right, transparent, black 5%, black 94%, transparent);
+  mask-composite: intersect;
 }
 #inside .story-copy h2 {
   font-family: var(--display);

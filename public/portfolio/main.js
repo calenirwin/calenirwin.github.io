@@ -82,14 +82,13 @@ const seqs = {
     [1, 140],
     [0, 650],
   ],
-  // Cale stays turned to the train; the frame where he looked back at Jasper is unused.
+  // A short glance at the metro, then back to the viewer.
   rail: [
-    [0, 900],
-    [1, 260],
-    [2, 420],
-    [1, 220],
-    [2, 380],
-    [0, 1400],
+    [0, 2350],
+    [1, 210],
+    [2, 1380],
+    [1, 210],
+    [3, 1150],
   ],
   writing: [
     [0, 270],
@@ -154,12 +153,13 @@ export function animateFrame(el, key, loop = false, done = () => {}) {
       i = 0;
     }
     const [frame, ms] = seqs[key][i++];
-    const cell =
-      key !== 'pet' && key !== 'nook' && skin() !== 'dusk'
-        ? key === 'rail'
-          ? 2
-          : (key === 'work' ? 2 : 0) + (frame >= 2 ? 1 : 0)
-        : frame;
+    // The other themes pair two scenes per sheet, one per row.
+    let cell = frame;
+    if (skin() !== 'dusk' && key !== 'pet' && key !== 'nook') {
+      const rowStart = key === 'work' || key === 'rail' ? 2 : 0;
+      const alternate = key === 'rail' ? frame === 2 : frame >= 2;
+      cell = rowStart + Number(alternate);
+    }
     el.style.backgroundPosition = xy[cell];
     clips.set(el, setTimeout(step, ms));
   }

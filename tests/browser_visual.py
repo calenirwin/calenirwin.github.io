@@ -17,6 +17,29 @@ server = ThreadingHTTPServer(
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{server.server_port}"
 report = []
+
+
+def check_art(locator, file, position=None):
+    locator.wait_for(state="visible")
+    result = locator.evaluate(
+        """async el => {
+            const style = getComputedStyle(el);
+            const image = new Image();
+            image.src = style.backgroundImage.slice(5, -2);
+            await image.decode();
+            return [new URL(image.src).pathname, style.backgroundPosition,
+                    image.naturalWidth, image.naturalHeight];
+        }"""
+    )
+    path, placement, width, height = result
+    assert path == f"/portfolio/art/{file}.webp", result
+    assert width == height and width > 0, result
+    if position:
+        # Chromium may resolve zero offsets to pixels even on a percentage grid.
+        offsets = ["0%" if offset == "0px" else offset for offset in placement.split()]
+        assert offsets == position.split(), result
+
+
 with sync_playwright() as p:
     b = p.chromium.launch(
         executable_path=os.environ.get("CHROMIUM") or None, args=["--no-sandbox"]
@@ -95,16 +118,24 @@ with sync_playwright() as p:
                 page.locator(f'#themes [data-option="{theme}"]').click()
                 page.locator(f'html[data-skin="{theme}"] #pet .pair').wait_for()
                 portrait = "sculpt" if theme == "dusk" else theme
-                assert page.locator("#pet .pair").evaluate(
-                    """async (el, portrait) => {
-                        const image = new Image();
-                        image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
-                        await image.decode();
-                        return image.src.endsWith('/art/' + portrait + '.webp') &&
-                            image.naturalWidth === image.naturalHeight;
-                    }""", portrait
-                )
+                check_art(page.locator("#pet .pair"), portrait)
                 page.screenshot(path=str(OUT / f"theme-{theme}.png"))
+                # The paired themes put Projects and the metro in the lower row.
+                oxford = theme == "dusk"
+                for scene in ("atlas", "work", "writing"):
+                    sheet = scene if oxford else theme + ("1" if scene == "writing" else "0")
+                    origin = "0% 100%" if not oxford and scene == "work" else "0% 0%"
+                    check_art(page.locator(f".cast .{scene}"), "nav/" + sheet, origin)
+                page.goto(BASE + "/#about/story")
+                rail = page.locator("#story-toronto .rail")
+                check_art(rail, "rail" if oxford else theme + "1", "0% 0%" if oxford else "0% 100%")
+                assert "hardhat" in rail.get_attribute("aria-label")
+                rail.screenshot(path=str(OUT / f"metro-{theme}.png"))
+                page.goto(BASE + "/#about/interests")
+                check_art(page.locator(".chair"), "nook-" + theme)
+                page.locator(".chair").screenshot(path=str(OUT / f"reading-{theme}.png"))
+                page.goto(BASE + "/#home")
+                page.locator("#pet").wait_for()
         # Home enhances three real links and keeps the name still with reduced motion.
         assert page.locator(".site-header .site-nav a[data-scene]").count() == 3
         assert page.locator(".signature-link svg").is_visible()
