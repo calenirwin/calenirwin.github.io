@@ -737,3 +737,18 @@ html:not(.interactive) .cast .navlabel {
     height: 40px;
   }
 }
+@media print {
+  .about-cv article {
+    max-width: none;
+  }
+  #inside .about-cv article h3 {
+    margin-top: 10pt;
+  }
+  /* Keep each job's heading with its first lines. */
+  .about-cv article :is(h2, h3, h3 + p) {
+    break-after: avoid;
+  }
+  .about-cv article li {
+    break-inside: avoid;
+  }
+}

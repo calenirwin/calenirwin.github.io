@@ -28,8 +28,8 @@
   "stops": [
     {
       "key": "toronto",
-      "city": "These days",
-      "label": "These days",
+      "city": "Today",
+      "label": "Today",
       "site": "Hitachi Rail, Toronto",
       "loc": "Ontario",
       "desc": "",
@@ -41,7 +41,7 @@
       "label": "Queen’s",
       "site": "Queen’s University",
       "loc": "Ontario",
-      "desc": "I started my master’s at Queen’s in 2020, in the BAM Lab (Big Data Analytics and Management). I took courses on neural networks, computer vision and reinforcement learning, and I really loved it. Tindur Sigurdason and I built a version of Hnefatafl for the reinforcement learning one.\n\nI wanted to specialize in something to do with transportation, so I reached out to various companies and made a connection at Hitachi Rail. They were working on autonomous trains, which lined up with my interest in self-driving cars, and rail was a domain I didn’t know much about. My master’s project came out of that, supported by a Mitacs scholarship. I worked on finding anomalies in the sensor data from their autonomy platform.",
+      "desc": "I started my master’s at Queen’s in 2020, in the BAM Lab (Big Data Analytics and Management). I took courses on neural networks, computer vision and reinforcement learning, and I really loved it. Tindur Sigurdason and I built a version of Hnefatafl for the reinforcement learning one.\n\nI wanted to specialize in something to do with transportation, so I reached out to various companies and made a connection at Hitachi Rail. They were working on autonomous trains, which lined up with my interest in self-driving cars, and rail was a domain I didn’t know much about.\n\nThat became an academic collaboration, supported by a Mitacs scholarship. My master’s project was on finding anomalies in the sensor data from their autonomy platform. I used clustering to group and score patterns in the data, and an LSTM autoencoder to pick out what didn’t fit.",
       "alt": "Reading outside a limestone building in Kingston."
     },
     {
@@ -50,7 +50,7 @@
       "label": "Ministry",
       "site": "Ministry of Natural Resources and Forestry",
       "loc": "Ontario",
-      "desc": "I spent two summers at the Ministry as a business information systems intern. I worked on a web-based system that biologists used to collect weather measurements, and I helped test the lottery system for the big game draw.\n\nI really fell in love with seeing information systems used in the real world. It was a tangible domain, and the work was useful to people.",
+      "desc": "I spent two summers at the Ministry as a business information systems intern. I worked on a web-based system that biologists used to collect weather measurements, and I helped test the lottery system for the big game draw.\n\nI worked with lots of stakeholders and was involved in everything from design to testing. I really fell in love with seeing information systems used in the real world, in a tangible domain where the work was useful to people.",
       "alt": "A field computer, red canoe and heron beside an Ontario lake."
     },
     {
@@ -74,17 +74,17 @@
     {
       "key": "spokane",
       "city": "Spokane",
-      "label": "Growing up",
-      "site": "Growing up",
+      "label": "Childhood",
+      "site": "Childhood",
       "loc": "Washington",
-      "desc": "I moved to Spokane when I was about three. I was a pretty normal kid, I guess. I learned to read by playing Yu-Gi-Oh! I loved how complex the game was and I was fascinated by the art. I think Japanese art and trading cards are where my passion for design started.\n\nThen I learned to write, and to talk on a keyboard, by playing RuneScape. I was about six or seven, and it got me into fantasy, rich stories and repetitive tasks that can be optimized. Those two games are still big inspirations in my life.\n\nI also liked math and science, and I loved computers. When I was around 12 I had a YouTube channel about Minecraft. I showed my worlds and made guides on how to install map packs, seeds and mods like Mo’ Creatures. I really loved learning how the game worked on the back end.",
+      "desc": "I moved to Spokane when I was about three. I learned to read by playing Yu-Gi-Oh! I loved how complex the game was and I was fascinated by the art. I think Japanese art and trading cards are where my passion for design started.\n\nThen I learned to write, and to talk on a keyboard, by playing RuneScape. I was about six or seven, and it got me into fantasy, rich stories and repetitive tasks that can be optimized. Those two games are still big inspirations in my life.\n\nI also liked math and science, and I loved computers. When I was around 12 I had a YouTube channel about Minecraft. I showed my worlds and made guides on how to install map packs, seeds and mods like Mo’ Creatures. I really loved learning how the game worked on the back end.",
       "alt": ""
     },
     {
       "key": "caledon",
       "city": "Caledon",
       "label": "Caledon",
-      "site": "Where I was born",
+      "site": "Birthplace",
       "loc": "Ontario",
       "desc": "I was born in Caledon, Ontario, and lived there for less than a year.",
       "alt": ""

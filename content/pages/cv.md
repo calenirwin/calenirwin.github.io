@@ -14,19 +14,23 @@ Product-minded AI developer working on safe autonomous rail systems and enterpri
 
 *Senior AI Developer · Toronto, Ontario*
 
-I work on train autonomy, from designing the data collection system to testing the sensors and software together.
+Core contributor to the advanced algorithms team, a fast-paced research team working on train autonomy.
 
-- Work across the full research and development cycle: ideation, design, requirements, implementation, testing and validation, in software and hardware.
-- Design data collection schemas for autonomy and sensor data.
-- Lead a team in the advanced algorithms group, running planning, stand-ups and reviews.
-- Teach internal courses on generative AI and present regularly to the internal AI community, including a "Last Month in AI" session.
+- Work on design, implementation, testing, research and formal reporting to de-risk novel technology.
+- Co-authored a patent.
+- Take part in hardware and software integration and field testing, including sensor nodes, calibration and diagnostics.
+- Work on data collection systems and real-time software, including time synchronization, buffering and message handling.
+- Carry out exploratory data analysis, complex data analysis and modelling.
+- Act as scrum master for the team, leading daily stand-ups, agile meetings and sprint reviews.
+- Created the curriculum for generative AI fundamentals training and delivered it across all departments.
+- Present a regular series on the current state of AI to the internal AI community.
 
 ### Ontario Ministry of Natural Resources and Forestry
 
 *Business Information Systems Intern · Peterborough, Ontario · Two summers*
 
-- Worked on a web-based data collection system for biologists recording weather measurements.
-- Tested the lottery system for the province’s big game draw.
+- Worked with a wide range of stakeholders to understand complex systems, across design, implementation, testing and QA.
+- Contributed to a web-based data collection system for biologists and tested the lottery system for the province’s big game draw.
 
 ### Trent University
 
@@ -41,7 +45,8 @@ I work on train autonomy, from designing the data collection system to testing t
 *MSc, Computer Science · Kingston, Ontario · Started 2020*
 
 - Studied AI in the Big Data Analytics and Management (BAM) Lab, with courses in neural networks, computer vision and reinforcement learning.
-- Master’s project with Hitachi Rail, supported by a Mitacs scholarship: anomaly detection in time series sensor data from their autonomy platform, using DTW k-means clustering and LSTM models.
+- Master’s project: an academic collaboration with Hitachi Rail, supported by a Mitacs scholarship, on anomaly detection in time series sensor data from an autonomy platform.
+- Used DTW k-means clustering with LDCOF (local density cluster-based outlier factor) scoring, along with an LSTM autoencoder.
 - Built [Hnefatafl](/projects/hnefatafl/) with Tindur Sigurdason, a reinforcement learning project for CISC-856 in winter 2021.
 
 ### Trent University
@@ -58,7 +63,9 @@ I work on train autonomy, from designing the data collection system to testing t
 
 ## Skills
 
-- Python, C++, C and Bash
-- Machine learning: anomaly detection, time series analysis, clustering, neural networks, computer vision, reinforcement learning
-- Autonomy and sensing for rail, data collection design, databases
-- Generative AI training and enablement
+- **Languages and systems:** Python, C++, C, Bash, Linux, real-time and low-level programming, database and network management
+- **Machine learning:** anomaly detection, time series analysis, clustering, neural networks, reinforcement learning, exploratory data analysis
+- **Perception:** computer vision, object detection (YOLO), point cloud processing, object tracking with Kalman filters, late sensor fusion
+- **Generative AI:** retrieval-augmented generation with hybrid retrieval and re-ranking, agentic evaluation, training and enablement
+- **Coding agents:** Claude Code, Codex, OpenCode, Pi, Copilot CLI
+- **Deployment:** CI/CD pipelines, Jenkins, Kubernetes, Argo CD, cloud model deployment, some experience with GCP and Azure
