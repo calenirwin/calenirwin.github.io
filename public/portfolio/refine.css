@@ -95,42 +95,6 @@ html:not(.interactive) .cast .navlabel {
   transform: translate(-50%, 0);
 }
 
-/* The name sits inside the page edges and keeps its proportions. */
-:root[data-type] .name {
-  width: 100%;
-  left: 0;
-}
-:root[data-type] .name .word {
-  transform: scale(var(--fit, 1));
-  transform-origin: 50% 55%;
-}
-:root:is([data-type='novel'], [data-type='storybook'], [data-type='legend']) .name {
-  text-shadow: none;
-  text-transform: none;
-  font-kerning: normal;
-}
-:root[data-type='novel'] .name {
-  font: 400 calc(var(--title) * 1.5) / 1 Novel, Georgia, serif;
-  letter-spacing: -0.025em;
-}
-:root[data-type='storybook'] .name {
-  font: 600 calc(var(--title) * 1.24) / 1 Storybook, Georgia, serif;
-  letter-spacing: -0.04em;
-}
-:root[data-type='legend'] .name {
-  font: 700 calc(var(--title) * 1.32) / 1 Book, Georgia, serif;
-  letter-spacing: -0.012em;
-}
-:root:is([data-type='novel'], [data-type='storybook'], [data-type='legend']) .name .word {
-  color: var(--ivory);
-}
-:is([data-type='novel'], [data-type='storybook']) .word i {
-  font-style: italic;
-  color: var(--gold);
-}
-[data-type='legend'] .word i {
-  color: var(--gold);
-}
 :is([data-type='novel'], [data-type='storybook'], [data-type='legend']) :is(.signature-link, .callout) {
   color: var(--gold);
 }
@@ -162,46 +126,6 @@ html:not(.interactive) .cast .navlabel {
   font-weight: 700;
 }
 
-/* Lettering choices in the themes dialog. */
-.type-heading {
-  margin-top: 1.3rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid #ffffff1c;
-  font-size: 0.9rem;
-  font-weight: 560;
-  color: var(--muted);
-  letter-spacing: 0.02em;
-}
-.type-select {
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 0.4rem;
-  padding-top: 0;
-  border-top: 0;
-}
-.type-select [data-type-option='novel'] span {
-  font: 400 clamp(20px, 3.9vw, 50px) / 1 Novel;
-  color: var(--ivory);
-  letter-spacing: -0.02em;
-}
-.type-select [data-type-option='storybook'] span {
-  font: 600 clamp(17px, 3.1vw, 40px) / 1 Storybook;
-  color: var(--ivory);
-  letter-spacing: -0.04em;
-}
-.type-select [data-type-option='legend'] span {
-  font: 700 clamp(18px, 3.3vw, 42px) / 1 Book;
-  color: var(--ivory);
-}
-.type-select :is([data-type-option='novel'], [data-type-option='storybook']) i {
-  font-style: italic;
-  color: var(--gold);
-  margin-left: 0.2em;
-}
-@media (max-width: 760px) and (orientation: portrait) {
-  .type-select [data-type-option='novel'] span { font-size: 5.4vw; }
-  .type-select [data-type-option='storybook'] span { font-size: 4.4vw; }
-  .type-select [data-type-option='legend'] span { font-size: 4.6vw; }
-}
 
 /* About: story, interests and resume. */
 .kicker {

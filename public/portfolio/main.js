@@ -1,3 +1,4 @@
+import { initAppearance } from './looks.js';
 import { mountPage } from './pages.js';
 import { enhanceWriting } from './writing.js';
 const $ = (s) => document.querySelector(s),
@@ -9,7 +10,7 @@ const quiet = () => motion.matches;
 const house = $('#home'),
   nav = $$('.cast a'),
   stage = $('.stage'),
-  modal = $('#themes'),
+  modal = $('#looks'),
   pet = $('#pet');
 // Real destinations remain usable without JavaScript or if the bundle fails.
 const onHome = () => house && !house.hidden;
@@ -24,7 +25,7 @@ if (house) {
   for (const a of $$('[data-project]')) a.href = '/#projects/' + a.dataset.project;
 }
 root.classList.add('interactive');
-const themes = { dusk: 'Oxford', quest: 'Quest', north: 'North', coast: 'Sunset', folly: 'Camelot' };
+const illustrated = () => root.dataset.art !== 'sculpt';
 const pages = {
   home: '',
   about: 'About',
@@ -54,23 +55,13 @@ function tick() {
   $('#clock').textContent = time.format(new Date()).replace(/\./g, '').replace(/\s/g, ' ').toUpperCase();
 }
 
-function fit() {
-  if (!house) return;
-  const flex = $('.name'),
-    w = $('.word');
-  if (flex.clientWidth && w.offsetWidth) w.style.setProperty('--fit', Math.min(1, flex.clientWidth / w.offsetWidth));
-}
 if (house) {
   tick();
   setInterval(tick, 15000);
-  document.fonts.ready.then(fit);
-  document.fonts.addEventListener('loadingdone', fit);
-  new ResizeObserver(fit).observe($('.name'));
-  fit();
 }
 const idle = window.requestIdleCallback || ((f) => setTimeout(f, 600));
 const petSheet = () => (skin() === 'dusk' ? 'boop' : skin() + 'pet');
-if (house) idle(() => ready(petSheet()));
+if (house) idle(() => { if (!illustrated()) ready(petSheet()); });
 const xy = ['0 0', '100% 0', '0 100%', '100% 100%'];
 const seqs = {
   atlas: [
@@ -132,7 +123,7 @@ function freeze(el) {
 }
 export function animateFrame(el, key, loop = false, done = () => {}) {
   freeze(el);
-  if (quiet()) {
+  if (quiet() || (illustrated() && ['atlas', 'work', 'writing'].includes(key))) {
     done();
     return;
   }
@@ -203,13 +194,13 @@ if (pet)
     const file = petSheet();
     if (pet.classList.contains('busy')) return;
     pet.classList.add('busy');
-    if (quiet()) {
+    if (quiet() || illustrated()) {
       hearts();
       setTimeout(stopPet, 900);
       return;
     }
     await ready(file);
-    if (file !== petSheet() || house.hidden) return;
+    if (illustrated() || file !== petSheet() || house.hidden || !pet.classList.contains('busy')) return;
     const b = $('.boop');
     b.style.backgroundImage = 'url(' + pic(file) + ')';
     b.hidden = false;
@@ -321,105 +312,47 @@ if (house) {
   setTimeout(cue, 1200);
   setInterval(cue, 4900);
 }
-function selectType(style) {
-  root.dataset.type = style;
-  for (const button of $$('[data-type-option]'))
-    button.setAttribute('aria-pressed', button.dataset.typeOption === style);
-  fit();
-  requestAnimationFrame(fit);
-}
-function skinUI() {
-  selectType(root.dataset.type);
-  $('.choices').innerHTML = Object.keys(themes)
-    .map(
-      (k) =>
-        '<button data-option="' +
-        k +
-        '" aria-pressed="' +
-        (k === skin()) +
-        '"><img alt="" width="160" height="160" src="' +
-        pic('nav/theme-' + (k === 'dusk' ? 'sculpt' : k)) +
-        '"><span>' +
-        themes[k] +
-        '</span></button>',
-    )
-    .join('');
-}
-let skinRequest = 0;
-async function dress(k) {
-  if (!Object.hasOwn(themes, k)) return;
-  const token = ++skinRequest;
-  if (k === skin()) {
-    modal.close();
-    return;
-  }
-  const opt = $('[data-option="' + k + '"]');
-  if (opt) {
-    for (const b of $$('.choices button')) b.removeAttribute('aria-busy');
-    opt.setAttribute('aria-busy', 'true');
-  }
-  await Promise.all([
-    ready(k === 'dusk' ? 'sculpt' : k),
-    ready(k === 'dusk' ? 'dusk' : k + 'land'),
-    ...(k === 'dusk' ? ['atlas', 'work', 'writing'] : [k + '0', k + '1']).map((n) => ready('nav/' + n)),
-  ]);
-  if (token !== skinRequest) return;
-  modal.close();
+// Decode the requested artwork before swapping the stage. Older loads cannot
+// override a later roll, reset, or cancelled preview.
+let requested = '';
+async function applyLook({ style, theme }) {
+  const key = style + ':' + theme;
+  if (requested === key) return;
+  requested = key;
+  if (root.dataset.art === style && skin() === theme) return;
+
+  const original = style === 'sculpt';
+  const base = 'styles/' + style + '/';
+  const portrait = original ? (theme === 'dusk' ? 'sculpt' : theme) : base + 'home';
+  const landscape = theme === 'dusk' ? (original ? 'dusk' : base + 'land') : theme + 'land';
+  const icons = original
+    ? (theme === 'dusk' ? ['atlas', 'work', 'writing'] : [theme + '0', theme + '1']).map(k => 'nav/' + k)
+    : [base + 'nav'];
+
+  if (onHome()) icons.push(portrait, landscape);
+  await Promise.all(icons.map(ready));
+  if (requested !== key) return;
+
   stopPet();
   endPreview();
   for (const a of nav) freeze(a.firstElementChild);
-  root.dataset.skin = k;
-  if ($('#inside .rail')) animateFrame($('#inside .rail'), 'rail', true);
-  try {
-    localStorage.setItem('ci:skin', k);
-  } catch {}
-  $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
-  fit();
-  requestAnimationFrame(fit);
-  if (house) idle(() => ready(petSheet()));
-  if (onHome() && !quiet())
+  const sceneChanged = skin() !== theme;
+  root.dataset.art = style;
+  root.dataset.skin = theme;
+  if (sceneChanged) {
+    $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
+    if ($('#inside .rail')) animateFrame($('#inside .rail'), 'rail', true);
+    window.dispatchEvent(new Event('skin'));
+  }
+  if (onHome() && !quiet()) {
     for (const el of [$('.horizon'), $('.pair')])
-      el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 470, easing: 'ease-out' });
-  window.dispatchEvent(new Event('skin'));
+      el.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+  }
 }
-$('#wardrobe').onclick = () => {
+const { cycle, cancelAppearance } = initAppearance(applyLook, () => {
   endPreview();
-  skinUI();
-  modal.showModal();
-  $('#wardrobe').setAttribute('aria-expanded', 'true');
-  $('.choices button[aria-pressed=true]').focus();
-};
-
-$('.close').onclick = () => modal.close();
-modal.onclick = (e) => {
-  const typeButton = e.target.closest('[data-type-option]');
-  if (typeButton) {
-    const style = typeButton.dataset.typeOption;
-    selectType(style);
-    try {
-      localStorage.setItem('ci:type', style);
-    } catch {}
-    if (location.search.includes('type='))
-      history.replaceState(null, '', location.pathname + location.hash);
-    modal.close();
-    return;
-  }
-  let btn = e.target.closest('[data-option]');
-  if (btn) dress(btn.dataset.option);
-  if (e.target === modal) {
-    let b = modal.getBoundingClientRect();
-    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
-      modal.close();
-  }
-};
-modal.onclose = () => {
-  skinRequest++;
-  $('#wardrobe').setAttribute('aria-expanded', 'false');
-};
-function cycle(dir) {
-  const ids = Object.keys(themes);
-  dress(ids[(ids.indexOf(skin()) + ids.length + dir) % ids.length]);
-}
+  stopPet();
+});
 
 let start;
 pet?.addEventListener(
@@ -543,7 +476,7 @@ function route() {
   dispose = null;
   endPreview();
   stopPet();
-  if (modal.open) modal.close();
+  if (modal.open) cancelAppearance();
   root.dataset.page = p;
   house.hidden = p !== 'home';
   const inside = $('#inside');
@@ -557,9 +490,7 @@ function route() {
     else a.removeAttribute('aria-current');
   }
   window.scrollTo(0, 0);
-  if (p === 'home') {
-    fit();
-  } else dispose = mountPage(p, sub, inside, animateFrame);
+  if (p !== 'home') dispose = mountPage(p, sub, inside, animateFrame);
   const article = inside.querySelector('[data-experiment] h1');
   if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });

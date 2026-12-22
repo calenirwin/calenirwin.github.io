@@ -7,8 +7,6 @@ import Experiment from '../components/Experiment.astro';
 import { publishedPosts } from '../lib/content';
 
 const page = (await getEntry('pages', 'home'))!;
-const [first, ...surname] = page.data.title.trim().split(/\s+/);
-const last = surname.join(' ');
 const posts = await publishedPosts();
 ---
 <Base description={page.data.description || undefined}>
@@ -54,7 +52,7 @@ const posts = await publishedPosts();
       <div class="projection" aria-hidden="true"></div>
     </div>
     <footer class="signature">
-      <h1 class="name" aria-label={page.data.title}><span class="word"><span class="big-footer-name">{first} <i>{last}</i></span></span></h1>
+      <h1 class="name" id="signature" aria-label={page.data.title}><span class="big-footer-name">{page.data.title}</span></h1>
       <div class="colophon">
         <a class="location" href="/about/" data-route="about/toronto" aria-label="Toronto, Ontario on the map">
           <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.45" fill="none"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.4" ry="9.6"/><path d="M2.5 12h19"/></svg>

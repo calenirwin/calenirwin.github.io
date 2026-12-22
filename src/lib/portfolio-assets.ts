@@ -15,5 +15,5 @@ export function assetUrl(name: string) {
 
 const modules = files.filter(file => file.endsWith('.js') && file !== 'appearance.js');
 export const imports = Object.fromEntries(modules.map(name => ['/portfolio/' + name, assetUrl(name)]));
-export const styles = ['site', 'interiors', 'library', 'edition', 'reading', 'refine']
+export const styles = ['site', 'interiors', 'library', 'edition', 'reading', 'refine', 'looks']
   .map(name => assetUrl(name + '.css'));
