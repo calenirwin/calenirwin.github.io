@@ -58,19 +58,8 @@ window.portfolioArt = (() => {
   const sub = direct ? part : home ? '' : location.pathname.split('/')[2] || hash;
   if (direct) {
     root.dataset.opening = scene(section, sub);
-    // Feedback on a cold deep link, even if the navigation module is still in transit.
-    setTimeout(() => {
-      const loader = document.getElementById('arrival');
-      if (!loader || !root.dataset.opening) return;
-      loader.dataset.scene = root.dataset.opening;
-      loader.hidden = false;
-    }, 220);
-    setTimeout(() => {
-      if (!root.dataset.opening) return;
-      delete root.dataset.opening;
-      const loader = document.getElementById('arrival');
-      if (loader) loader.hidden = true;
-    }, 8000);
+    // Restore the static links if the navigation module never arrives.
+    setTimeout(() => { delete root.dataset.opening; }, 8000);
   }
   if (root.dataset.page === 'about') {
     root.dataset.chapter = hash === 'interests' ? hash :
@@ -90,14 +79,29 @@ window.portfolioArt = (() => {
       document.head.append(link);
     }
   }
-  const image = first(section, sub);
-  if (image) {
+  function preload(href) {
     const link = document.createElement('link');
     link.rel = 'preload';
     link.as = 'image';
     link.fetchPriority = 'high';
-    link.href = url(image);
+    link.href = href;
     document.head.append(link);
   }
-  return { first, url, scene };
+  const once = 'ci:meadow';
+  const constrained = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType);
+  let intro = false;
+  try {
+    intro = section === 'home' && !constrained && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      && !sessionStorage.getItem(once);
+  } catch { /* Storage is optional. */ }
+  const size = () => phone.matches ? '-small' : '';
+  if (intro) {
+    // Start in the head. Waiting for the whole site stylesheet starves
+    // the opening on slower connections.
+    preload('/portfolio/films/fetch' + size() + '.avif');
+    preload('/portfolio/films/jasper' + size() + '.avif');
+  }
+  const image = first(section, sub);
+  if (image) preload(url(image));
+  return { first, url, scene, initial: [section, sub], intro, constrained, once, size };
 })();

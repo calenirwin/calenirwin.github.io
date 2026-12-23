@@ -192,22 +192,9 @@ function profile(view, sub) {
   print.hidden = false;
   print.onclick = () => window.print();
   const button = view.querySelector('.throw');
-  const field = button.parentElement;
   button.hidden = false;
-  let timer;
-  button.onclick = () => {
-    clearTimeout(timer);
-    field.classList.remove('play');
-    // Restart on the next style calculation, including a second throw mid-run.
-    field.getBoundingClientRect();
-    field.classList.add('play');
-    timer = setTimeout(() => field.classList.remove('play'), 2660);
-  };
-  return () => {
-    clearTimeout(timer);
-    field.classList.remove('play');
-    button.onclick = null;
-  };
+  button.onclick = () => window.openings.replay(button);
+  return () => { button.onclick = null; };
 }
 
 function about(sub, el, animate, feature) {

@@ -137,12 +137,10 @@ content:
     fields:
       - { name: title, label: Heading, type: string, required: true }
       - { name: description, label: Search description, type: text }
-      - { name: greeting, label: Greeting, type: string, required: true }
+      - { name: greeting, label: Display name, type: string, required: true }
       - { name: introduction, label: Introduction, type: text, required: true }
-      - { name: building, label: Personal projects, type: text }
       - { name: workTitle, label: Work heading, type: string }
       - { name: body, label: Work, type: rich-text, options: { format: markdown, media: images } }
-      - { name: outsideTitle, label: Personal heading, type: string }
       - { name: outside, label: Jasper, type: text }
       - { name: reading, label: Reading, type: text }
       - name: photos

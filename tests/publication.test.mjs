@@ -85,6 +85,11 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     const about = read('dist/about/index.html');
     assert.match(about, /data-tab="bio">About<.*data-tab="interests">Interests<.*data-tab="story">Story</s);
     assert.match(about, /creative technologist and builder/);
+    assert.doesNotMatch(about.match(/<div class="about-flow">.+?<\/main>/s)[0], /Hnefatafl|Tindur|On the railway/);
+    for (const picture of ['fetch', 'work', 'writing', 'story', 'reading', 'jasper']) {
+      for (const suffix of ['', '-small']) assert.ok(existsSync('dist/portfolio/films/' + picture + suffix + '.avif'));
+    }
+    assert.ok(existsSync('dist/portfolio/films/train.webp'));
     assert.match(about, /class="map-switch" hidden/);
     for (const match of read('dist/portfolio/bundle.css').matchAll(/url\((art\/light\/[^)]+)\)/g)) {
       assert.ok(existsSync('dist/portfolio/' + match[1]), match[1]);

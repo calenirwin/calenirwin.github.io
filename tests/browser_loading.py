@@ -21,7 +21,8 @@ try:
         page.on("request", lambda request: requested.add(urlparse(request.url).path))
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(base + "/")
-        page.wait_for_timeout(2000)  # Includes the home's first ambient animation cue.
+        page.locator("#arrival").wait_for(state="hidden")
+        page.wait_for_timeout(350)
         assert "/portfolio/pages.js" not in requested
         assert "/portfolio/atlas.js" not in requested
         assert "/portfolio/vendor/geo.js" not in requested

@@ -47,7 +47,10 @@ try:
                 page.locator('[data-tab=bio][aria-current=true]').wait_for()
                 assert page.locator(".about-tabs a").all_text_contents() == ["About", "Interests", "Story"]
                 assert "creative technologist and builder" in page.locator("#bio").inner_text()
-                assert not page.locator("#arrival").is_visible()
+                page.locator("#arrival").wait_for(state="hidden")
+                assert page.locator("#greeting").inner_text() == "Calen Irwin"
+                assert not any(word in page.locator(".about-flow").text_content() for word in
+                               ("Hnefatafl", "Tindur", "On the railway"))
                 assert not page.locator(".credentials").evaluate("el => el.open")
                 assert not page.locator("#story").is_visible()
                 no_map()
@@ -59,10 +62,13 @@ try:
                 page.locator(".credentials summary").click()
                 assert page.locator("#cv #experience").is_visible()
                 page.locator(".throw").click()
-                page.locator(".fetch-field.play").wait_for()
-                for n in range(5):
-                    page.wait_for_timeout(350)
-                    page.locator(".fetch-field").screenshot(path=out / f"throw-{width}-{n}.png")
+                loader = page.locator('#arrival[data-scene="fetch"][data-painted]')
+                loader.wait_for()
+                page.wait_for_timeout(840)
+                page.screenshot(path=out / f"throw-{width}.png")
+                page.keyboard.press('Escape')
+                assert page.locator(".throw").evaluate("el => el === document.activeElement")
+                assert not page.locator("#arrival").is_visible()
                 page.locator("[data-tab=interests]").click()
                 page.locator(".chair").wait_for()
                 page.locator("[data-tab=story]").click()
@@ -94,11 +100,14 @@ try:
             event = pending["/portfolio/art/light/" + key + ".webp"] = threading.Event()
             page.goto(base + "/" + route, wait_until="domcontentloaded")
             loader = page.locator(f'#arrival[data-scene="{scene}"]')
-            loader.wait_for()
+            loader.locator("canvas").wait_for()
+            page.locator('#arrival[data-painted]').wait_for()
+            assert loader.bounding_box() == {"x": 0, "y": 0, "width": 390, "height": 844}
             page.wait_for_timeout(560)
             page.screenshot(path=out / f"wait-{key}.png")
             if not route:
                 # A stale completion must not dismiss or displace the next navigation.
+                page.locator("#arrival .skip-film").tap()
                 page.get_by_role("link", name="About", exact=True).tap()
                 page.wait_for_url("**/#about", wait_until="commit", timeout=600)
                 page.locator("#bio").wait_for()
@@ -107,6 +116,34 @@ try:
             page.close()
             pending.clear()
             print("Delayed art", route, flush=True)
+        # A fresh tab sees one skippable introduction. The next home
+        # visit and reduced motion skip it. No other scene is fetched.
+        requests.clear()
+        page = new()
+        page.goto(base + "/")
+        page.locator('#arrival[data-painted]').wait_for()
+        assert '/portfolio/films/jasper-small.avif' in requests
+        assert not any('story-small' in item or 'reading-small' in item for item in requests)
+        page.locator('#arrival').wait_for(state="hidden")
+        assert not page.locator('html[data-staging]').count()
+        page.reload()
+        page.wait_for_load_state("networkidle")
+        assert not page.locator("#arrival").is_visible()
+        page.close()
+
+        requests.clear()
+        page = new(reduced_motion="reduce")
+        page.goto(base + "/")
+        page.wait_for_load_state("networkidle")
+        assert not any('/portfolio/films/' in item for item in requests)
+        assert not page.locator("#arrival").is_visible()
+        page.close()
+        page = new()
+        page.route("**/films/jasper-small.avif", lambda route: route.abort())
+        page.goto(base + "/")
+        page.locator('#arrival').wait_for(state="hidden")
+        assert not page.locator('html[data-staging]').count()
+        page.close()
         # Hold the shell, then abandon an in-flight map import. Neither late
         # response may replace the tab the visitor has since selected.
         requests.clear()

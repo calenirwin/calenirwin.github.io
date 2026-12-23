@@ -61,7 +61,6 @@ Verified the uniqueness and robustness of the reflector array used for vehicle l
 *MSc, Computer Science · Kingston, Ontario · 2020 to 2023*
 
 - Studied neural networks, computer vision and reinforcement learning in the Big Data Analytics and Management Lab.
-- Co-developed [Hnefatafl](https://calenirwin.com/gym-hnef/) in Python to train reinforcement learning agents to play Viking chess.
 
 ### Trent University
 

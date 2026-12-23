@@ -95,7 +95,7 @@ html:not([data-art=sculpt]) .workshop .work {
 .credentials[open] summary svg { rotate: 180deg; }
 .credentials .about-cv { padding-block: 3rem; width: 100%; grid-template-columns: 28% 1fr; }
 .bio-field {
-  padding: clamp(48px, 6vh, 86px) 6vw 9dvh;
+  padding: clamp(84px, 14vh, 170px) 6vw 0;
   text-align: center;
   background: radial-gradient(ellipse 52% 35% at 50% 80%, color-mix(in srgb,var(--tint) 11%,transparent), transparent);
 }
@@ -154,7 +154,7 @@ html:not([data-art=sculpt]) .workshop .work {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
   }
-  .bio-opening { min-height: auto; padding-block: 2rem 0; }
+  .bio-opening { min-height: min(830px, calc(92svh - var(--bar) - 52px)); padding-block: 2rem 0; align-content: center; }
   .bio-block, .credentials, .story-layout:not(.story) .story-chapters { width: min(87%, 560px); }
   .bio-sketch, .story-layout:not(.story) .story-chapter :is(.rail, .place) {
     grid-area: 1 / 1;
@@ -165,10 +165,9 @@ html:not([data-art=sculpt]) .workshop .work {
   #inside .bio-text h1 { font-size: clamp(2.85rem, 12vw, 4.4rem); }
   .bio-links { margin-top: .9rem; }
   .bio-railway { padding-top: 4.5rem; }
-  .bio-field { text-align: left; padding: 2.5rem 0 6dvh; }
+  .bio-field { text-align: left; padding: 5rem 0 0; }
   .bio-field .bio-text { width: min(87%, 560px); margin: auto; }
   #inside .bio-field p { margin-inline: 0; }
-  .fetch-field { padding: 1rem 4% 0; }
   .credentials { padding-top: .9rem; }
   .credentials summary { margin: 0; }
   .story-layout:not(.story) .story-chapter:nth-child(even) .story-copy { grid-area: auto; }

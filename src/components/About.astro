@@ -24,7 +24,6 @@ const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, quee
       <div class="bio-text">
         <h1 id="greeting">{bio.greeting}</h1>
         <p class="bio-intro">{bio.introduction}</p>
-        {bio.building && <p>{bio.building}</p>}
         <div class="bio-links cvlinks">
           <a class="link" data-route="projects" href="/projects/">Projects <span aria-hidden="true">→</span></a>
           {cv.data.download.startsWith('/files/') && <a class="link" href={cv.data.download}>CV <span aria-hidden="true">↓</span></a>}
@@ -50,10 +49,8 @@ const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, quee
       <summary>Experience and education<svg aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></summary>
       <Resume />
     </details>
-    <svg class="night-train" viewBox="0 0 340 120" aria-hidden="true"><use href="#viaduct"/></svg>
     <div class="bio-field">
       <div class="bio-text">
-        <h2>{bio.outsideTitle}</h2>
         <p>{bio.outside}</p>
         <p>{bio.reading}</p>
         <a class="link" href={link('interests')}>Books and music <span aria-hidden="true">→</span></a>
@@ -64,10 +61,10 @@ const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, quee
           {photo.caption && <figcaption>{photo.caption}</figcaption>}
         </figure>)}
       </div>}
-      <div class="fetch-field">
-        <svg aria-hidden="true" viewBox="0 0 340 120"><use href="#meadow"/><use class="fetch-run" href="#fetch"/></svg>
-        <button type="button" class="throw" hidden>Throw the ball</button>
-      </div>
+    </div>
+    <div class="fetch-field">
+      <div class="meadow" data-later aria-hidden="true"></div>
+      <button type="button" class="throw" hidden>Throw the ball</button>
     </div>
   </section>
   <section id="interests" data-panel aria-label="Interests">

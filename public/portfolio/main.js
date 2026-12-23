@@ -40,7 +40,7 @@ const pages = {
   projects: 'Projects',
   writing: 'Writing',
 };
-const { url: pic, first, scene } = window.portfolioArt;
+const { url: pic, first } = window.portfolioArt;
 const cache = new Map();
 function ready(key, priority = 'auto') {
   const url = pic(key);
@@ -72,41 +72,11 @@ for (const name of ['pointerover', 'focusin', 'pointerdown']) {
   }, { passive: true });
 }
 
-const arrival = $('#arrival');
-let timer, expiry, arrivalHost, arrivalId = 0;
-function finishArrival() {
-  ++arrivalId;
-  clearTimeout(timer);
-  clearTimeout(expiry);
-  arrival.hidden = true;
-  arrivalHost?.classList.remove('arriving');
-  arrivalHost = null;
-  if (arrival.parentNode !== document.body) document.body.append(arrival);
-}
-// Reserve feedback for actual waits. Once the text exists, limit it to the
-// empty illustration slot. Nothing waits on artwork to be readable or clickable.
-function startArrival(page, sub, host) {
-  finishArrival();
-  const id = arrivalId;
-  timer = setTimeout(() => {
-    if (host && (!host.isConnected || !host.getClientRects().length)) return;
-    arrivalHost = host;
-    host?.classList.add('arriving');
-    host?.append(arrival);
-    arrival.dataset.scene = scene(page, sub);
-    arrival.hidden = false;
-    expiry = setTimeout(finishArrival, 7500);
-  }, 220);
-  return () => { if (id === arrivalId) finishArrival(); };
-}
-function waitForArt(page, sub) {
+function beginPage(page, sub) {
+  const end = window.openings.begin(page, sub);
   const key = first(page, sub);
-  const host = page === 'home' ? stage : page === 'projects' ? $('.front .bookart, .bigbook .bookart, .shelf-entry .bookart') :
-    page === 'writing' ? $('.desk-art') : page === 'library' || sub === 'interests' ? $('.fireside') :
-    $('#bio:not([hidden]) .workshop, #story:not([hidden]) .story-chapter .rail');
-  if (!key || !host) { finishArrival(); return; }
-  const end = startArrival(page, sub, host);
-  ready(key, 'high').then(end);
+  const art = key && ready(key, 'high');
+  return { finish: () => art ? art.then(end) : end(), cancel: end };
 }
 const time = new Intl.DateTimeFormat('en-CA', {
   hour: 'numeric',
@@ -439,7 +409,7 @@ async function applyLook({ style, theme }) {
   await Promise.all(icons.map(key => ready(key)));
   if (requested !== key) return;
 
-  finishArrival();
+  window.openings.cancel();
   stopPet();
   endPreview(true);
   const sceneChanged = skin() !== theme;
@@ -581,7 +551,6 @@ function sky() {
 let dispose, routeVersion = 0;
 async function route() {
   const version = ++routeVersion;
-  finishArrival();
   delete root.dataset.analyticsRoute;
   delete root.dataset.analyticsProject;
   window.dispatchEvent(new Event('portfolio:route-start'));
@@ -598,6 +567,7 @@ async function route() {
     sub = 'pellinore';
     history.replaceState(null, '', '#projects/pellinore');
   }
+  const loading = beginPage(p, sub);
   dispose?.();
   dispose = null;
   endPreview();
@@ -619,16 +589,13 @@ async function route() {
   window.scrollTo(0, 0);
   if (p !== 'home') {
     inside.setAttribute('aria-busy', 'true');
-    startArrival(p, sub);
-    const image = first(p, sub);
-    if (image) ready(image, 'high');
     try {
       const [{ mountPage }, feature] = await loadPages(p, sub);
       if (version !== routeVersion) return;
       dispose = mountPage(p, sub, inside, animateFrame, feature);
     } catch (error) {
       if (version !== routeVersion) return;
-      finishArrival();
+      loading.cancel();
       const anchor = sub === 'interests' ? '#interests' : sub === 'cv' || sub === 'resume' ? '#cv' : sub ? '#story' : '';
       const fallback = p === 'projects' ? '/projects/' : p === 'writing' ? '/blog/' : '/about/' + anchor;
       location.replace(fallback);
@@ -637,7 +604,7 @@ async function route() {
       if (version === routeVersion) inside.removeAttribute('aria-busy');
     }
   } else inside.removeAttribute('aria-busy');
-  waitForArt(p, sub);
+  loading.finish();
   const article = inside.querySelector('[data-experiment] h1');
   if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });
@@ -656,17 +623,18 @@ if (house) {
     const version = ++routeVersion;
     const sub = location.hash.slice(1);
     if (sub === 'main') return;
-    finishArrival();
+    const loading = beginPage('about', sub);
     try {
       const [{ mountPage }, feature] = await loadPages('about', sub);
       if (version !== routeVersion) return;
       dispose?.();
       window.scrollTo(0, 0);
       dispose = mountPage('about', sub, $('#inside'), animateFrame, feature);
-      waitForArt('about', sub);
+      loading.finish();
       if (version > 1) $('#main').focus({ preventScroll: true });
     } catch {
       if (version !== routeVersion) return;
+      loading.cancel();
       delete root.dataset.chapter;
       $$('.about-flow [data-panel]').forEach(el => { el.hidden = false; });
       $('.credentials').open = true;
@@ -675,8 +643,8 @@ if (house) {
   window.addEventListener('hashchange', standalone);
   standalone();
 } else if (root.dataset.page === 'writing') {
-  waitForArt('writing');
+  beginPage('writing', location.pathname.split('/')[2]).finish();
   import('./writing.js').then(({ enhanceWriting }) => enhanceWriting($('#inside'), animateFrame)).catch(() => {});
 } else if (root.dataset.page === 'projects') {
-  waitForArt('projects', location.pathname.split('/')[2]);
+  beginPage('projects', location.pathname.split('/')[2]).finish();
 }

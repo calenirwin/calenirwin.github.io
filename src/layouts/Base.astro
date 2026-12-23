@@ -1,5 +1,6 @@
 ---
 import About from '../components/About.astro';
+import openingStyle from '../styles/opening.css?raw';
 import Field from '../components/Field.astro';
 import firstPaint from '../lib/first-paint.js?raw';
 import Appearance from '../components/Appearance.astro';
@@ -49,11 +50,14 @@ const scenes = {
   <link rel="modulepreload" href={imports['/portfolio/main.js']} />
   <link rel="modulepreload" href={imports['/portfolio/looks.js']} />
   <script is:inline set:html={firstPaint} />
-  {styles.map(href => <link rel="stylesheet" href={href} />)}
+  <style is:inline set:html={openingStyle} />
+  {styles.map(href => <link rel="preload" as="style" href={href} />)}
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<!-- The opening can paint immediately. Only the document below it needs the site CSS. -->
 <Field />
+{styles.map(href => <link rel="stylesheet" href={href} />)}
+<a class="skip-link" href="#main">Skip to content</a>
 <div id="portfolio">
 <SiteHeader />
 <main id="main" tabindex="-1">
