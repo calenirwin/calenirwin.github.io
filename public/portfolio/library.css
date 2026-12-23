@@ -135,7 +135,7 @@
   display: block;
   height: var(--object);
   aspect-ratio: 1;
-  background: no-repeat url(art/seba.webp) 0 0 / auto 100%;
+  background: no-repeat url(art/light/seba.webp) 0 0 / auto 100%;
   clip-path: inset(0 18% 0 0);
 }
 .binding {
@@ -144,7 +144,7 @@
   transform-origin: 25% center;
 }
 [data-cover='once'] .binding {
-  background-image: url(art/once.webp);
+  background-image: url(art/light/once.webp);
   height: calc(0.949 * var(--object));
   translate: 1% 1.2%;
 }
@@ -523,12 +523,12 @@
     display: contents;
   }
   .hearth .fireside {
-    grid-area: 1/1/2/4;
+    grid-area: 1/1/2/-1;
     width: min(82vw, 42dvh);
   }
   .collections {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    --object: min(24.5vw, 15dvh);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --object: min(30vw, 16dvh);
     gap: 2dvh 0;
   }
   .film {

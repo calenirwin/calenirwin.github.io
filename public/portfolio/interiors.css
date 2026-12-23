@@ -381,7 +381,7 @@ summary {
   transform: rotate(-5deg);
 }
 .dumb-gull .bookart {
-  background-image: url(art/gull.webp);
+  background-image: url(art/light/gull.webp);
   background-size: contain;
   background-position: bottom;
   width: 87%;
@@ -399,7 +399,7 @@ summary {
   font-weight: 700;
 }
 .hnef .bookart {
-  background-image: url(art/token.webp);
+  background-image: url(art/light/token.webp);
   background-size: 200% 100%;
   filter: drop-shadow(0 12px 7px #0004);
   bottom: 13%;

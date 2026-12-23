@@ -1,0 +1,30 @@
+// Produce small versions at build time, never transcode in the browser.
+// Even widths keep each sprite cell aligned on an integer pixel.
+import type { APIRoute } from 'astro';
+import sharp from 'sharp';
+
+export function getStaticPaths() {
+  const widths: Record<string, number> = {
+    sculpt: 768, dusk: 1440, atlas: 816, work: 852, writing: 852,
+    rail: 800, places: 816, gull: 516, token: 832, once: 708, seba: 708,
+    'nook-dusk': 824,
+    'nav/atlas': 268, 'nav/work': 268, 'nav/writing': 268,
+  };
+  for (const skin of ['quest', 'coast', 'north', 'folly']) {
+    widths[skin + 'land'] = 1440;
+    widths['nook-' + skin] = 824;
+    for (const row of ['0', '1']) {
+      widths[skin + row] = 852;
+      widths['nav/' + skin + row] = 268;
+    }
+  }
+  return Object.entries(widths).map(([asset, width]) => ({ params: { asset }, props: { width } }));
+}
+
+export const GET: APIRoute = async ({ params, props }) => {
+  const data = await sharp('public/portfolio/art/' + params.asset + '.webp')
+    .resize({ width: props.width, withoutEnlargement: true })
+    .webp({ quality: 81, alphaQuality: 85 })
+    .toBuffer();
+  return new Response(new Uint8Array(data), { headers: { 'Content-Type': 'image/webp' } });
+};

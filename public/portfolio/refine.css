@@ -1,5 +1,5 @@
 /* December 21 refinements: lighter navigation art, one nav on every page,
-   About as a single page (story, interests, resume), and more lettering. */
+   About as a single page, and more lettering. */
 
 @font-face {
   font-family: Storybook;
@@ -127,7 +127,7 @@ html:not(.interactive) .cast .navlabel {
 }
 
 
-/* About: story, interests and resume. */
+/* About */
 .kicker {
   color: var(--deep);
   font-size: 0.9rem !important;
@@ -678,7 +678,6 @@ html:not(.interactive) .cast .navlabel {
       font: 9pt Mona, sans-serif;
     }
   }
-  .about-flow > section:not(.about-cv),
   .about-tabs-wrap,
   .about-cv .kicker,
   .skip-link {
@@ -759,5 +758,58 @@ html:not(.interactive) .cast .navlabel {
   }
   .about-cv article li {
     break-inside: avoid;
+  }
+}
+
+/* Keep the small-screen sprite grid identical to the full-size sheets. */
+@media (max-width: 760px) {
+  :root {
+    --portrait: url(art/light/sculpt.webp);
+    --land: url(art/light/dusk.webp);
+  }
+  .atlas { background-image: url(art/light/atlas.webp); }
+  .work { background-image: url(art/light/work.webp); }
+  .writing { background-image: url(art/light/writing.webp); }
+  .rail { background-image: url(art/light/rail.webp); }
+  .place { background-image: url(art/light/places.webp); }
+  .cast .still.atlas { background-image: url(art/light/nav/atlas.webp); }
+  .cast .still.work { background-image: url(art/light/nav/work.webp); }
+  .cast .still.writing { background-image: url(art/light/nav/writing.webp); }
+  [data-skin='dusk'] { --armchair: url(art/light/nook-dusk.webp); }
+  [data-skin='quest'] {
+    --land: url(art/light/questland.webp);
+    --portrait: url(art/quest.webp);
+    --navA: url(art/light/nav/quest0.webp);
+    --navB: url(art/light/nav/quest1.webp);
+    --setA: url(art/light/quest0.webp);
+    --setB: url(art/light/quest1.webp);
+    --armchair: url(art/light/nook-quest.webp);
+  }
+  [data-skin='north'] {
+    --land: url(art/light/northland.webp);
+    --portrait: url(art/north.webp);
+    --navA: url(art/light/nav/north0.webp);
+    --navB: url(art/light/nav/north1.webp);
+    --setA: url(art/light/north0.webp);
+    --setB: url(art/light/north1.webp);
+    --armchair: url(art/light/nook-north.webp);
+  }
+  [data-skin='coast'] {
+    --land: url(art/light/coastland.webp);
+    --portrait: url(art/coast.webp);
+    --navA: url(art/light/nav/coast0.webp);
+    --navB: url(art/light/nav/coast1.webp);
+    --setA: url(art/light/coast0.webp);
+    --setB: url(art/light/coast1.webp);
+    --armchair: url(art/light/nook-coast.webp);
+  }
+  [data-skin='folly'] {
+    --land: url(art/light/follyland.webp);
+    --portrait: url(art/folly.webp);
+    --navA: url(art/light/nav/folly0.webp);
+    --navB: url(art/light/nav/folly1.webp);
+    --setA: url(art/light/folly0.webp);
+    --setB: url(art/light/folly1.webp);
+    --armchair: url(art/light/nook-folly.webp);
   }
 }

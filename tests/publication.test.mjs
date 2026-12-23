@@ -76,8 +76,18 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
       const path = '/portfolio/' + file;
       const version = createHash('sha256').update(read('dist' + path)).digest('hex').slice(0, 12);
       const url = path + '?v=' + version;
-      if (file.endsWith('.js') && file !== 'appearance.js') assert.equal(imports[path], url);
-      else assert.ok(home.includes(url), path);
+      if (file.endsWith('.js')) assert.equal(imports[path], url);
+      else if (file === 'bundle.css') assert.ok(home.includes(url), path);
+      else assert.ok(read('dist/portfolio/bundle.css').includes(read('dist' + path)), path);
+    }
+    assert.equal((home.match(/rel="stylesheet" href="\/portfolio\//g) ?? []).length, 1);
+    assert.match(home, /rel="modulepreload" href="\/portfolio\/main.js/);
+    const about = read('dist/about/index.html');
+    assert.match(about, /data-tab="bio">About<.*data-tab="interests">Interests<.*data-tab="story">Story</s);
+    assert.match(about, /creative technologist and builder/);
+    assert.match(about, /class="map-switch" hidden/);
+    for (const match of read('dist/portfolio/bundle.css').matchAll(/url\((art\/light\/[^)]+)\)/g)) {
+      assert.ok(existsSync('dist/portfolio/' + match[1]), match[1]);
     }
     assert.match(read('dist/blog/index.html'), /Published fixture/);
     const feed = xml('dist/rss.xml').rss.channel;

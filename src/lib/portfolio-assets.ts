@@ -13,7 +13,13 @@ export function assetUrl(name: string) {
   return path + '?v=' + version;
 }
 
-const modules = files.filter(file => file.endsWith('.js') && file !== 'appearance.js');
+const modules = files.filter(file => file.endsWith('.js'));
 export const imports = Object.fromEntries(modules.map(name => ['/portfolio/' + name, assetUrl(name)]));
-export const styles = ['site', 'interiors', 'library', 'edition', 'reading', 'refine', 'looks']
-  .map(name => assetUrl(name + '.css'));
+const sheets = ['site', 'interiors', 'library', 'edition', 'reading', 'refine', 'looks', 'about', 'field']
+  .map(name => name + '.css');
+
+// One render-blocking request in production. Keep the CSS at /portfolio/ so
+// the existing relative font and artwork paths still resolve.
+export const css = sheets.map(file => readFileSync('public/portfolio/' + file, 'utf8')).join('\n');
+const digest = createHash('sha256').update(css).digest('hex').slice(0, 12);
+export const styles = import.meta.env.DEV ? sheets.map(assetUrl) : ['/portfolio/bundle.css?v=' + digest];

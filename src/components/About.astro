@@ -1,0 +1,111 @@
+---
+import { getEntry, render } from 'astro:content';
+import portfolio from '../../content/portfolio.json';
+import site from '../../content/settings.json';
+import Resume from './Resume.astro';
+
+const home = Astro.url.pathname === '/';
+const page = (await getEntry('pages', 'about'))!;
+const { Content } = await render(page);
+const bio = page.data;
+const cv = (await getEntry('pages', 'cv'))!;
+const tabs = [['bio', 'About'], ['interests', 'Interests'], ['story', 'Story']];
+const link = (id: string) => home ? (id === 'bio' ? '#about' : '#about/' + id) : '#' + id;
+const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, queens: 3 };
+---
+<div class="about-flow">
+  <div class="about-tabs-wrap">
+    <nav class="tabs about-tabs" aria-label="About">
+      {tabs.map(([id, name]) => <a href={link(id)} data-tab={id}>{name}</a>)}
+    </nav>
+  </div>
+  <section id="bio" data-panel aria-labelledby="greeting">
+    <div class="bio-block bio-opening">
+      <div class="bio-text">
+        <h1 id="greeting">{bio.greeting}</h1>
+        <p class="bio-intro">{bio.introduction}</p>
+        {bio.building && <p>{bio.building}</p>}
+        <div class="bio-links cvlinks">
+          <a class="link" data-route="projects" href="/projects/">Projects <span aria-hidden="true">→</span></a>
+          {cv.data.download.startsWith('/files/') && <a class="link" href={cv.data.download}>CV <span aria-hidden="true">↓</span></a>}
+          <a class="link" href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3H13V12"/></svg></a>
+        </div>
+      </div>
+      <div class="bio-sketch workshop">
+        <div class="still work" role="img" aria-label="Cale working on a laptop beside Jasper and a little wheeled robot."></div>
+        <svg class="sparks" aria-hidden="true" viewBox="0 0 400 400" fill="currentColor">
+          <path d="M39 121Q39 136 51 137Q39 138 39 153Q38 138 26 137Q38 136 39 121"/>
+          <path d="M61 108Q62 116 68 117Q62 118 61 126Q60 118 54 117Q60 116 61 108M325 29Q326 41 335 42Q326 43 325 55Q324 43 315 42Q324 41 325 29"/>
+        </svg>
+      </div>
+    </div>
+    <div class="bio-block bio-railway">
+      <div class="bio-sketch station"><div class="still rail" data-later role="img" aria-label={portfolio.stops.find(s => s.key === 'toronto')?.alt}></div></div>
+      <div class="bio-text">
+        <h2>{bio.workTitle}</h2>
+        <Content />
+      </div>
+    </div>
+    <details class="credentials" open={!home}>
+      <summary>Experience and education<svg aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></summary>
+      <Resume />
+    </details>
+    <svg class="night-train" viewBox="0 0 340 120" aria-hidden="true"><use href="#viaduct"/></svg>
+    <div class="bio-field">
+      <div class="bio-text">
+        <h2>{bio.outsideTitle}</h2>
+        <p>{bio.outside}</p>
+        <p>{bio.reading}</p>
+        <a class="link" href={link('interests')}>Books and music <span aria-hidden="true">→</span></a>
+      </div>
+      {bio.photos.length > 0 && <div class="snapshots">
+        {bio.photos.map(photo => <figure>
+          <img src={photo.image} alt={photo.alt} width="640" height="480" loading="lazy" decoding="async" />
+          {photo.caption && <figcaption>{photo.caption}</figcaption>}
+        </figure>)}
+      </div>}
+      <div class="fetch-field">
+        <svg aria-hidden="true" viewBox="0 0 340 120"><use href="#meadow"/><use class="fetch-run" href="#fetch"/></svg>
+        <button type="button" class="throw" hidden>Throw the ball</button>
+      </div>
+    </div>
+  </section>
+  <section id="interests" data-panel aria-label="Interests">
+    <div class="static-interests">
+      <h1 class="kicker chapter-title">Interests</h1>
+      <div class="prose">
+        <h2>Reading</h2>
+        <p><a href="https://hardcover.app/series/the-devils-joe-abercrombie">The Devils</a> by Joe Abercrombie</p>
+        <p><a href="https://hardcover.app/books/the-once-and-future-king">The Once and Future King</a> by T. H. White</p>
+        <h2>Music</h2>
+        <p><a href="https://open.spotify.com/playlist/7zoaQeUr7q1h5zGdD0bIDW">Seba Jun on Spotify</a></p>
+      </div>
+    </div>
+  </section>
+  <section id="story" data-panel aria-label="Story">
+    <h1 class="visually-hidden">Story</h1>
+    <div class="map-switch" hidden>
+      <button type="button" aria-controls="story-map" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17m6-14v17"/></svg>
+        <span>Show map</span>
+      </button>
+      <span role="status"></span>
+    </div>
+    <div class="story-layout">
+      <div id="story-map" class="story-map" hidden></div>
+      <div class="story-chapters">
+        {portfolio.stops.map(stop => (
+          <section class="story-chapter" id={'story-' + stop.key} data-stop={stop.key} aria-label={stop.label}>
+            {stop.key === 'toronto' && <div class="rail still" role="img" aria-label={stop.alt}></div>}
+            {Object.hasOwn(places, stop.key) && <div class={'place place' + places[stop.key]} data-later role="img" aria-label={stop.alt}></div>}
+            <div class="story-copy">
+              <h2>{stop.city}</h2>
+              <p class="site">{stop.site}</p>
+              {stop.desc.split(/\n\s*\n/).map(text => <p>{text}</p>)}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</div>

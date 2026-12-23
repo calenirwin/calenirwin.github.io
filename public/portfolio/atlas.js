@@ -90,30 +90,6 @@ const pines = [
   [-89.6, 46.2],
   [-85.4, 45.8],
 ];
-// Chapters with drawn art. The opening one uses the train scene; the earliest two are words only.
-const drawn = { gonzaga: 0, trent: 1, ministry: 2, queens: 3 };
-function art(d) {
-  if (d.key === 'toronto') return '<div class="rail still" role="img" aria-label="' + d.alt + '"></div>';
-  if (!(d.key in drawn)) return '';
-  return '<div role="img" aria-label="' + d.alt + '" class="place place' + drawn[d.key] + '"></div>';
-}
-// The opening chapter's words come from the About page, so they can hold links.
-function chapter(d, intro) {
-  const words =
-    d.key === 'toronto'
-      ? intro
-      : d.desc
-          .split(/\n\s*\n/)
-          .map((p) => '<p>' + p + '</p>')
-          .join('');
-  return (
-    '<section class="story-chapter" id="story-' + d.key + '" aria-label="' + d.label + '">' +
-    art(d) +
-    '<div class="story-copy"><h2>' + d.city + '</h2><p class="site">' + d.site + '</p>' +
-    words +
-    '</div></section>'
-  );
-}
 const json = (f) => fetch(new URL('./vendor/' + f + '.json', import.meta.url)).then((r) => r.json());
 const land = (w) => ({
   ground: feature(w, w.objects.land),
@@ -137,7 +113,7 @@ function paper() {
   g.putImageData(img, 0, 0);
   return (grain = c);
 }
-export function atlas(sub, elem, intro = '') {
+export function atlas(sub, elem) {
   let index = Math.max(
       0,
       stops.findIndex((p) => p.key === sub),
@@ -147,18 +123,17 @@ export function atlas(sub, elem, intro = '') {
   const abort = new AbortController(),
     bind = (e, n, fn, o = {}) => e.addEventListener(n, fn, { ...o, signal: abort.signal });
   const $ = (s) => elem.querySelector(s);
-  elem.innerHTML =
-    '<div class="story"><div class="story-map"><div class="map"><canvas tabindex="0" role="application" aria-label="Map of North America. Drag to move. Use plus and minus to zoom. Left and right keys change chapters."></canvas><div class="pins"></div>' +
+  const panel = $('.story-map');
+  panel.innerHTML =
+    '<div class="map"><canvas tabindex="0" role="application" aria-label="Map of North America. Drag to move. Use plus and minus to zoom. Left and right keys change chapters."></canvas><div class="pins"></div>' +
     '<div class="zoom"><button data-zoom="in" aria-label="Zoom in">+</button><button data-zoom="out" aria-label="Zoom out">−</button><button data-zoom="all" aria-label="Show full route" title="Show full route"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.7"/><path d="M12 0v5M12 19v5M0 12h5M19 12h5"/></svg></button></div></div>' +
     '<nav class="stops" aria-label="Chapters">' +
     stops.map((d, i) => '<button data-ch="' + i + '"><i></i><span>' + d.label + '</span></button>').join('') +
-    '</nav></div><div class="story-chapters">' +
-    stops.map((d) => chapter(d, intro)).join('') +
-    '</div></div>';
+    '</nav>';
   const canvas = $('canvas'),
     ctx = canvas.getContext('2d'),
     map = $('.map'),
-    sections = [...elem.querySelectorAll('.story-chapter')],
+    sections = stops.map(d => $('#story-' + d.key)),
     buttons = [...elem.querySelectorAll('[data-ch]')];
   const dots = stops.map((d, i) => {
     const dot = document.createElement('button');
@@ -644,10 +619,7 @@ export function atlas(sub, elem, intro = '') {
   ro.observe(canvas);
   select(index);
   size();
-  if (index) {
-    choose(index, true);
-    locate(index);
-  }
+  if (index) locate(index);
   if (!coast)
     json('world')
       .then((w) => {
@@ -673,6 +645,7 @@ export function atlas(sub, elem, intro = '') {
     alive = false;
     ro.disconnect();
     abort.abort();
+    panel.replaceChildren();
     cancelAnimationFrame(frame);
     cancelAnimationFrame(reading);
     clearTimeout(wheeling);

@@ -1,16 +1,17 @@
 ---
-import { getEntry, render } from 'astro:content';
+import About from '../components/About.astro';
+import Field from '../components/Field.astro';
+import firstPaint from '../lib/first-paint.js?raw';
 import Appearance from '../components/Appearance.astro';
 import appearance from '../lib/appearance.json';
 import Metadata from '../components/Metadata.astro';
 import ProjectCover from '../components/ProjectCover.astro';
 import ProjectDetails from '../components/ProjectDetails.astro';
-import Resume from '../components/Resume.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { visibleCovers } from '../lib/content';
 import portfolio from '../../content/portfolio.json';
 import { libraryFeed } from '../lib/library';
-import { assetUrl, imports, styles } from '../lib/portfolio-assets';
+import { imports, styles } from '../lib/portfolio-assets';
 
 interface Props {
   title?: string;
@@ -29,10 +30,8 @@ const analyticsEvents = import.meta.env.PUBLIC_PORTFOLIO_EVENTS === 'true';
 const analyticsConfig = analyticsPage && ((/^[a-f0-9]{32}$/i.test(rumToken)) || analyticsEvents)
   ? { rumToken: /^[a-f0-9]{32}$/i.test(rumToken) ? rumToken : '', events: analyticsEvents }
   : null;
-const about = (await getEntry('pages', 'about'))!;
-const { Content: AboutCopy } = await render(about);
 const scenes = {
-  stops: portfolio.stops,
+  stops: portfolio.stops.map(({ key, label }) => ({ key, label })),
   projects: await visibleCovers(),
   feed: libraryFeed,
 };
@@ -45,13 +44,16 @@ const scenes = {
   {Astro.props.redirect && <meta name="robots" content="noindex" />}
   <link rel="preload" as="font" href="/portfolio/fonts/mona.woff2" type="font/woff2" crossorigin />
   {home && <link rel="preload" as="font" href="/portfolio/fonts/titles/northstar.woff2" type="font/woff2" crossorigin />}
-  {styles.map(href => <link rel="stylesheet" href={href} />)}
   <script is:inline type="importmap" set:html={JSON.stringify({ imports })} />
   <script is:inline type="application/json" id="appearance-options" set:html={JSON.stringify(appearance).replace(/</g,'\\u003c')} />
-  <script is:inline src={assetUrl('appearance.js')}></script>
+  <link rel="modulepreload" href={imports['/portfolio/main.js']} />
+  <link rel="modulepreload" href={imports['/portfolio/looks.js']} />
+  <script is:inline set:html={firstPaint} />
+  {styles.map(href => <link rel="stylesheet" href={href} />)}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<Field />
 <div id="portfolio">
 <SiteHeader />
 <main id="main" tabindex="-1">
@@ -63,8 +65,7 @@ const scenes = {
 {home && scenes.projects.map(book => (
   <template id={`book-${book.id}`}><ProjectCover book={book} /><ProjectDetails book={book} /></template>
 ))}
-{home && <template id="about-copy"><AboutCopy /></template>}
-{home && <template id="cv-copy"><Resume interactive /></template>}
+{home && <template id="about-page"><About /></template>}
 <script is:inline type="application/json" id="scene-copy" set:html={JSON.stringify(scenes).replace(/</g,'\\u003c')} />
 {analyticsConfig && <script is:inline id="portfolio-analytics" type="application/json" set:html={JSON.stringify(analyticsConfig)} />}
 {analyticsConfig && <script is:inline type="module" src={imports['/portfolio/analytics.js']}></script>}

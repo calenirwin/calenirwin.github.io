@@ -272,11 +272,15 @@ with sync_playwright() as p:
         page.locator("#inside .about-cv").wait_for()
         assert page.locator("#inside .about-cv h2", has_text="Experience").count() == 1
         assert page.locator("#inside .about-cv #research-and-patents").is_visible()
-        assert page.locator(".cvlinks a[href='/files/calen-irwin-cv.pdf']").is_visible()
+        assert page.locator(".about-cv .cvlinks a[href='/files/calen-irwin-cv.pdf']").is_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.evaluate("document.fonts.ready")
         page.screenshot(path=str(OUT / f"resume-{w}.png"), full_page=True)
         if w == 1440:
+            page.emulate_media(media="print")
+            assert page.locator(".about-cv .print-name").is_visible()
+            assert page.locator(".about-cv #experience").is_visible()
+            assert not page.locator(".bio-opening").is_visible()
             page.pdf(
                 path=str(OUT / "calen-irwin-cv.pdf"), format="Letter",
                 prefer_css_page_size=True, tagged=True,

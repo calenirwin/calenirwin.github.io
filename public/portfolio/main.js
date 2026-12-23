@@ -1,7 +1,10 @@
 import { initAppearance } from './looks.js';
-// Interior scenes and their map engine are not needed for the initial home.
-let pagesModule;
-const loadPages = () => pagesModule ??= import('./pages.js').catch(error => { pagesModule = undefined; throw error; });
+// Start independent imports together. Only Story's explicit map control imports the atlas.
+function loadPages(page, sub) {
+  const feature = page === 'writing' ? import('./writing.js') :
+    page === 'library' || (page === 'about' && sub === 'interests') ? import('./library.js') : null;
+  return Promise.all([import('./pages.js'), feature]);
+}
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const root = document.documentElement,
@@ -37,18 +40,73 @@ const pages = {
   projects: 'Projects',
   writing: 'Writing',
 };
-const pic = (k) => '/portfolio/art/' + k + '.webp';
+const { url: pic, first, scene } = window.portfolioArt;
 const cache = new Map();
-function ready(k) {
-  if (!cache.has(k)) {
-    const i = new Image();
-    i.src = pic(k);
-    cache.set(
-      k,
-      i.decode().catch(() => {}),
-    );
+function ready(key, priority = 'auto') {
+  const url = pic(key);
+  if (!cache.has(url)) {
+    const image = new Image();
+    image.fetchPriority = priority;
+    image.src = url;
+    cache.set(url, image.decode().catch(() => { cache.delete(url); }));
   }
-  return cache.get(k);
+  return cache.get(url);
+}
+
+// Warm a single destination on intent. Respect data saving and avoid heavy
+// speculative downloads when a phone reports a constrained connection.
+const limited = () => navigator.connection?.saveData || /2g|3g/.test(navigator.connection?.effectiveType);
+function warm(a, committed = false) {
+  if (!a || (limited() && !committed)) return;
+  const [page, sub] = a.dataset.route?.split('/') || ['about', a.dataset.tab];
+  if (!page || page === 'home') return;
+  if (house || a.dataset.tab) loadPages(page, sub).catch(() => {});
+  const key = first(page, sub);
+  if (key) ready(key, committed ? 'high' : 'low');
+}
+for (const name of ['pointerover', 'focusin', 'pointerdown']) {
+  document.addEventListener(name, event => {
+    const a = event.target.closest('a[data-tab], a[data-route]');
+    if (!a || (name === 'pointerover' && (event.pointerType !== 'mouse' || a.contains(event.relatedTarget)))) return;
+    warm(a, name === 'pointerdown');
+  }, { passive: true });
+}
+
+const arrival = $('#arrival');
+let timer, expiry, arrivalHost, arrivalId = 0;
+function finishArrival() {
+  ++arrivalId;
+  clearTimeout(timer);
+  clearTimeout(expiry);
+  arrival.hidden = true;
+  arrivalHost?.classList.remove('arriving');
+  arrivalHost = null;
+  if (arrival.parentNode !== document.body) document.body.append(arrival);
+}
+// Reserve feedback for actual waits. Once the text exists, limit it to the
+// empty illustration slot. Nothing waits on artwork to be readable or clickable.
+function startArrival(page, sub, host) {
+  finishArrival();
+  const id = arrivalId;
+  timer = setTimeout(() => {
+    if (host && (!host.isConnected || !host.getClientRects().length)) return;
+    arrivalHost = host;
+    host?.classList.add('arriving');
+    host?.append(arrival);
+    arrival.dataset.scene = scene(page, sub);
+    arrival.hidden = false;
+    expiry = setTimeout(finishArrival, 7500);
+  }, 220);
+  return () => { if (id === arrivalId) finishArrival(); };
+}
+function waitForArt(page, sub) {
+  const key = first(page, sub);
+  const host = page === 'home' ? stage : page === 'projects' ? $('.front .bookart, .bigbook .bookart, .shelf-entry .bookart') :
+    page === 'writing' ? $('.desk-art') : page === 'library' || sub === 'interests' ? $('.fireside') :
+    $('#bio:not([hidden]) .workshop, #story:not([hidden]) .story-chapter .rail');
+  if (!key || !host) { finishArrival(); return; }
+  const end = startArrival(page, sub, host);
+  ready(key, 'high').then(end);
 }
 const time = new Intl.DateTimeFormat('en-CA', {
   hour: 'numeric',
@@ -145,7 +203,7 @@ export function animateFrame(el, key, loop = false, done = () => {}) {
   }
   let i = 0;
   function step() {
-    if (!el.isConnected) return;
+    if (!el.isConnected || el.closest('[data-panel][hidden]')) return;
     if (quiet()) {
       freeze(el);
       done();
@@ -229,14 +287,9 @@ if (pet)
 const cast = $('.cast');
 const projection = $('.projection');
 let previewExit;
-let hover,
-  leaveTimer,
-  touchTimer,
-  touchIndex = -1;
+let hover, leaveTimer;
 
 function releaseIcon() {
-  clearTimeout(touchTimer);
-  touchTimer = null;
   if (!hover) return;
   freeze(hover.firstElementChild);
   hover.classList.remove('held');
@@ -270,12 +323,11 @@ async function preview(a) {
   a.classList.add('held');
   animateFrame(a.firstElementChild, key, true);
   if (onHome()) {
-    // Intent preloads the interior bundle without delaying the initial page.
-    loadPages().catch(() => {});
+    if (limited()) return;
     // Keep the last pose on screen until its replacement has decoded.
     const file = illustrated() ? 'styles/' + root.dataset.art + '/' + key
       : skin() === 'dusk' ? key : skin() + (key === 'writing' ? '1' : '0');
-    if (!quiet()) await ready(file);
+    if (!quiet()) await ready(file, 'low');
     if (a !== hover || !onHome() || modal.open) return;
     previewExit?.cancel();
     // The same sprite stays mounted for the entire visit to the navigation.
@@ -302,29 +354,12 @@ cast.onfocusout = (e) => {
   if (!cast.contains(e.relatedTarget) && !cast.matches(':hover')) endPreview();
 };
 window.addEventListener('blur', endPreview);
-nav.forEach((a, i) => {
+nav.forEach((a) => {
   a.onpointerenter = (e) => {
     if (e.pointerType === 'mouse') preview(a);
   };
   a.onfocus = () => {
     if (a.matches(':focus-visible')) preview(a);
-  };
-  a.onpointerdown = (e) => {
-    touchIndex = e.pointerType === 'touch' ? i : -1;
-  };
-  a.onclick = (e) => {
-    if (!normalClick(e)) return;
-    if (touchIndex === i && e.detail && onHome() && !quiet()) {
-      if (hover === a && touchTimer) {
-        endPreview();
-        return;
-      }
-      e.preventDefault();
-      preview(a);
-      touchIndex = -1;
-      clearTimeout(touchTimer);
-      touchTimer = setTimeout(() => (location.hash = a.dataset.route), 810);
-    }
   };
 });
 document.addEventListener('pointerdown', (e) => {
@@ -333,8 +368,8 @@ document.addEventListener('pointerdown', (e) => {
 motion.addEventListener('change', () => {
   endPreview();
   stopPet();
-  if (!quiet() && !$('#inside').hidden && $('#inside .rail'))
-    animateFrame($('#inside .rail'), 'rail', true);
+  const rail = $('#inside [data-panel]:not([hidden]) .rail:not([data-later])');
+  if (rail && !quiet()) animateFrame(rail, 'rail', true);
 });
 $('.skip-link').onclick = (e) => {
   e.preventDefault();
@@ -401,9 +436,10 @@ async function applyLook({ style, theme }) {
     : [base + 'nav'];
 
   if (onHome() || modal.open) icons.push(portrait, landscape);
-  await Promise.all(icons.map(ready));
+  await Promise.all(icons.map(key => ready(key)));
   if (requested !== key) return;
 
+  finishArrival();
   stopPet();
   endPreview(true);
   const sceneChanged = skin() !== theme;
@@ -426,7 +462,8 @@ async function applyLook({ style, theme }) {
   changing.forEach((el, i) => dissolve(el, before[i]));
   if (sceneChanged) {
     $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
-    if ($('#inside .rail')) animateFrame($('#inside .rail'), 'rail', true);
+    const rail = $('#inside [data-panel]:not([hidden]) .rail:not([data-later])');
+    if (rail) animateFrame(rail, 'rail', true);
     window.dispatchEvent(new Event('skin'));
   }
 }
@@ -544,6 +581,7 @@ function sky() {
 let dispose, routeVersion = 0;
 async function route() {
   const version = ++routeVersion;
+  finishArrival();
   delete root.dataset.analyticsRoute;
   delete root.dataset.analyticsProject;
   window.dispatchEvent(new Event('portfolio:route-start'));
@@ -567,6 +605,7 @@ async function route() {
   if (modal.open) closeAppearance();
   root.dataset.page = p;
   house.hidden = p !== 'home';
+  delete root.dataset.opening;
   const inside = $('#inside');
   inside.hidden = p === 'home';
   inside.replaceChildren();
@@ -580,19 +619,25 @@ async function route() {
   window.scrollTo(0, 0);
   if (p !== 'home') {
     inside.setAttribute('aria-busy', 'true');
+    startArrival(p, sub);
+    const image = first(p, sub);
+    if (image) ready(image, 'high');
     try {
-      const { mountPage } = await loadPages();
+      const [{ mountPage }, feature] = await loadPages(p, sub);
       if (version !== routeVersion) return;
-      dispose = mountPage(p, sub, inside, animateFrame);
+      dispose = mountPage(p, sub, inside, animateFrame, feature);
     } catch (error) {
       if (version !== routeVersion) return;
-      const fallback = p === 'projects' ? '/projects/' : p === 'writing' ? '/blog/' : '/about/';
+      finishArrival();
+      const anchor = sub === 'interests' ? '#interests' : sub === 'cv' || sub === 'resume' ? '#cv' : sub ? '#story' : '';
+      const fallback = p === 'projects' ? '/projects/' : p === 'writing' ? '/blog/' : '/about/' + anchor;
       location.replace(fallback);
       return;
     } finally {
       if (version === routeVersion) inside.removeAttribute('aria-busy');
     }
   } else inside.removeAttribute('aria-busy');
+  waitForArt(p, sub);
   const article = inside.querySelector('[data-experiment] h1');
   if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });
@@ -605,6 +650,33 @@ if (house) {
   window.addEventListener('hashchange', route);
   route();
   sky();
+} else if ($('.about-flow')) {
+  // Enhance the permanent /about/ URL in place. The same anchors work without JS.
+  async function standalone() {
+    const version = ++routeVersion;
+    const sub = location.hash.slice(1);
+    if (sub === 'main') return;
+    finishArrival();
+    try {
+      const [{ mountPage }, feature] = await loadPages('about', sub);
+      if (version !== routeVersion) return;
+      dispose?.();
+      window.scrollTo(0, 0);
+      dispose = mountPage('about', sub, $('#inside'), animateFrame, feature);
+      waitForArt('about', sub);
+      if (version > 1) $('#main').focus({ preventScroll: true });
+    } catch {
+      if (version !== routeVersion) return;
+      delete root.dataset.chapter;
+      $$('.about-flow [data-panel]').forEach(el => { el.hidden = false; });
+      $('.credentials').open = true;
+    }
+  }
+  window.addEventListener('hashchange', standalone);
+  standalone();
 } else if (root.dataset.page === 'writing') {
+  waitForArt('writing');
   import('./writing.js').then(({ enhanceWriting }) => enhanceWriting($('#inside'), animateFrame)).catch(() => {});
+} else if (root.dataset.page === 'projects') {
+  waitForArt('projects', location.pathname.split('/')[2]);
 }

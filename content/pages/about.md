@@ -1,14 +1,20 @@
 ---
 title: About
-description: Senior AI Developer with a background in research data science and
-  train autonomy.
+description: I’m Cale Irwin, a creative technologist and builder in Ontario. I work on autonomous trains at Hitachi Rail.
+greeting: Hi, I’m Cale.
+introduction: I’m a creative technologist and builder based in Ontario, Canada. I work on autonomous trains at Hitachi Rail.
+building: At Queen’s, a friend and I built a version of Hnefatafl, a Viking board game, to see how a computer could learn to play it.
+workTitle: On the railway
+outsideTitle: Jasper and I
+outside: I like to think through ideas while I’m out walking my dog, Jasper. You can spot him around the site in his yellow bandana.
+reading: I love reading fantasy. My favourite novel is The Once and Future King by T. H. White. The cover of my first copy helped inspire the design of this site.
 portrait: /uploads/calen.jpeg
 portraitAlt: Portrait of Calen Irwin
+photos: []
 ---
-I’m a Senior AI Developer at [Hitachi Rail](https://www.hitachirail.com/), where I’ve worked on train autonomy since 2022. I’m a team lead on the advanced algorithms team, a fast-paced research team where a lot of the work is de-risking novel technology.
 
-I’ve worked on design, implementation, hardware and software integration, and field testing. That includes sensors, real-time software and a lot of data analysis. I’m also a co-inventor on a [published patent application](https://patents.justia.com/patent/20260188912) for vehicle localization, and I lead the team’s daily stand-ups and sprint reviews.
+I’m a Senior AI Developer and team lead at [Hitachi Rail](https://www.hitachirail.com/) in Toronto. Since 2022, I’ve worked on how trains use sensors to detect and track what’s around them.
 
-I also teach. I created a training program on generative AI fundamentals and have delivered it across all departments in the organization. I present a regular series on the current state of AI to our internal AI community.
+Some days I’m writing real-time software. Other days I’m on a train calibrating sensors or going through the data from a field test. I’m also a co-inventor on a [patent application for vehicle localization](https://patents.justia.com/patent/20260188912).
 
-Outside of my work in rail, I love reading fantasy and staying active. *The Once and Future King* by T.H. White is my favourite novel. The cover of the first copy I purchased helped inspire the general design aesthetic of this site.
+I teach a course I developed on the fundamentals of generative AI and give regular talks for our internal AI community.

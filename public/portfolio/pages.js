@@ -1,6 +1,3 @@
-import { atlas } from './atlas.js';
-import { library } from './library.js';
-import { writing } from './writing.js';
 import { scenes, escapeText } from './content.js';
 // Use the same rendered covers, copy and links as the standalone project pages.
 const books = scenes.projects.map(({ id, name, project }) => {
@@ -109,40 +106,135 @@ function projects(id, el) {
     '<div class="project-open"><a class="back project-back" href="/projects/" data-route="projects"><span aria-hidden="true">←</span> All projects</a>' +
     '<div class="bigbook">' + b.cover + '</div><article><h1>' + b.name + '</h1>' + b.summary + '</article></div>';
 }
-// About has three tabs, one at a time: the story beside its map, interests and the resume.
-// The copy comes from the CMS pages, rendered once by Astro into templates.
-const chapters = [
-  ['story', 'Story'],
-  ['interests', 'Interests'],
-  ['resume', 'Resume'],
-];
-function about(sub, el, animate) {
-  const copy = (id) => document.getElementById(id)?.innerHTML || '';
-  if (sub === 'cv') sub = 'resume';
-  // Everything else, old "now" and "journey" links included, opens the story; a stop's key opens it there.
-  const chapter = chapters.some(([k]) => k === sub) ? sub : 'story';
-  el.innerHTML =
-    '<div class="about-tabs-wrap"><h1 class="visually-hidden">About</h1><nav class="tabs about-tabs" aria-label="About">' +
-    chapters
-      .map(([k, label]) => '<a href="#about/' + k + '"' + (k === chapter ? ' aria-current="true"' : '') + '>' + label + '</a>')
-      .join('') +
-    '</nav></div><div class="about-chapter"></div>';
-  const view = el.querySelector('.about-chapter');
-  if (chapter === 'story') {
-    const leave = atlas(sub, view, copy('about-copy'));
-    animate(view.querySelector('.rail'), 'rail', true);
-    return leave;
+
+// Story is a complete reading view on its own. Mount the map beside the
+// existing chapters so a toggle doesn't rebuild them or lose the reader's place.
+function story(view, sub) {
+  const control = view.querySelector('.map-switch');
+  const toggle = control.querySelector('button');
+  const status = control.querySelector('[role=status]');
+  const panel = view.querySelector('.story-map');
+  const layout = view.querySelector('.story-layout');
+  const sections = [...view.querySelectorAll('[data-stop]')];
+  const stop = sections.find(el => el.dataset.stop === sub);
+  if (stop) stop.scrollIntoView({ block: 'start' });
+  control.hidden = false;
+  let generation = 0, detach;
+  function position() {
+    const line = innerHeight * .5;
+    const chapter = sections.find(el => el.getBoundingClientRect().bottom >= line) || sections.at(-1);
+    return { chapter, top: chapter.getBoundingClientRect().top, start: scrollY < 30 };
   }
-  if (chapter === 'interests') {
-    view.classList.add('about-interests');
-    return library(undefined, view);
+  function restore({ chapter, top, start }) {
+    if (!start) window.scrollBy(0, chapter.getBoundingClientRect().top - top);
   }
-  view.innerHTML = copy('cv-copy');
-  view.querySelector('#print').onclick = () => window.print();
+  function hide() {
+    ++generation;
+    detach?.();
+    detach = null;
+    panel.hidden = true;
+    layout.classList.remove('story');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.querySelector('span').textContent = 'Show map';
+    status.textContent = '';
+  }
+  toggle.onclick = async () => {
+    if (toggle.getAttribute('aria-expanded') === 'true') {
+      const anchor = position();
+      hide();
+      restore(anchor);
+      return;
+    }
+    const current = ++generation;
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.querySelector('span').textContent = 'Hide map';
+    status.textContent = 'Loading map…';
+    try {
+      const { atlas } = await import('./atlas.js');
+      if (generation !== current) return;
+      const anchor = position();
+      layout.classList.add('story');
+      panel.hidden = false;
+      detach = atlas(anchor.chapter.dataset.stop, view);
+      status.textContent = '';
+      restore(anchor);
+    } catch {
+      if (generation !== current) return;
+      hide();
+      status.textContent = 'The map couldn’t load. You can keep reading.';
+    }
+  };
+  if (sub === 'map') toggle.click();
+  return () => { hide(); control.hidden = true; toggle.onclick = null; };
 }
-export function mountPage(p, sub, el, animate) {
-  if (p === 'about') return about(sub, el, animate);
+
+// Keep later illustrations off the network until they approach the viewport.
+function illustrate(panel, animate) {
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      target.removeAttribute('data-later');
+      observer.unobserve(target);
+      if (target.classList.contains('rail')) animate(target, 'rail', true);
+    }
+  }, { rootMargin: '48px 0px' });
+  panel.querySelectorAll('[data-later]').forEach(node => observer.observe(node));
+  const rail = panel.querySelector('.rail:not([data-later])');
+  if (rail) animate(rail, 'rail', true);
+  return () => observer.disconnect();
+}
+
+function profile(view, sub) {
+  const cv = view.querySelector('.credentials');
+  cv.open = sub === 'resume' || sub === 'cv';
+  if (cv.open) cv.scrollIntoView();
+  const print = cv.querySelector('#print');
+  print.hidden = false;
+  print.onclick = () => window.print();
+  const button = view.querySelector('.throw');
+  const field = button.parentElement;
+  button.hidden = false;
+  let timer;
+  button.onclick = () => {
+    clearTimeout(timer);
+    field.classList.remove('play');
+    // Restart on the next style calculation, including a second throw mid-run.
+    field.getBoundingClientRect();
+    field.classList.add('play');
+    timer = setTimeout(() => field.classList.remove('play'), 2660);
+  };
+  return () => {
+    clearTimeout(timer);
+    field.classList.remove('play');
+    button.onclick = null;
+  };
+}
+
+function about(sub, el, animate, feature) {
+  const template = document.getElementById('about-page');
+  if (template) el.replaceChildren(template.content.cloneNode(true));
+  const key = sub?.replace(/^story-/, '');
+  const chapter = key === 'interests' ? key :
+    ['story', 'map', 'journey', 'now'].includes(key) || scenes.stops.some(s => s.key === key) ? 'story' : 'bio';
+  document.documentElement.dataset.chapter = chapter;
+  el.querySelectorAll('[data-tab]').forEach(a => {
+    if (a.dataset.tab === chapter) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
+  el.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.id !== chapter; });
+  const panel = el.querySelector('#' + chapter);
+  if (chapter === 'interests') {
+    panel.classList.add('about-chapter', 'about-interests');
+    return feature.library(undefined, panel);
+  }
+  const stop = illustrate(panel, animate);
+  const leave = chapter === 'story' ? story(panel, key) : profile(panel, sub);
+  return () => { stop(); leave(); };
+}
+
+export function mountPage(p, sub, el, animate, feature) {
+  if (p === 'about') return about(sub, el, animate, feature);
   if (p === 'projects') return projects(sub, el);
-  if (p === 'writing') return writing(sub, el, animate);
-  if (p === 'library') return library(sub, el);
+  if (p === 'writing') return feature.writing(sub, el, animate);
+  if (p === 'library') return feature.library(sub, el);
 }

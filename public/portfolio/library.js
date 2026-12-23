@@ -108,7 +108,7 @@ function shelves(el) {
       <a class="service" ${outside}>Hardcover</a>
     </div>
     <div class="collection music">
-      <a class="listen" href="#library/listen" aria-label="Listen to Seba Jun">
+      <a class="listen" href="/#library/listen" aria-label="Listen to Seba Jun">
         <span class="jacket" aria-hidden="true"><span class="pressing"></span></span>
         <span class="collection-action">${play}Listen</span>
       </a>
