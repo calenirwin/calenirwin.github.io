@@ -50,7 +50,7 @@ try:
                 page.evaluate("document.fonts.ready")
                 assert page.evaluate("document.documentElement.scrollHeight <= innerHeight"), (width, route)
                 assert not page.locator(".about-tabs, #story, .story-map, #bio .entries, .reading-progress, .reading-star").count()
-                assert page.locator("#greeting").inner_text().startswith("Hi, I’m Cal")
+                assert page.locator("#greeting").inner_text() == "Hi, I’m Cale"
                 assert "year-old Australian Shepherd" in page.locator(".jasper-spotlight p").inner_text().replace("\xa0", " ")
                 active = page.locator('.cast a[aria-current=page]')
                 assert active.get_attribute('aria-label') == 'About'

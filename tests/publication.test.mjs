@@ -92,7 +92,7 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.ok(!existsSync('dist/portfolio/atlas.js'));
     assert.ok(!existsSync('dist/portfolio/vendor/geo.js'));
     const profile = about.split('id="bio"')[1].split('</section>')[0];
-    assert.match(profile, /id="greeting">Hi, I’m Cal/);
+    assert.match(profile, /id="greeting">Hi, I’m Cale<\/h1>/);
     assert.match(profile, /Hitachi Rail.*Queen’s/s);
     assert.doesNotMatch(profile, /Experience|Education|Story/);
     assert.doesNotMatch(profile, /hnefatafl|patent|some days|on the railway|profile-name|<details|puppy-switch/i);
