@@ -48,7 +48,7 @@ const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, quee
     </div>
     {influences.length > 0 && <section class="influences bio-text" aria-labelledby="influences-title">
       <h2 id="influences-title">{bio.influencesTitle}</h2>
-      <div class="collection" role="radiogroup" aria-labelledby="influences-title">
+      <div class="influence-options" role="radiogroup" aria-labelledby="influences-title">
         {influences.map((item, index) => (
           <label>
             <input class="visually-hidden" type="radio" name="influence" value={item.id} checked={index === 0} aria-describedby={item.id + '-story'} />

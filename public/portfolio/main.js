@@ -70,15 +70,23 @@ const pages = {
 };
 const { url: pic, first, arrival } = window.portfolioArt;
 const cache = new Map();
+const sheets = new Map();
 function ready(key, priority = 'auto') {
   const url = pic(key);
   if (!cache.has(url)) {
     const image = new Image();
     image.fetchPriority = priority;
     image.src = url;
-    cache.set(url, image.decode().catch(() => { cache.delete(url); }));
+    const entry = { image };
+    entry.promise = image.decode().then(() => {
+      if (['styles/portraits', 'styles/chibi', 'styles/scenery'].includes(key)) sheets.set(key, image);
+      entry.image = null;
+    }).catch(() => { cache.delete(url); });
+    cache.set(url, entry);
   }
-  return cache.get(url);
+  const entry = cache.get(url);
+  if (priority === 'high' && entry.image && !entry.image.complete) entry.image.fetchPriority = 'high';
+  return entry.promise;
 }
 
 // Warm a single destination on intent. Respect data saving and avoid heavy
@@ -430,9 +438,10 @@ if (house) {
 // Hold the outgoing image while the new one comes in. Capture the exact
 // sprite frame, including its crop, rather than reloading a whole scene.
 function capture(el) {
-  const { backgroundImage, backgroundPosition, backgroundSize, opacity } = getComputedStyle(el);
+  const { backgroundImage, backgroundPosition, backgroundSize, opacity, maskImage, maskComposite } = getComputedStyle(el);
   const frame = { backgroundImage, backgroundPosition, backgroundSize, opacity };
-  if (el.parentElement === projection || el.matches('.profile-art .atlas')) {
+  if (el.matches('.rail')) Object.assign(frame, { maskImage, maskComposite });
+  if (el.parentElement === projection || el.matches('.profile-art .atlas, .rail, .chair, .desk-art .writing')) {
     Object.assign(frame, {
       left: el.offsetLeft + 'px', top: el.offsetTop + 'px',
       width: el.offsetWidth + 'px', height: el.offsetHeight + 'px',
@@ -440,65 +449,184 @@ function capture(el) {
   }
   return frame;
 }
-function dissolve(el, previous, duration = 280) {
-  if (previous.backgroundImage === 'none') return;
+// Every layer has at most one outgoing frame. Repeated selections replace a
+// running dissolve instead of accumulating full-screen translucent images.
+const transitions = new WeakMap();
+function dissolve(el, previous, duration = 180) {
+  const pending = transitions.get(el);
+  if (pending) {
+    pending.enter?.cancel();
+    pending.exit.cancel();
+    pending.old.remove();
+    transitions.delete(el);
+  }
+  if (!previous || previous.backgroundImage === 'none' || quiet()) {
+    if (previous instanceof Element) previous.remove();
+    return;
+  }
   const backdrop = el.matches('.scenery, .look-land');
-  const old = document.createElement('span');
+  const old = previous instanceof Element ? previous : document.createElement('span');
+  if (old !== previous) Object.assign(old.style, previous);
   old.className = 'outgoing-art';
   old.setAttribute('aria-hidden', 'true');
-  Object.assign(old.style, previous);
+  const timing = { duration, easing: 'cubic-bezier(.22,.68,.24,1)' };
+  let enter;
   if (backdrop) {
-    // The landscape is opaque. Revealing it underneath keeps the sky lit.
-    el.prepend(old);
+    el.append(old);
   } else {
     el.after(old);
-    el.animate({ opacity: [0, 1] }, { duration, easing: 'ease-out' });
+    enter = el.animate({ opacity: [0, 1] }, timing);
   }
-  const fade = old.animate({ opacity: [previous.opacity, 0] }, { duration, easing: 'ease-in-out' });
-  fade.onfinish = fade.oncancel = () => old.remove();
+  const exit = old.animate({ opacity: [previous.opacity ?? 1, 0] }, { ...timing, fill: 'forwards' });
+  // Anchor to this paint, even if the next composite is delayed.
+  const start = document.timeline.currentTime;
+  if (start != null) {
+    exit.startTime = start;
+    if (enter) enter.startTime = start;
+  }
+  transitions.set(el, { old, enter, exit });
+  exit.onfinish = exit.oncancel = () => {
+    old.remove();
+    if (transitions.get(el)?.old === old) transitions.delete(el);
+  };
 }
 
-// Decode the requested artwork before swapping the stage. Older loads cannot
-// override a later selection, roll or reset.
+// The same small sheets that paint the buttons provide an immediate first
+// frame. Extract one cell at its native size, never a full-screen bitmap.
+function proof(tile) {
+  const sheet = sheets.get(tile.sheet);
+  const w = sheet.naturalWidth / tile.columns;
+  const h = sheet.naturalHeight / tile.rows;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  canvas.className = 'look-proof';
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.getContext('2d').drawImage(sheet, tile.index % tile.columns * w,
+    Math.floor(tile.index / tile.columns) * h, w, h, 0, 0, w, h);
+  return canvas;
+}
+
+function lookFiles({ style, theme }) {
+  const options = { art: style, skin: theme };
+  const { landscape, icons } = lookArt(style, theme);
+  const portrait = first('home', '', options);
+  const files = [portrait, landscape, ...icons];
+  const profile = $('#bio:not([hidden]) .profile-art .atlas');
+  const desk = $('.desk-art .writing');
+  const chair = $('.fireside .chair');
+  const rails = $$('#inside [data-panel]:not([hidden]) .rail:not([data-later])');
+  if (profile) files.push(first('about', '', options));
+  if (desk) files.push(first('writing', '', options));
+  if (chair) files.push('nook-' + theme);
+  if (rails.length) files.push(first('about', 'story', options));
+  return { portrait, landscape, files, profile, desk, chair, rails };
+}
+
+function warmLook(choice) {
+  if (limited() || !modal.open) return;
+  for (const file of lookFiles(choice).files) ready(file, 'low');
+}
+
+// Show a matching preview next frame, unless the full artwork is already
+// ready. A change of selection invalidates both paths, even for A → B → A.
+async function showFirstFrame(targets, current, decoded) {
+  const pending = targets.filter(([el, file, before]) => {
+    const frame = el.querySelector('.look-proof');
+    return file !== (frame?.dataset.file || before);
+  });
+  if (!pending.length) return;
+  const needs = new Set(pending.map(([, , , tile]) => tile.sheet));
+  let complete = false;
+  decoded.then(() => { complete = true; });
+  await Promise.all([...needs].map(sheet => ready(sheet, 'high')));
+  if (complete || current !== revision) return;
+  await new Promise(requestAnimationFrame);
+  if (complete || current !== revision) return;
+  const frames = pending.filter(([, , , tile]) => sheets.has(tile.sheet))
+    .map(([el, file, , tile]) => {
+      const canvas = proof(tile);
+      canvas.dataset.file = file;
+      return { el, canvas, previous: el.querySelector('.look-proof') || capture(el) };
+    });
+  for (const { el, canvas, previous } of frames) {
+    el.querySelector('.look-detail')?.remove();
+    el.style.backgroundImage = 'none';
+    el.append(canvas);
+    dissolve(el, previous);
+  }
+}
+
 let requested = '';
-async function applyLook({ style, theme }) {
+let revision = 0;
+async function applyLook({ style, theme }, tiles) {
   const key = style + ':' + theme;
   if (requested === key) return;
   requested = key;
-  if (root.dataset.art === style && skin() === theme) return;
+  const current = ++revision;
+  const same = root.dataset.art === style && skin() === theme;
+  const { portrait, landscape, files, profile, desk, chair, rails } = lookFiles({ style, theme });
+  const prior = { style: root.dataset.art, theme: skin() };
+  const previousLand = lookArt(prior.style, prior.theme).landscape;
+  const previousPair = first('home');
+  const targets = [
+    [$('.look-pair'), portrait, previousPair, tiles.portrait],
+    [$('.look-land'), landscape, previousLand, tiles.landscape],
+  ];
+  if (onHome() || house?.querySelector('.look-proof')) targets.push(
+    [$('.pair'), portrait, previousPair, tiles.portrait],
+    [$('.scenery'), landscape, previousLand, tiles.landscape],
+  );
+  if (same && !targets.some(([el]) => el.querySelector('.look-proof'))) return;
 
-  const original = style === 'sculpt';
-  const { landscape, icons } = lookArt(style, theme);
-  if (onHome() || modal.open) icons.push(first('home', '', { art: style, skin: theme }), landscape);
-  const profileArt = $('#bio:not([hidden]) .profile-art .atlas');
-  const desk = $('.desk-art .writing');
-  if (desk || profileArt) icons.push(first(desk ? 'writing' : 'about', '', { art: style, skin: theme }));
-  await Promise.all(icons.map(key => ready(key)));
-  if (requested !== key) return;
+  if (!same) {
+    const decoded = Promise.all(files.map(file => ready(file, 'high')));
+    if (modal.open) showFirstFrame(targets, current, decoded);
+    await decoded;
+    if (current !== revision) return;
+  }
 
   arrival.cancel();
   stopPet();
   endPreview(true);
-  const sceneChanged = skin() !== theme;
-  const changing = [];
-  if (!quiet()) {
-    if (sceneChanged || theme === 'dusk') {
-      if (onHome()) changing.push($('.scenery'));
-      if (modal.open) changing.push($('.look-land'));
-    }
-    if (root.dataset.art !== style || original) {
-      if (onHome()) changing.push($('.pair'));
-      if (profileArt) changing.push(profileArt);
-      if (modal.open) changing.push($('.look-pair'));
-      changing.push(...nav.map(a => a.firstElementChild));
+  const sceneChanged = prior.theme !== theme;
+  const poseChanged = prior.style !== style || (style === 'sculpt' && sceneChanged);
+  const changing = new Set();
+  // Let an in-progress first frame finish its own fade. Sharpen it in place
+  // without an extra entrance or a second dip in opacity.
+  for (const [el, file, before] of targets) {
+    const tile = el.querySelector('.look-proof');
+    if (tile) {
+      el.style.removeProperty('background-image');
+      if (tile.dataset.file !== file) {
+        dissolve(el, tile);
+      } else if (quiet()) {
+        tile.remove();
+      } else {
+        tile.className = 'look-detail';
+        const fade = tile.animate({ opacity: [1, 0] }, { duration: 115, easing: 'ease-out', fill: 'forwards' });
+        fade.onfinish = fade.oncancel = () => tile.remove();
+      }
+    } else if (file !== before && (modal.open || !el.closest('#looks'))) {
+      el.querySelector('.look-detail')?.remove();
+      changing.add(el);
     }
   }
-  const before = changing.map(capture);
+  if (poseChanged) {
+    for (const a of nav) changing.add(a.firstElementChild);
+    if (profile) changing.add(profile);
+  }
+  if (desk && (sceneChanged || prior.style.startsWith('chibi-') || style.startsWith('chibi-'))) changing.add(desk);
+  if (sceneChanged) {
+    if (chair) changing.add(chair);
+    for (const rail of rails) changing.add(rail);
+  }
+  const frames = quiet() ? [] : [...changing].filter(el => el.isConnected).map(el => [el, capture(el)]);
   for (const a of nav) freeze(a.firstElementChild);
-  root.dataset.art = style;
-  root.dataset.skin = theme;
+  if (prior.style !== style) root.dataset.art = style;
+  if (sceneChanged) root.dataset.skin = theme;
   if (!sceneChanged && desk?.isConnected) animateFrame(desk, 'writing', true);
-  changing.forEach((el, i) => dissolve(el, before[i]));
+  for (const [el, frame] of frames) dissolve(el, frame);
   if (sceneChanged) {
     $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
     const rail = $('#story:not([hidden]) .rail:not([data-later])');
@@ -506,7 +634,7 @@ async function applyLook({ style, theme }) {
     window.dispatchEvent(new Event('skin'));
   }
 }
-const { cycle, closeAppearance } = initAppearance(applyLook, () => {
+const { cycle, closeAppearance } = initAppearance(applyLook, warmLook, () => {
   endPreview(true);
   stopPet();
 });
@@ -574,7 +702,9 @@ function sky() {
   function draw(t, resized = false) {
     cancelAnimationFrame(raf);
     if (house.hidden || document.hidden || !w) return;
-    if (!quiet()) raf = requestAnimationFrame(draw);
+    // Preserve the sky under the picker without repainting a full-size
+    // canvas behind every intermediate frame of the preview.
+    if (!quiet() && !modal.open) raf = requestAnimationFrame(draw);
     if (!resized && t - last < 33) return;
     last = t;
     ctx.clearRect(0, 0, w, h);
@@ -614,7 +744,9 @@ function sky() {
   new ResizeObserver(size).observe(canvas);
   document.addEventListener('visibilitychange', size);
   motion.addEventListener('change', size);
-  window.addEventListener('skin', size);
+  const redraw = () => draw(performance.now(), true);
+  window.addEventListener('skin', redraw);
+  modal.addEventListener('close', redraw);
   size();
 }
 let dispose, routeVersion = 0;

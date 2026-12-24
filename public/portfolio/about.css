@@ -111,13 +111,13 @@ html:not([data-art=sculpt]) .profile-art .still.atlas {
   padding: 1.5rem 0 var(--space);
   background: radial-gradient(ellipse 42% 42% at 50% 40%, color-mix(in srgb, var(--tint) 8%, transparent), transparent);
 }
-.collection {
+.influence-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: min(92%, 925px);
   margin: 2rem auto .8rem;
 }
-.collection label, .puppy-switch label {
+.influence-options label, .puppy-switch label {
   position: relative;
   cursor: pointer;
   border-radius: 1.6rem;
@@ -136,8 +136,8 @@ html:not([data-art=sculpt]) .profile-art .still.atlas {
 }
 .keepsake.games { background-position: 50% 0; }
 .keepsake.books { background-position: 100% 0; }
-.collection label:is(:hover,:focus-within) .keepsake { transform: translateY(-3%) rotate(-3deg); filter: brightness(1); }
-.collection input:checked + .keepsake {
+.influence-options label:is(:hover,:focus-within) .keepsake { transform: translateY(-3%) rotate(-3deg); filter: brightness(1); }
+.influence-options input:checked + .keepsake {
   transform: translateY(-3%) scale(1.05);
   filter: drop-shadow(0 .8rem .9rem #0005) drop-shadow(0 0 18px color-mix(in srgb, var(--gold) 16%, transparent));
 }
@@ -149,8 +149,8 @@ html:not([data-art=sculpt]) .profile-art .still.atlas {
   font-weight: 550;
   color: var(--muted);
 }
-.collection label:is(:hover,:has(:checked)) .item-title { color: var(--deep); }
-.collection :checked ~ .item-title::after {
+.influence-options label:is(:hover,:has(:checked)) .item-title { color: var(--deep); }
+.influence-options :checked ~ .item-title::after {
   content: '';
   position: absolute;
   inset: auto 12% 0;
@@ -243,7 +243,7 @@ html:not([data-art=sculpt]) .profile-art .still.atlas {
 }
 .puppy-switch :checked + span { color: var(--paper); background: var(--deep); }
 @supports not selector(:has(*)) {
-  .collection, .puppy-switch, .jasper-puppy { display: none; }
+  .influence-options, .puppy-switch, .jasper-puppy { display: none; }
   .captions { display: block; }
 }
 .snapshots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin: 3rem auto; }
@@ -317,7 +317,7 @@ html:not([data-art=sculpt]) .profile-art .still.atlas {
   #inside .bio-text h1 { font-size: clamp(2.65rem, 12vw, 4.4rem); }
   #inside .bio-text .bio-intro { font-size: 1.26rem; margin-top: .85em; }
   .bio-links { margin-top: .75rem; justify-content: space-between; max-width: 365px; font-size: .95rem; gap: .3rem; }
-  .collection { width: min(98%, 650px); margin: 1.6rem auto .4rem; }
+  .influence-options { width: min(98%, 650px); margin: 1.6rem auto .4rem; }
   .keepsake { width: 97%; }
   .item-title { font-size: clamp(.83rem, 3.6vw, 1rem); }
   .captions { width: var(--spread); }

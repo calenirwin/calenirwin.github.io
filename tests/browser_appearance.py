@@ -1,0 +1,119 @@
+"""Exercise cold, warm and interrupted appearance changes on the built site."""
+import functools
+import os
+from pathlib import Path
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+out = root / ".visual-evidence"
+out.mkdir(exist_ok=True)
+pending = {}
+
+
+class Preview(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        if gate := pending.get(urlsplit(self.path).path):
+            gate.wait(timeout=15)
+        super().do_GET()
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Preview, directory=str(root / "dist")))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f"http://127.0.0.1:{server.server_port}"
+try:
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--no-sandbox"])
+        for width in (1440, 390):
+            errors = []
+            page = browser.new_page(viewport={"width": width, "height": 844},
+                                    is_mobile=width == 390, has_touch=width == 390)
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.set_default_timeout(5000)
+            page.goto(base + "/")
+            page.locator("#arrival").wait_for(state="hidden")
+            def settled():
+                # Wait on actual compositor cleanup, not a fixed number of CPU milliseconds.
+                page.locator(".old-lettering, .look-proof, .look-detail, .outgoing-art").first.wait_for(
+                    state="detached", timeout=1800
+                )
+
+            opener = page.get_by_role("button", name="Appearance", exact=True)
+            opener.click()
+            panel = page.locator("#looks")
+            page.wait_for_load_state("networkidle")
+            first = pending["/portfolio/art/styles/chibi-pixel/home.webp"] = threading.Event()
+            second = pending["/portfolio/art/styles/felt/nav.webp"] = threading.Event()
+            panel.locator('[data-value="chibi-pixel"]').click()
+            proof = panel.locator('.look-pair .look-proof[data-file="styles/chibi-pixel/home"]')
+            proof.wait_for()
+            assert proof.evaluate("el => el.width === 224 && el.height === 224")
+            assert panel.locator(".look-land .look-proof").evaluate("el => el.width === 430 && el.height === 160")
+            assert page.locator("html").get_attribute("data-art") == "sculpt"
+            page.wait_for_timeout(240)
+            panel.screenshot(path=out / f"instant-{width}.png")
+            panel.locator('[data-value="felt"]').click()
+            panel.locator('.look-pair .look-proof[data-file="styles/felt/home"]').wait_for()
+            first.set()
+            page.wait_for_timeout(260)
+            # The first download arrived late. Neither layer can revert.
+            assert panel.locator(".look-pair .look-proof").get_attribute("data-file") == "styles/felt/home"
+            assert page.locator("#pet .look-proof").get_attribute("data-file") == "styles/felt/home"
+            panel.screenshot(path=out / f"before-detail-{width}.png")
+            second.set()
+            page.locator('html[data-art="felt"]').wait_for()
+            settled()
+            panel.screenshot(path=out / f"after-detail-{width}.png")
+            pending.clear()
+
+            # A rapid burst ends on a warm selection, with no queued exits.
+            panel.evaluate("""el => {
+                for (const id of ['chibi-pixel', 'felt', 'chibi-pixel', 'felt', 'chibi-pixel'])
+                    el.querySelector('[data-value="' + id + '"]').click();
+            }""")
+            page.locator('html[data-art="chibi-pixel"]').wait_for()
+            settled()
+            assert panel.locator(".look-pair").evaluate("el => getComputedStyle(el).backgroundImage.includes('chibi-pixel/home')")
+            # Closing during a cold load leaves the selected portrait on Home.
+            third = pending["/portfolio/art/styles/woodcut/home.webp"] = threading.Event()
+            panel.locator('[data-value="woodcut"]').click()
+            page.locator('#pet [data-file="styles/woodcut/home"]').wait_for()
+            page.keyboard.press("Escape")
+            panel.wait_for(state="hidden")
+            assert page.locator("#pet .look-proof").is_visible()
+            third.set()
+            page.locator('html[data-art="woodcut"]').wait_for()
+            settled()
+            assert page.locator("#pet .pair").evaluate("el => getComputedStyle(el).backgroundImage.includes('woodcut/home')")
+            pending.clear()
+            # The About globe shares the chosen style and typeface.
+            page.goto(base + "/#about")
+            page.locator(".profile-name .name-art").wait_for()
+            mast = page.locator("#mast").bounding_box()
+            opener.click()
+            panel.locator('[data-value="chibi-round"]').click()
+            page.locator('html[data-art="chibi-round"]').wait_for()
+            if width == 390:
+                panel.locator('[data-part="font"]').click()
+                panel.locator('[data-value="autograph"]').click()
+            else:
+                panel.locator("#next-font").click()
+            page.locator('.profile-name[data-face="autograph"] svg').first.wait_for()
+            page.keyboard.press("Escape")
+            settled()
+            assert page.locator("#mast").bounding_box() == mast
+            assert page.locator(".profile-art .atlas").evaluate("el => getComputedStyle(el).backgroundImage.includes('chibi-round/atlas')")
+            assert not errors, errors
+            page.close()
+            print(f"{width}px passed cold preview, late responses, rapid changes, close during load and About.", flush=True)
+        browser.close()
+finally:
+    for gate in pending.values():
+        gate.set()
+    server.shutdown()

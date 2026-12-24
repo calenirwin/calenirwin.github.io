@@ -22,7 +22,7 @@ function reveal(el, offset, duration) {
   );
 }
 
-export function initAppearance(applyLook, beforeOpen) {
+export function initAppearance(applyLook, warmLook, beforeOpen) {
   const choice = { style: root.dataset.art, theme: root.dataset.skin, font: root.dataset.type };
   let savedChoice = { ...choice };
   let activeTab = 'style';
@@ -58,14 +58,22 @@ export function initAppearance(applyLook, beforeOpen) {
       await document.fonts.load(family, 'Calen Irwin').catch(() => {});
       if (el.dataset.face !== face.id) return;
     }
+    const previous = el.firstElementChild;
     el.innerHTML = typeset(face);
-    if (!first) reveal(el.firstElementChild, '0 4px', 180);
+    if (first || !looks.open || reduced.matches) return;
+    // Keep the baseline and the surrounding layout fixed during a font swap.
+    const timing = { duration: 145, easing: 'ease-out' };
+    previous.classList.add('old-lettering');
+    el.firstElementChild.animate({ opacity: [0, 1] }, timing);
+    el.append(previous);
+    const fade = previous.animate({ opacity: [1, 0] }, { ...timing, fill: 'forwards' });
+    fade.onfinish = fade.oncancel = () => previous.remove();
   }
   function showFace(id) {
     const face = find('font', id);
     for (const el of $$('#signature .big-footer-name, .profile-name')) lettering(el, face);
     if (built) lettering($('#font-proof'), face);
-    root.dataset.type = id;
+    if (root.dataset.type !== id) root.dataset.type = id;
   }
   window.addEventListener('portfolio:route-ready', () => {
     lettering($('.profile-name'), find('font', choice.font));
@@ -92,8 +100,10 @@ export function initAppearance(applyLook, beforeOpen) {
   }
   function syncFonts() {
     const face = find('font', choice.font);
-    $('#face-name').textContent = face.name;
-    $('#current-font').setAttribute('aria-label', face.name + ', browse fonts');
+    if ($('#face-name').textContent !== face.name) {
+      $('#face-name').textContent = face.name;
+      $('#current-font').setAttribute('aria-label', face.name + ', browse fonts');
+    }
     showFace(choice.font);
   }
   let returnToFont = 'all-fonts';
@@ -132,8 +142,15 @@ export function initAppearance(applyLook, beforeOpen) {
         fontView(true);
       };
     }
-    $('#prev-font').onclick = () => stepFont(-1);
-    $('#next-font').onclick = () => stepFont(1);
+    for (const [id, delta] of [['prev-font', -1], ['next-font', 1]]) {
+      const arrow = $('#' + id);
+      arrow.onclick = () => stepFont(delta);
+      arrow.onpointerenter = arrow.onfocus = () => {
+        const i = fonts.findIndex(f => f.id === choice.font);
+        const face = fonts[(i + delta + fonts.length) % fonts.length];
+        document.fonts?.load('1em CI' + face.id, 'Calen Irwin').catch(() => {});
+      };
+    }
     $('#back-settings').onclick = () => fontView(false);
     const list = $('#font-list');
     list.addEventListener('pointerleave', () => showFace(choice.font));
@@ -186,9 +203,10 @@ export function initAppearance(applyLook, beforeOpen) {
 
   function sync({ save = true, source = 'selection' } = {}) {
     if (save) saveSelection(source);
-    $$('#looks [data-axis]').forEach((b) =>
-      b.setAttribute('aria-pressed', String(choice[b.dataset.axis] === b.dataset.value)),
-    );
+    for (const b of $$('#looks [data-axis]')) {
+      const pressed = String(choice[b.dataset.axis] === b.dataset.value);
+      if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed);
+    }
     $$('#looks [data-part]').forEach((b) =>
       b.setAttribute(
         'aria-label',
@@ -198,7 +216,7 @@ export function initAppearance(applyLook, beforeOpen) {
     updateWardrobe();
     syncFonts();
     $('#look-status').textContent = summary();
-    applyLook(choice);
+    applyLook(choice, previewTiles());
   }
   function roll(b) {
     const dice = b.querySelector('.dice');
@@ -236,6 +254,17 @@ export function initAppearance(applyLook, beforeOpen) {
     const theme = themes.indexOf(item);
     return group === 'theme' && theme > 0 ? originals.length + theme - 1 : Math.max(0, landscapeIndex(item));
   };
+  function previewTiles() {
+    const style = find('style', choice.style);
+    const theme = find('theme', choice.theme);
+    const scenery = theme === themes[0] ? landscapeIndex(style) : artwork(theme, 'theme');
+    const tile = (sheet, index, columns = 5, rows = 3) => ({ sheet: 'styles/' + sheet, index, columns, rows });
+    return {
+      landscape: tile('scenery', scenery),
+      portrait: chibis.includes(style) ? tile('chibi', chibis.indexOf(style), 3, 1)
+        : tile('portraits', style === art[0] ? artwork(theme, 'theme') : landscapeIndex(style)),
+    };
+  }
   function makeTile(button, group, item) {
     const feature = group === 'style' && item === art[0];
     if (feature) button.classList.add('feature');
@@ -274,7 +303,7 @@ export function initAppearance(applyLook, beforeOpen) {
     const style = find('style', choice.style);
     const full = outfitCount(style) > 1;
     $('#theme-pane').classList.toggle('has-outfits', full);
-    $('#coverage').innerHTML = full ? hanger + 'Outfit and scenery' : 'Scenery only';
+    if (shownStyle !== choice.style) $('#coverage').innerHTML = full ? hanger + 'Outfit and scenery' : 'Scenery only';
     $('#coverage').title = full
       ? 'The theme preview shows the outfit you’ll wear with Jasper.'
       : 'This art style uses one outfit across every setting.';
@@ -292,11 +321,28 @@ export function initAppearance(applyLook, beforeOpen) {
         const others = themes.filter((t) => t !== centre);
         [others[0], others.at(-1), centre].forEach((t, i) => frame(layers[i], artwork(t, 'theme')));
       } else {
-        frame(layers[0], artwork(item, 'style'));
+        if (!shownStyle) frame(layers[0], artwork(item, 'style'));
       }
     }
     shownStyle = choice.style;
     shownTheme = choice.theme;
+  }
+
+  // Only warm a deliberate hover, focus or press. Passing over the grid
+  // shouldn't start downloads for every style the pointer crosses.
+  let intent;
+  function prepare(button, group, id) {
+    const warm = () => {
+      clearTimeout(intent);
+      if (group === 'font') document.fonts?.load('1em CI' + id, 'Calen Irwin').catch(() => {});
+      else warmLook({ ...choice, [group]: id });
+    };
+    button.onpointerenter = e => {
+      if (e.pointerType === 'mouse') intent = setTimeout(warm, 65);
+    };
+    button.onpointerleave = () => clearTimeout(intent);
+    button.onfocus = () => { if (button.matches(':focus-visible')) warm(); };
+    button.onpointerdown = warm;
   }
 
   function makeOptions() {
@@ -324,6 +370,7 @@ export function initAppearance(applyLook, beforeOpen) {
             b.title = opt.name + ' has ' + count + ' outfits. Choose a theme to try them.';
           }
         }
+        prepare(b, group, opt.id);
         b.onclick = () => {
           choice[group] = opt.id;
           sync();
@@ -381,6 +428,7 @@ export function initAppearance(applyLook, beforeOpen) {
   }
   function closeAppearance() {
     if (!looks.open) return;
+    clearTimeout(intent);
     looks.close();
     root.style.removeProperty('scrollbar-gutter');
     opener.setAttribute('aria-expanded', 'false');
@@ -393,7 +441,7 @@ export function initAppearance(applyLook, beforeOpen) {
     const index = themes.findIndex((t) => t.id === choice.theme);
     choice.theme = themes[(index + dir + themes.length) % themes.length].id;
     saveSelection('cycle');
-    applyLook(choice);
+    applyLook(choice, previewTiles());
   }
   opener.onclick = openPicker;
   looks.addEventListener('cancel', (e) => {

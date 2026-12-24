@@ -257,8 +257,8 @@
   }
 }
 #looks::backdrop {
-  background: rgb(2 10 22 / 60%);
-  backdrop-filter: blur(5px);
+  /* A tint avoids filtering the whole page on each preview frame. */
+  background: rgb(2 10 22 / 72%);
   opacity: 0;
   transition-duration: 165ms;
 }
@@ -1353,8 +1353,13 @@
 }
 #looks .layer .vista {
   background-image: url(art/styles/scenery.webp);
-  width: 100%;
+  position: absolute;
   height: 100%;
+  width: auto;
+  min-width: 100%;
+  aspect-ratio: 43/16;
+  left: 50%;
+  translate: -50% 0;
 }
 #looks .layer .sample {
   background-image: url(art/styles/portraits.webp);
@@ -1439,3 +1444,19 @@ html[data-art^='chibi-'] #home .jasper { translate: -8% 58%; }
   html[data-art^='chibi-'] #home .cale { translate: 0 -12%; }
   html[data-art^='chibi-'] #home .jasper { translate: 5% 47%; }
 }
+
+/* The quick frame and the final artwork share size, crop and baseline. */
+:is(.look-proof, .look-detail, canvas.outgoing-art) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: center bottom;
+  object-fit: contain;
+  pointer-events: none;
+}
+.look-land canvas { object-fit: cover; }
+.scenery canvas { object-fit: fill; }
+
+#signature .big-footer-name, .profile-name, .story-chapter { position: relative; }
+.name-art.old-lettering { position: absolute; inset: 0; pointer-events: none; }
