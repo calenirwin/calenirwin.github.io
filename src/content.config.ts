@@ -20,6 +20,8 @@ const pages = defineCollection({
     title: z.string(), description: z.string().default(''),
     greeting: z.string().optional(), introduction: z.string().optional(), building: z.string().optional(),
     workTitle: z.string().optional(), outsideTitle: z.string().optional(),
+    influencesTitle: z.string().optional(), cards: z.string().optional(), games: z.string().optional(),
+    jasperBirth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
     outside: z.string().optional(), reading: z.string().optional(),
     photos: z.array(z.object({
       image: z.string().startsWith('/uploads/'), alt: z.string().trim().min(1), caption: z.string().optional(),

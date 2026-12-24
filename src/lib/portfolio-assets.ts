@@ -15,7 +15,7 @@ export function assetUrl(name: string) {
 
 const modules = files.filter(file => file.endsWith('.js'));
 export const imports = Object.fromEntries(modules.map(name => ['/portfolio/' + name, assetUrl(name)]));
-const sheets = ['site', 'interiors', 'library', 'edition', 'reading', 'refine', 'looks', 'about', 'field']
+const sheets = ['site', 'interiors', 'library', 'edition', 'reading', 'refine', 'looks', 'about', 'field', 'masthead']
   .map(name => name + '.css');
 
 // One render-blocking request in production. Keep the CSS at /portfolio/ so

@@ -1,3 +1,4 @@
+import { ageInWords } from './age.js';
 import { scenes, escapeText } from './content.js';
 // Use the same rendered covers, copy and links as the standalone project pages.
 const books = scenes.projects.map(({ id, name, project }) => {
@@ -116,9 +117,9 @@ function story(view, sub) {
   const panel = view.querySelector('.story-map');
   const layout = view.querySelector('.story-layout');
   const sections = [...view.querySelectorAll('[data-stop]')];
+  control.hidden = false;
   const stop = sections.find(el => el.dataset.stop === sub);
   if (stop) stop.scrollIntoView({ block: 'start' });
-  control.hidden = false;
   let generation = 0, detach;
   function position() {
     const line = innerHeight * .5;
@@ -175,11 +176,11 @@ function illustrate(panel, animate) {
       if (!isIntersecting) continue;
       target.removeAttribute('data-later');
       observer.unobserve(target);
-      if (target.classList.contains('rail')) animate(target, 'rail', true);
+      if (target.matches('#story .rail')) animate(target, 'rail', true);
     }
   }, { rootMargin: '48px 0px' });
   panel.querySelectorAll('[data-later]').forEach(node => observer.observe(node));
-  const rail = panel.querySelector('.rail:not([data-later])');
+  const rail = panel.querySelector('#story .rail:not([data-later])');
   if (rail) animate(rail, 'rail', true);
   return () => observer.disconnect();
 }
@@ -191,23 +192,15 @@ function profile(view, sub) {
   const print = cv.querySelector('#print');
   print.hidden = false;
   print.onclick = () => window.print();
-  const button = view.querySelector('.throw');
-  const field = button.parentElement;
-  button.hidden = false;
-  let timer;
-  button.onclick = () => {
-    clearTimeout(timer);
-    field.classList.remove('play');
-    // Restart on the next style calculation, including a second throw mid-run.
-    field.getBoundingClientRect();
-    field.classList.add('play');
-    timer = setTimeout(() => field.classList.remove('play'), 2660);
-  };
-  return () => {
-    clearTimeout(timer);
-    field.classList.remove('play');
-    button.onclick = null;
-  };
+  const born = view.querySelector('.jasper-age time');
+  if (born) {
+    const age = ageInWords(born.dateTime);
+    if (age) {
+      born.title ||= born.textContent;
+      born.textContent = age;
+    }
+  }
+  return () => { print.onclick = null; };
 }
 
 function about(sub, el, animate, feature) {

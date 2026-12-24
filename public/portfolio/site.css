@@ -178,7 +178,6 @@ img {
 .identity,
 .tools,
 #wardrobe,
-.exit,
 .cast,
 .signature-link {
   display: flex;
@@ -342,11 +341,6 @@ img {
   justify-self: end;
   gap: clamp(5px, 1vw, 22px);
 }
-.exit {
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-}
 #wardrobe {
   min-height: 44px;
   gap: 10px;
@@ -360,9 +354,6 @@ img {
 .tools > *:is(:hover, :focus-visible),
 .colophon a:hover {
   color: var(--deep);
-}
-[data-page='home'] .exit {
-  display: none;
 }
 .cast {
   gap: clamp(15px, 2.6vw, 52px);
@@ -687,19 +678,9 @@ html:not([data-skin='dusk']) .projection .still {
     --foot: clamp(54px, 9.3dvh, 84px);
     --title: 16vw;
   }
-  #mast {
-    grid-template-columns: 1fr 1fr;
-  }
   #home {
     --base: calc(var(--title) + var(--foot) + var(--glyph) + 8.4dvh);
     --actor: min(91vw, calc((100dvh - var(--base) - var(--bar) - 3.8dvh) / 1.16));
-  }
-  .cast {
-    position: absolute;
-    top: calc(100dvh - var(--title) - var(--foot) - var(--glyph) - 6.55dvh);
-    width: 100%;
-    left: 0;
-    gap: min(2.7vw, 4dvh);
   }
   .cast .navlabel {
     opacity: 1;
@@ -739,9 +720,6 @@ html:not([data-skin='dusk']) .projection .still {
   .outlets {
     gap: 16px;
   }
-  html:not([data-page='home']) .cast {
-    display: none;
-  }
   .identity {
     gap: 4px;
   }
@@ -775,14 +753,8 @@ html:not([data-skin='dusk']) .projection .still {
   }
 }
 @media (orientation: landscape) and (max-width: 620px) {
-  html:not([data-page='home']) #mast #pageTitle {
-    display: none;
-  }
   #mast #wardrobe span {
     display: none;
-  }
-  #mast .exit {
-    width: 31px;
   }
   #mast #wardrobe {
     width: 37px;

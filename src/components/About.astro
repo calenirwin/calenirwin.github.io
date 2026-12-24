@@ -8,9 +8,16 @@ const home = Astro.url.pathname === '/';
 const page = (await getEntry('pages', 'about'))!;
 const { Content } = await render(page);
 const bio = page.data;
-const cv = (await getEntry('pages', 'cv'))!;
 const tabs = [['bio', 'About'], ['interests', 'Interests'], ['story', 'Story']];
 const link = (id: string) => home ? (id === 'bio' ? '#about' : '#about/' + id) : '#' + id;
+const born = bio.jasperBirth && new Date(bio.jasperBirth + '-01');
+const month = (date: Date) => date.toLocaleDateString('en-CA', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const puppy = born && new Date(Date.UTC(born.getUTCFullYear(), born.getUTCMonth() + 2));
+const influences = [
+  { id: 'cards', title: 'Trading cards', text: bio.cards },
+  { id: 'games', title: 'Games', text: bio.games },
+  { id: 'books', title: 'Books', text: bio.reading },
+].filter(item => item.text);
 const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, queens: 3 };
 ---
 <div class="about-flow">
@@ -22,23 +29,39 @@ const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, quee
   <section id="bio" data-panel aria-labelledby="greeting">
     <div class="bio-block bio-opening">
       <div class="bio-text">
-        <h1 id="greeting">{bio.greeting}</h1>
+        <h1 id="greeting" aria-label={bio.greeting}><span class:list={[bio.greeting === site.name && 'profile-name']}>{bio.greeting}</span></h1>
         <p class="bio-intro">{bio.introduction}</p>
         {bio.building && <p>{bio.building}</p>}
         <div class="bio-links cvlinks">
+          <a class="link" href={link('story')}>My story <span aria-hidden="true">→</span></a>
           <a class="link" data-route="projects" href="/projects/">Projects <span aria-hidden="true">→</span></a>
-          {cv.data.download.startsWith('/files/') && <a class="link" href={cv.data.download}>CV <span aria-hidden="true">↓</span></a>}
           <a class="link" href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3H13V12"/></svg></a>
         </div>
       </div>
-      <div class="bio-sketch workshop">
-        <div class="still work" role="img" aria-label="Cale working on a laptop beside Jasper and a little wheeled robot."></div>
-        <svg class="sparks" aria-hidden="true" viewBox="0 0 400 400" fill="currentColor">
-          <path d="M39 121Q39 136 51 137Q39 138 39 153Q38 138 26 137Q38 136 39 121"/>
-          <path d="M61 108Q62 116 68 117Q62 118 61 126Q60 118 54 117Q60 116 61 108M325 29Q326 41 335 42Q326 43 325 55Q324 43 315 42Q324 41 325 29"/>
-        </svg>
-      </div>
+      <a href={link('map')} class="bio-sketch profile-art" aria-label="Explore my story on the map">
+        <span class="still atlas" aria-hidden="true"></span>
+        <span class="map-link" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17m6-14v17"/></svg>
+          Explore map
+        </span>
+      </a>
     </div>
+    {influences.length > 0 && <section class="influences bio-text" aria-labelledby="influences-title">
+      <h2 id="influences-title">{bio.influencesTitle}</h2>
+      <div class="collection" role="radiogroup" aria-labelledby="influences-title">
+        {influences.map((item, index) => (
+          <label>
+            <input class="visually-hidden" type="radio" name="influence" value={item.id} checked={index === 0} aria-describedby={item.id + '-story'} />
+            <span class={'keepsake ' + item.id} data-later aria-hidden="true"></span>
+            <span class="item-title">{item.title}</span>
+          </label>
+        ))}
+      </div>
+      <div class="captions" aria-live="polite">
+        {influences.map(item => <p id={item.id + '-story'}>{item.text}</p>)}
+      </div>
+      <a class="link" href={link('interests')}>Books and music <span aria-hidden="true">→</span></a>
+    </section>}
     <div class="bio-block bio-railway">
       <div class="bio-sketch station"><div class="still rail" data-later role="img" aria-label={portfolio.stops.find(s => s.key === 'toronto')?.alt}></div></div>
       <div class="bio-text">
@@ -46,17 +69,29 @@ const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, quee
         <Content />
       </div>
     </div>
-    <details class="credentials" open={!home}>
+    <details class="credentials">
       <summary>Experience and education<svg aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></summary>
       <Resume />
     </details>
-    <svg class="night-train" viewBox="0 0 340 120" aria-hidden="true"><use href="#viaduct"/></svg>
-    <div class="bio-field">
-      <div class="bio-text">
-        <h2>{bio.outsideTitle}</h2>
-        <p>{bio.outside}</p>
-        <p>{bio.reading}</p>
-        <a class="link" href={link('interests')}>Books and music <span aria-hidden="true">→</span></a>
+    <footer class="jasper-spotlight" aria-labelledby="jasper-title">
+      <div class="bio-block">
+        <div class="bio-text">
+          <h2 id="jasper-title">{bio.outsideTitle}</h2>
+          {born && puppy && <p class="jasper-age" aria-live="polite">
+            <time class="current-age" datetime={bio.jasperBirth}>Born {month(born)}</time>
+            <span class="puppy-age">2 months old · {month(puppy)}</span>
+          </p>}
+          <p>{bio.outside}</p>
+          <div class="puppy-switch" role="radiogroup" aria-label="Jasper’s portrait">
+            <label><input type="radio" class="visually-hidden" name="portrait" value="puppy" /><span>2 months</span></label>
+            <label><input type="radio" class="visually-hidden" name="portrait" value="today" checked /><span>Today</span></label>
+          </div>
+        </div>
+        <div class="jasper-portrait">
+          <span class="jasper-puppy" role="img" data-later aria-label="Jasper as a puppy with a tennis ball"></span>
+          <span class="jasper-today" role="img" data-later aria-label="Jasper in his yellow bandana"></span>
+          <button class="pet-jasper" type="button" aria-label="Pet Jasper" title="Pet Jasper"></button>
+        </div>
       </div>
       {bio.photos.length > 0 && <div class="snapshots">
         {bio.photos.map(photo => <figure>
@@ -64,11 +99,7 @@ const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, quee
           {photo.caption && <figcaption>{photo.caption}</figcaption>}
         </figure>)}
       </div>}
-      <div class="fetch-field">
-        <svg aria-hidden="true" viewBox="0 0 340 120"><use href="#meadow"/><use class="fetch-run" href="#fetch"/></svg>
-        <button type="button" class="throw" hidden>Throw the ball</button>
-      </div>
-    </div>
+    </footer>
   </section>
   <section id="interests" data-panel aria-label="Interests">
     <div class="static-interests">
@@ -91,7 +122,7 @@ const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, quee
       </button>
       <span role="status"></span>
     </div>
-    <div class="story-layout">
+    <div id="map" class="story-layout">
       <div id="story-map" class="story-map" hidden></div>
       <div class="story-chapters">
         {portfolio.stops.map(stop => (

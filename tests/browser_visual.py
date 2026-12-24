@@ -165,6 +165,7 @@ with sync_playwright() as p:
             "about/",
         ]:
             page.goto(BASE + "/" + route)
+            page.locator("#arrival").wait_for(state="hidden")
             page.evaluate("document.fonts.ready")
             page.wait_for_timeout(300)
             assert page.evaluate(
@@ -314,6 +315,10 @@ with sync_playwright() as p:
     assert page.get_by_role("link", name="About").get_attribute("href") == "/about/"
     page.get_by_role("link", name="About").click()
     assert page.get_by_role("link", name="Seba Jun on Spotify").is_visible()
+    assert page.locator(".current-age").inner_text() == "Born July 2024"
+    page.locator(".puppy-switch label").first.click()
+    assert page.locator(".puppy-age").inner_text() == "2 months old · September 2024"
+    page.locator(".credentials summary").click()
     assert page.locator("#cv h2", has_text="Experience").is_visible()
     report.append({"noJavaScript": "project covers, destination links and the home footer passed"})
     b.close()

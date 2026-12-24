@@ -24,7 +24,7 @@ if (house) pet.disabled = false;
 // Only an ordinary click opts into the animated in-place experience.
 document.addEventListener('click', e => {
   if (e.defaultPrevented || !normalClick(e)) return;
-  const a = e.target.closest('a[data-route], a[data-project], a.exit');
+  const a = e.target.closest('a[data-route], a[data-project]');
   if (!a) return;
   const destination = a.dataset.route || (a.dataset.project ? 'projects/' + a.dataset.project : 'home');
   if (!house && (destination === 'home' || destination === 'writing')) return;
@@ -33,6 +33,34 @@ document.addEventListener('click', e => {
   else location.assign('/#' + destination);
 });
 root.classList.add('interactive');
+// The track belongs to the document, including dynamic views and an expanded CV.
+const mast = $('#mast');
+const journey = mast.querySelector('.journey');
+let framePending = false;
+function measurePage() {
+  if (framePending) return;
+  framePending = true;
+  requestAnimationFrame(() => {
+    framePending = false;
+    const distance = root.scrollHeight - root.clientHeight;
+    journey.hidden = distance < 2 || !!onHome();
+    const travelled = journey.hidden ? 0 : Math.max(0, Math.min(1, scrollY / distance));
+    mast.classList.toggle('compact', !journey.hidden && scrollY > 32);
+    journey.style.setProperty('--progress', travelled);
+    const percent = String(Math.round(100 * travelled));
+    if (journey.getAttribute('aria-valuenow') !== percent) {
+      journey.setAttribute('aria-valuenow', percent);
+      journey.title = percent + '%';
+    }
+  });
+}
+const pageSize = new ResizeObserver(measurePage);
+pageSize.observe($('#main'));
+for (const name of ['scroll', 'resize', 'pageshow', 'portfolio:route-ready']) {
+  window.addEventListener(name, measurePage, { passive: true });
+}
+measurePage();
+
 const illustrated = () => root.dataset.art !== 'sculpt';
 const pages = {
   home: '',
@@ -87,14 +115,14 @@ function waitForArt(page, sub) {
   const key = first(page, sub);
   const host = page === 'home' ? stage : page === 'projects' ? $('.front .bookart, .bigbook .bookart, .shelf-entry .bookart') :
     page === 'writing' ? $('.desk-art') : page === 'library' || sub === 'interests' ? $('.fireside') :
-    $('#bio:not([hidden]) .workshop, #story:not([hidden]) .story-chapter .rail');
+    $('#bio:not([hidden]) .profile-art, #story:not([hidden]) .story-chapter .rail');
   if (!key || !host) return arrival.finish();
   const end = arrival.start(host);
   const assets = [ready(key, 'high')];
   if (root.dataset.signing) {
     const { landscape, icons } = lookArt(root.dataset.art, skin());
     assets.push(...icons.map(file => ready(file)));
-    if (page === 'home') {
+    if (page === 'home' || host.matches('.profile-art')) {
       assets.push(ready(landscape, 'high'));
       if (document.fonts) assets.push(document.fonts.load('1em CI' + root.dataset.type, 'Calen Irwin'));
     }
@@ -239,7 +267,7 @@ function stopPet() {
   $('#love').replaceChildren();
   pet.classList.remove('busy');
 }
-function hearts() {
+function hearts(target = $('#love')) {
   for (let i = 0; i < (quiet() ? 1 : 5); i++) {
     const s = document.createElement('span');
     s.innerHTML =
@@ -260,10 +288,15 @@ function hearts() {
       i * 85 +
       'ms;';
     if (quiet()) h.style.animation = 'none';
-    $('#love').append(h);
+    target.append(h);
     setTimeout(() => h.remove(), quiet() ? 900 : 2000);
   }
 }
+// About is also mounted from a template, so bind the portrait once.
+$('#main').addEventListener('click', event => {
+  const button = event.target.closest('.pet-jasper');
+  if (button && !button.childElementCount) hearts(button);
+});
 if (pet)
   pet.onclick = async () => {
     const file = petSheet();
@@ -375,7 +408,7 @@ document.addEventListener('pointerdown', (e) => {
 motion.addEventListener('change', () => {
   endPreview();
   stopPet();
-  const rail = $('#inside [data-panel]:not([hidden]) .rail:not([data-later])');
+  const rail = $('#story:not([hidden]) .rail:not([data-later])');
   if (rail && !quiet()) animateFrame(rail, 'rail', true);
 });
 $('.skip-link').onclick = (e) => {
@@ -383,7 +416,7 @@ $('.skip-link').onclick = (e) => {
   $('#main').focus();
 };
 function cue() {
-  if (onHome() && !quiet() && !document.hidden && !hover && !modal.open) {
+  if (onHome() && !quiet() && !root.dataset.signing && !document.hidden && !hover && !modal.open) {
     const a = nav[cue.n++ % nav.length];
     animateFrame(a.firstElementChild, a.dataset.scene);
   }
@@ -399,7 +432,7 @@ if (house) {
 function capture(el) {
   const { backgroundImage, backgroundPosition, backgroundSize, opacity } = getComputedStyle(el);
   const frame = { backgroundImage, backgroundPosition, backgroundSize, opacity };
-  if (el.parentElement === projection) {
+  if (el.parentElement === projection || el.matches('.profile-art .atlas')) {
     Object.assign(frame, {
       left: el.offsetLeft + 'px', top: el.offsetTop + 'px',
       width: el.offsetWidth + 'px', height: el.offsetHeight + 'px',
@@ -437,9 +470,9 @@ async function applyLook({ style, theme }) {
   const original = style === 'sculpt';
   const { landscape, icons } = lookArt(style, theme);
   if (onHome() || modal.open) icons.push(first('home', '', { art: style, skin: theme }), landscape);
-  const workshop = $('#bio:not([hidden]) .workshop .work');
+  const profileArt = $('#bio:not([hidden]) .profile-art .atlas');
   const desk = $('.desk-art .writing');
-  if (desk || workshop) icons.push(first(desk ? 'writing' : 'about', '', { art: style, skin: theme }));
+  if (desk || profileArt) icons.push(first(desk ? 'writing' : 'about', '', { art: style, skin: theme }));
   await Promise.all(icons.map(key => ready(key)));
   if (requested !== key) return;
 
@@ -455,6 +488,7 @@ async function applyLook({ style, theme }) {
     }
     if (root.dataset.art !== style || original) {
       if (onHome()) changing.push($('.pair'));
+      if (profileArt) changing.push(profileArt);
       if (modal.open) changing.push($('.look-pair'));
       changing.push(...nav.map(a => a.firstElementChild));
     }
@@ -467,7 +501,7 @@ async function applyLook({ style, theme }) {
   changing.forEach((el, i) => dissolve(el, before[i]));
   if (sceneChanged) {
     $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
-    const rail = $('#inside [data-panel]:not([hidden]) .rail:not([data-later])');
+    const rail = $('#story:not([hidden]) .rail:not([data-later])');
     if (rail) animateFrame(rail, 'rail', true);
     window.dispatchEvent(new Event('skin'));
   }
@@ -615,7 +649,6 @@ async function route() {
   inside.hidden = p === 'home';
   inside.replaceChildren();
   const label = listening ? 'About' : pages[p];
-  $('#pageTitle').textContent = label;
   document.title = p === 'about' && sub === 'resume' ? 'Calen Irwin · Résumé' : (label ? label + ' · ' : '') + 'Calen Irwin';
   for (const a of nav) {
     if (a.dataset.route === (listening ? 'about' : p)) a.setAttribute('aria-current', 'page');

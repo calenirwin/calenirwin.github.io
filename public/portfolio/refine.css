@@ -71,24 +71,6 @@ html:not([data-skin='dusk']) .cast .still.writing { background-image: var(--navB
     opacity: 1;
     transform: translate(-50%, 1px);
   }
-  /* Inner pages keep the same three icons in the header. */
-  html:not([data-page='home']) #mast {
-    grid-template-columns: auto 1fr auto;
-    --glyph: min(12vw, 6.4dvh);
-  }
-  html:not([data-page='home']) #mast .cast {
-    display: flex;
-    position: static;
-    width: auto;
-    gap: 5.5vw;
-  }
-  html:not([data-page='home']) #pageTitle,
-  html:not([data-page='home']) #mast .exit {
-    display: none;
-  }
-  html:not([data-page='home']) .cast a[aria-current]:after {
-    bottom: -6px;
-  }
 }
 html:not(.interactive) .cast .navlabel {
   opacity: 1;

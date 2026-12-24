@@ -42,7 +42,7 @@ window.portfolioArt = (() => {
     if (section === 'about') {
       if (sub === 'cv' || sub === 'resume') return null;
       if (sub && sub !== 'bio') return dusk ? 'rail' : skin + '1';
-      return custom ? 'styles/' + art + '/work' : dusk ? 'work' : skin + '0';
+      return custom ? 'styles/' + art + '/atlas' : dusk ? 'atlas' : skin + '0';
     }
     return null;
   }
@@ -64,7 +64,7 @@ window.portfolioArt = (() => {
   // Use the versioned map so each parallel request is reused by import().
   if (direct || section === 'about') {
     const { imports } = JSON.parse(document.querySelector('script[type="importmap"]').textContent);
-    const dependencies = ['pages', 'content'];
+    const dependencies = ['pages', 'content', 'age'];
     if (section === 'writing') dependencies.push('writing');
     if (section === 'library' || sub === 'interests') dependencies.push('library');
     for (const file of dependencies) {

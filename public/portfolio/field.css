@@ -1,121 +1,29 @@
-/* The first visit signs into the masthead. Subsequent waits use the empty art slot. */
+/* A single opening signature. Later waits stay within the illustration slot. */
 #arrival {
   pointer-events: none;
   position: fixed;
-  z-index: 5;
+  z-index: 12;
   inset: var(--bar) 0 0;
   display: grid;
   place-items: center;
   color: var(--gold);
 }
-#arrival svg { width: min(29.81vw, 20.47dvh, 220px); overflow: visible; }
+#arrival svg { width: min(32vw, 21dvh, 212px); overflow: visible; }
 [data-signing] #arrival { inset: 0; }
 [data-signing] .signature-link svg { opacity: 0; }
+[data-signing=waiting] .callout path { animation-play-state: paused; }
 [data-signing=waiting] #portfolio { opacity: 0; }
-[data-signing=settling] #portfolio { animation: show-arrival .72s ease-in-out; }
+[data-signing=settling] #portfolio { animation: show-arrival .48s ease-in-out; }
 .arriving > #arrival { position: absolute; inset: 0; }
 .arriving > #arrival svg { width: min(49%, 138px); }
 .arriving > .autographs, .arriving > .ground { opacity: 0; }
-.scene-parts { position: absolute; pointer-events: none; }
-.fetch-field {
-  pointer-events: none;
-  text-align: center;
-  --run: 2.65s;
-  width: min(100%, 680px);
-  margin: 0 auto;
-  --repeat: 1;
-  --play: none;
-  --gait: none;
-}
-.fetch-field.play { --play: bound; --gait: run; }
-.fetch-field svg { width: 100%; overflow: visible; }
-.fetch-field .throw {
-  color: var(--deep);
-  pointer-events: auto;
-  padding: 0 1rem;
-  min-height: 44px;
-  margin-top: 6px;
-  font-weight: 550;
-  transition: color .2s;
-}
-.throw:hover { color: var(--ink); }
-.throw:before {
-  content: '';
-  display: inline-block;
-  width: .78rem;
-  height: .78rem;
-  margin-right: .55em;
-  border-radius: 50%;
-  background: radial-gradient(circle at 112% 80%, transparent 48%, white 50% 55%, transparent 57%), #d7e659;
-}
-.bound { transform: translate(118px, 75px); }
-.toss { transform: translate(210px, 88px); }
-.caught, .fluff { opacity: 0; }
+.bookart.arriving > #arrival { bottom: 20%; }
+.desk-art.arriving::before { opacity: .15; }
 @media (prefers-reduced-motion: no-preference) {
-  #arrival { animation: show-arrival .15s ease-out; }
-  .bound { animation: var(--play, bound) var(--run) linear var(--repeat); }
-  .leap { animation: var(--jump, leap) var(--run) linear var(--repeat); }
-  .bounce { animation: var(--bob, skip) .34s ease-in-out infinite; }
-  .stride { animation: var(--gait, run) .34s ease-in-out infinite alternate; }
-  .far { animation-direction: alternate-reverse; }
-  .ear-flop { animation: var(--ear, flop) .34s ease-in-out infinite; transform-origin: 19px -26px; }
-  .plume { animation: wag .38s ease-in-out infinite alternate; }
-  .toss { animation: var(--throw, toss) var(--run) linear var(--repeat); }
-  .caught { animation: var(--catch, caught) var(--run) step-end var(--repeat); }
-  .fluff { animation: var(--puff, fluff) var(--run) ease-out var(--repeat); transform-origin: 141px 75px; }
-  .fetch-field:not(.play) { --jump: none; --bob: none; --ear: none; --throw: none; --catch: none; --puff: none; }
+  #arrival { animation: show-arrival .12s ease-out; }
 }
 @keyframes show-arrival { from { opacity: 0; } }
-@keyframes bound {
-  0% { transform: translate(40px,75px); opacity: 0; }
-  7%, 94% { opacity: 1; }
-  66% { transform: translate(207px,75px); }
-  86% { transform: translate(251px,75px); }
-  100% { transform: translate(268px,75px); opacity: 0; }
-}
-@keyframes leap {
-  0%, 48%, 85%, 100% { transform: translateY(0); }
-  55%, 78% { transform: translateY(-19px); }
-  66% { transform: translateY(-29px); }
-}
-@keyframes toss {
-  0% { transform: translate(17px,33px); opacity: 0; }
-  7% { opacity: 1; }
-  13% { transform: translate(69px,14px); }
-  23% { transform: translate(109px,20px); }
-  32% { transform: translate(145px,44px); }
-  40% { transform: translate(177px,90px); }
-  49% { transform: translate(205px,51px); }
-  59% { transform: translate(231px,31px); }
-  65.99% { transform: translate(249px,36px); opacity: 1; }
-  66%,100% { opacity: 0; }
-}
-@keyframes caught { 0% { opacity: 0; } 66%,100% { opacity: 1; } }
-@keyframes fluff {
-  0%, 35% { opacity: 0; } 43% { opacity: 1; transform: translate(0,0); }
-  100% { opacity: 0; transform: translate(41px,-49px) rotate(49deg); }
-}
-@keyframes skip { 50% { transform: translateY(-3px) rotate(-3deg); } }
-@keyframes run { from { transform: rotate(-53deg); } to { transform: rotate(48deg); } }
-@keyframes flop { 50% { transform: rotate(32deg); } }
-@keyframes wag { from { transform: rotate(-13deg); } to { transform: rotate(26deg); } }
-@media (prefers-reduced-motion: reduce) { .throw { display: none; } }
 @media print {
-  #arrival, .scene-parts { display: none !important; }
+  #arrival { display: none !important; }
   [data-signing] #portfolio, [data-signing] .signature-link svg { opacity: 1; animation: none; }
-}
-.bookart.arriving > #arrival { bottom: 20%; }
-.workshop.arriving::before, .desk-art.arriving::before { opacity: .15; }
-
-.night-train {
-  mask-image: linear-gradient(to right, transparent, black 19% 81%, transparent);
-}
-.night-train { margin: clamp(46px, 7vw, 96px) auto 0; width: min(95%, 610px); --journey: 10s; }
-.crossing { transform: translateX(114px); }
-@media (prefers-reduced-motion: no-preference) {
-  .crossing { animation: cross-bridge var(--journey, 4s) linear infinite; }
-}
-@keyframes cross-bridge {
-  0% { transform: translateX(-96px); }
-  100% { transform: translateX(342px); }
 }

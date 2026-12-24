@@ -1,5 +1,4 @@
-// Runs before the navigation module, including on a slow direct link.
-// Each wait owns its completion callback, so old image decodes cannot close a new wait.
+// Runs before navigation. Downloading the artwork and signing happen concurrently.
 window.portfolioArt.arrival = (() => {
   const root = document.documentElement;
   const loader = document.getElementById('arrival');
@@ -14,25 +13,24 @@ window.portfolioArt.arrival = (() => {
     return p * p * (3 - 2 * p);
   }
 
+  const penUp = 920, hold = 150, travel = 520;
   function draw(t, age, lengths) {
-    // As the page becomes ready, finish any incomplete letters while moving home.
-    const full = ease(age, .02, .49);
-    const ink = [mix(ease(t, -.08, .72), 1, full), mix(ease(t, .818, 1.54), 1, full * full)];
+    const ink = [ease(t, -48, 430), ease(t, 485, penUp)];
     strokes.forEach((path, i) => {
       path.style.opacity = ink[i] ? '1' : '0';
       path.style.strokeDashoffset = lengths[i] * (1 - ink[i]);
-      path.style.stroke = age > .55 ? 'currentColor' : 'url(#ink)';
+      path.style.stroke = age > 285 ? 'currentColor' : 'url(#ink)';
     });
-    nib.style.opacity = 1 - ease(age, .06, .55);
-    if (age > .55) return;
+    nib.style.opacity = 1 - ease(age, 0, 270);
+    if (age > 270) return;
     const [c, i] = strokes.map((path, n) => path.getPointAtLength(ink[n] * lengths[n]));
-    const pass = ease(t, .717, .822);
-    const lift = ease(t, 1.55, 2.105);
-    const x = mix(mix(c.x, i.x, pass), 80 + 2 * Math.sin(t * 1.86), lift) + 6 * Math.sin(Math.PI * lift);
-    const y = mix(mix(c.y, i.y, pass) - 1.9 * Math.sin(Math.PI * pass), 18.5 + 2.6 * Math.cos(t * 2.6 + 1), lift);
-    const pulse = .88 + .12 * Math.sin(t * 3.5) + .25 * Math.sin(Math.PI * lift);
+    const pass = ease(t, 430, 485);
+    const lift = ease(t, penUp, 1160);
+    const x = mix(mix(c.x, i.x, pass), 79, lift) + 4 * Math.sin(Math.PI * lift);
+    const y = mix(mix(c.y, i.y, pass) - 2 * Math.sin(Math.PI * pass), 17, lift);
+    const pulse = .88 + .1 * Math.sin(t / 290) + .28 * Math.sin(Math.PI * lift);
     nib.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + pulse + ')');
-    glints.style.opacity = ease(t, 1.72, 2.03);
+    glints.style.opacity = ease(t, penUp, 1070);
   }
 
   let active;
@@ -49,66 +47,78 @@ window.portfolioArt.arrival = (() => {
     delete root.dataset.signing;
   }
 
+  function destination() {
+    const logo = document.querySelector('.signature-link svg')?.getBoundingClientRect();
+    if (!logo?.width) return;
+    svg.style.transform = '';
+    const box = svg.getBoundingClientRect();
+    return {
+      x: logo.x + logo.width / 2 - box.x - box.width / 2,
+      y: logo.y + logo.height / 2 - box.y - box.height / 2,
+      scale: Math.min(logo.width / box.width, logo.height / box.height),
+    };
+  }
+
   function start(host, initial = false) {
-    // Hand the same drawing from the HTML to the router and then to image decoding.
     if (active?.initial) return active.finish;
     cancel();
     const wait = active = { initial, host, finish };
     let startTime, leaving, target, lengths;
     if (initial) root.dataset.signing = 'waiting';
     wait.expiry = setTimeout(cancel, 7500);
-    wait.delay = setTimeout(() => {
+    function reveal() {
       if (host && (!host.isConnected || !host.getClientRects().length)) return cancel();
       host?.classList.add('arriving');
       host?.append(loader);
       loader.hidden = false;
-      if (reduced.matches) {
+      // In an illustration slot use the finished monogram. No stroke can be
+      // interrupted when the requested artwork arrives during navigation.
+      if (!initial || reduced.matches) {
         strokes.forEach(path => path.removeAttribute('style'));
         nib.style.opacity = 0;
         return;
       }
       lengths = strokes.map(path => path.getTotalLength());
       strokes.forEach((path, i) => { path.style.strokeDasharray = lengths[i]; });
-      startTime = performance.now();
-      render(startTime);
-    }, 190);
+      draw(0, 0, lengths);
+      wait.frame = requestAnimationFrame(render);
+    }
 
     function render(now) {
-      const t = (now - startTime) / 1000;
-      const age = leaving ? (now - leaving) / 1000 : 0;
-      if (age >= .812) return cancel();
+      startTime ??= now;
+      const t = now - startTime;
+      // An early decode never speeds up either stroke. A slow one holds the signed mark.
+      if (wait.ready && !target && t >= penUp + hold) {
+        target = destination();
+        if (!target) return cancel();
+        leaving = now;
+        root.dataset.signing = 'settling';
+      }
+      const age = target ? now - leaving : 0;
+      if (age >= travel) return cancel();
       draw(t, age, lengths);
-      const back = ease(age, .021, .812);
-      const arc = Math.sin(back * Math.PI);
-      const breath = 1 + .017 * Math.sin(t * 3.18 - .6);
       if (target) {
-        const x = back * target.x - innerWidth * .036 * arc;
-        const y = back * target.y + innerHeight * .055 * arc;
+        const back = ease(age, 0, travel);
+        const arc = Math.sin(back * Math.PI);
+        const x = back * target.x - innerWidth * .025 * arc;
+        const y = back * target.y + innerHeight * .036 * arc;
         svg.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + (-.045 * arc) +
-          'rad) scale(' + mix(breath, target.scale, back) + ')';
-      } else svg.style.transform = 'scale(' + breath + ')';
+          'rad) scale(' + mix(1, target.scale, back) + ')';
+      }
       wait.frame = requestAnimationFrame(render);
     }
 
     function finish() {
-      if (active !== wait || leaving) return;
-      if (!initial || !startTime || reduced.matches) return cancel();
-      const logo = document.querySelector('.signature-link svg')?.getBoundingClientRect();
-      if (!logo?.width) return cancel();
-      svg.style.transform = '';
-      const box = svg.getBoundingClientRect();
-      target = {
-        x: logo.x + logo.width / 2 - box.x - box.width / 2,
-        y: logo.y + logo.height / 2 - box.y - box.height / 2,
-        scale: Math.min(logo.width / box.width, logo.height / box.height),
-      };
-      leaving = performance.now();
-      root.dataset.signing = 'settling';
+      if (active !== wait) return;
+      if (!initial || loader.hidden || reduced.matches) return cancel();
+      wait.ready = true;
     }
+    // Always sign on arrival at home. Fast inner pages and navigation skip the overlay.
+    if (initial && root.dataset.page === 'home' && !root.dataset.opening) reveal();
+    else wait.delay = setTimeout(reveal, 190);
     return finish;
   }
 
-  // The artwork never intercepts a click or makes a visitor wait to navigate.
   for (const event of ['pointerdown', 'keydown', 'wheel', 'pagehide']) {
     window.addEventListener(event, cancel, { passive: true, capture: true });
   }

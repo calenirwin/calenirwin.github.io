@@ -85,6 +85,11 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     const about = read('dist/about/index.html');
     assert.match(about, /data-tab="bio">About<.*data-tab="interests">Interests<.*data-tab="story">Story</s);
     assert.match(about, /creative technologist and builder/);
+    const profile = about.split('id="bio"')[1].split('<details')[0];
+    assert.doesNotMatch(profile, /hnefatafl|patent|some days|on the railway/i);
+    assert.match(about, /class="current-age" datetime="2024-07">Born July 2024/);
+    assert.match(about, /role="progressbar" aria-label="Page progress"/);
+    assert.doesNotMatch(about, /fetch-field|night-train|Throw the ball/);
     assert.match(about, /class="map-switch" hidden/);
     for (const match of read('dist/portfolio/bundle.css').matchAll(/url\((art\/light\/[^)]+)\)/g)) {
       assert.ok(existsSync('dist/portfolio/' + match[1]), match[1]);
