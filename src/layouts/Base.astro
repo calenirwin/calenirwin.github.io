@@ -24,7 +24,7 @@ const path = Astro.url.pathname;
 const home = path === '/';
 const section = home ? 'home' : path.startsWith('/blog/') ? 'writing' : path.split('/')[1];
 // Both values are public browser configuration, never API credentials.
-const analyticsPage = !Astro.props.redirect && ['home', 'about', 'projects', 'writing'].includes(section);
+const analyticsPage = !Astro.props.redirect && ['home', 'about', 'projects', 'writing', 'cv'].includes(section);
 const rumToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN ?? '';
 const analyticsEvents = import.meta.env.PUBLIC_PORTFOLIO_EVENTS === 'true';
 const analyticsConfig = analyticsPage && ((/^[a-f0-9]{32}$/i.test(rumToken)) || analyticsEvents)

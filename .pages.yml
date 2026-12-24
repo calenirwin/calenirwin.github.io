@@ -137,17 +137,25 @@ content:
     fields:
       - { name: title, label: Heading, type: string, required: true }
       - { name: description, label: Search description, type: text }
-      - { name: greeting, label: Display name, type: string, required: true }
+      - { name: greeting, label: Greeting, type: string, required: true }
       - { name: introduction, label: Introduction, type: text, required: true }
-      - { name: building, label: Background, type: text }
-      - { name: influencesTitle, label: Influences heading, type: string }
-      - { name: cards, label: Trading cards, type: text }
-      - { name: games, label: Games, type: text }
-      - { name: reading, label: Books, type: text }
-      - { name: workTitle, label: Work heading, type: string }
-      - { name: body, label: Work, type: rich-text, options: { format: markdown, media: images } }
-      - { name: outsideTitle, label: Personal heading, type: string }
-      - { name: outside, label: Jasper, type: text }
+      - { name: body, label: Background, type: rich-text, options: { format: markdown, media: images } }
+      - name: history
+        label: Career
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Section heading, type: string, required: true }
+          - name: entries
+            label: Roles and degrees
+            type: object
+            list: true
+            fields:
+              - { name: place, label: Organization, type: string, required: true }
+              - { name: role, label: Role or degree, type: string, required: true }
+              - { name: period, label: Dates, type: string }
+              - { name: description, label: Description, type: text }
+      - { name: outside, label: Jasper, type: text, description: "Use {age} before Australian Shepherd to insert his age automatically." }
       - { name: jasperBirth, label: Jasper’s birth month (YYYY-MM), type: string, required: true }
       - name: photos
         label: Photos of Cale and Jasper

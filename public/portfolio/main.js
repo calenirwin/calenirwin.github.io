@@ -33,9 +33,15 @@ document.addEventListener('click', e => {
   else location.assign('/#' + destination);
 });
 root.classList.add('interactive');
-// The track belongs to the document, including dynamic views and an expanded CV.
+// Use the signature's own geometry, scaled by the SVG viewBox at every size.
 const mast = $('#mast');
-const journey = mast.querySelector('.journey');
+const progress = mast.querySelector('.reading-progress');
+const guide = mast.querySelector('.pen-guide');
+const spark = mast.querySelector('.reading-star');
+const [initialC, initialI] = mast.querySelectorAll('.ink-stroke');
+const guideLength = guide.getTotalLength();
+const cLength = initialC.getTotalLength(), iLength = initialI.getTotalLength();
+const clamp = n => Math.min(1, Math.max(0, n));
 let framePending = false;
 function measurePage() {
   if (framePending) return;
@@ -43,17 +49,24 @@ function measurePage() {
   requestAnimationFrame(() => {
     framePending = false;
     const distance = root.scrollHeight - root.clientHeight;
-    journey.hidden = distance < 2 || !!onHome();
-    const travelled = journey.hidden ? 0 : Math.max(0, Math.min(1, scrollY / distance));
-    mast.classList.toggle('compact', !journey.hidden && scrollY > 32);
-    journey.style.setProperty('--progress', travelled);
-    const percent = String(Math.round(100 * travelled));
-    if (journey.getAttribute('aria-valuenow') !== percent) {
-      journey.setAttribute('aria-valuenow', percent);
-      journey.title = percent + '%';
+    const active = distance > 1 && !onHome();
+    const fraction = active ? clamp(scrollY / distance) : 0;
+    const travelled = fraction * guideLength;
+    const point = active && !quiet() ? guide.getPointAtLength(travelled) : null;
+    progress.hidden = !active;
+    mast.classList.toggle('reading', active);
+    mast.style.setProperty('--wash', active ? clamp(scrollY / 72) : 0);
+    const percent = String(Math.round(100 * fraction));
+    if (progress.getAttribute('aria-valuenow') !== percent) {
+      progress.setAttribute('aria-valuenow', percent);
     }
+    if (!active) return;
+    initialC.style.strokeDashoffset = 1 - clamp(travelled / cLength);
+    initialI.style.strokeDashoffset = clamp((guideLength - travelled) / iLength);
+    if (point) spark.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
   });
 }
+motion.addEventListener('change', measurePage);
 const pageSize = new ResizeObserver(measurePage);
 pageSize.observe($('#main'));
 for (const name of ['scroll', 'resize', 'pageshow', 'portfolio:route-ready']) {
@@ -123,14 +136,14 @@ function waitForArt(page, sub) {
   const key = first(page, sub);
   const host = page === 'home' ? stage : page === 'projects' ? $('.front .bookart, .bigbook .bookart, .shelf-entry .bookart') :
     page === 'writing' ? $('.desk-art') : page === 'library' || sub === 'interests' ? $('.fireside') :
-    $('#bio:not([hidden]) .profile-art, #story:not([hidden]) .story-chapter .rail');
+    $('#story:not([hidden]) .story-chapter .rail');
   if (!key || !host) return arrival.finish();
   const end = arrival.start(host);
   const assets = [ready(key, 'high')];
   if (root.dataset.signing) {
     const { landscape, icons } = lookArt(root.dataset.art, skin());
     assets.push(...icons.map(file => ready(file)));
-    if (page === 'home' || host.matches('.profile-art')) {
+    if (page === 'home') {
       assets.push(ready(landscape, 'high'));
       if (document.fonts) assets.push(document.fonts.load('1em CI' + root.dataset.type, 'Calen Irwin'));
     }
@@ -441,7 +454,7 @@ function capture(el) {
   const { backgroundImage, backgroundPosition, backgroundSize, opacity, maskImage, maskComposite } = getComputedStyle(el);
   const frame = { backgroundImage, backgroundPosition, backgroundSize, opacity };
   if (el.matches('.rail')) Object.assign(frame, { maskImage, maskComposite });
-  if (el.parentElement === projection || el.matches('.profile-art .atlas, .rail, .chair, .desk-art .writing')) {
+  if (el.parentElement === projection || el.matches('.rail, .chair, .desk-art .writing')) {
     Object.assign(frame, {
       left: el.offsetLeft + 'px', top: el.offsetTop + 'px',
       width: el.offsetWidth + 'px', height: el.offsetHeight + 'px',
@@ -512,15 +525,13 @@ function lookFiles({ style, theme }) {
   const { landscape, icons } = lookArt(style, theme);
   const portrait = first('home', '', options);
   const files = [portrait, landscape, ...icons];
-  const profile = $('#bio:not([hidden]) .profile-art .atlas');
   const desk = $('.desk-art .writing');
   const chair = $('.fireside .chair');
   const rails = $$('#inside [data-panel]:not([hidden]) .rail:not([data-later])');
-  if (profile) files.push(first('about', '', options));
   if (desk) files.push(first('writing', '', options));
   if (chair) files.push('nook-' + theme);
   if (rails.length) files.push(first('about', 'story', options));
-  return { portrait, landscape, files, profile, desk, chair, rails };
+  return { portrait, landscape, files, desk, chair, rails };
 }
 
 function warmLook(choice) {
@@ -565,7 +576,7 @@ async function applyLook({ style, theme }, tiles) {
   requested = key;
   const current = ++revision;
   const same = root.dataset.art === style && skin() === theme;
-  const { portrait, landscape, files, profile, desk, chair, rails } = lookFiles({ style, theme });
+  const { portrait, landscape, files, desk, chair, rails } = lookFiles({ style, theme });
   const prior = { style: root.dataset.art, theme: skin() };
   const previousLand = lookArt(prior.style, prior.theme).landscape;
   const previousPair = first('home');
@@ -614,7 +625,6 @@ async function applyLook({ style, theme }, tiles) {
   }
   if (poseChanged) {
     for (const a of nav) changing.add(a.firstElementChild);
-    if (profile) changing.add(profile);
   }
   if (desk && (sceneChanged || prior.style.startsWith('chibi-') || style.startsWith('chibi-'))) changing.add(desk);
   if (sceneChanged) {
@@ -757,9 +767,10 @@ async function route() {
   delete root.dataset.analyticsProject;
   window.dispatchEvent(new Event('portfolio:route-start'));
   let [p, sub] = location.hash.slice(1).split('/');
-  // CV and Library are now chapters of About. Keep their old links working.
-  if (p === 'cv' || (p === 'library' && sub !== 'listen')) {
-    sub = p === 'cv' ? 'resume' : 'interests';
+  // Legacy résumé links lead straight to the printable document.
+  if (p === 'cv' || (p === 'about' && ['cv', 'resume'].includes(sub))) return location.replace('/cv/');
+  if (p === 'library' && sub !== 'listen') {
+    sub = 'interests';
     p = 'about';
     history.replaceState(null, '', '#about/' + sub);
   }
@@ -781,7 +792,7 @@ async function route() {
   inside.hidden = p === 'home';
   inside.replaceChildren();
   const label = listening ? 'About' : pages[p];
-  document.title = p === 'about' && sub === 'resume' ? 'Calen Irwin · Résumé' : (label ? label + ' · ' : '') + 'Calen Irwin';
+  document.title = (label ? label + ' · ' : '') + 'Calen Irwin';
   for (const a of nav) {
     if (a.dataset.route === (listening ? 'about' : p)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -799,7 +810,7 @@ async function route() {
     } catch (error) {
       if (version !== routeVersion) return;
       arrival.cancel();
-      const anchor = sub === 'interests' ? '#interests' : sub === 'cv' || sub === 'resume' ? '#cv' : sub ? '#story' : '';
+      const anchor = sub === 'interests' ? '#interests' : sub ? '#story' : '';
       const fallback = p === 'projects' ? '/projects/' : p === 'writing' ? '/blog/' : '/about/' + anchor;
       location.replace(fallback);
       return;
@@ -827,6 +838,7 @@ if (house) {
     const sub = location.hash.slice(1);
     if (version > 1) arrival.cancel();
     if (sub === 'main') return arrival.cancel();
+    if (sub === 'cv' || sub === 'resume') return location.replace('/cv/');
     try {
       const [{ mountPage }, feature] = await loadPages('about', sub);
       if (version !== routeVersion) return;
@@ -840,11 +852,14 @@ if (house) {
       arrival.cancel();
       delete root.dataset.chapter;
       $$('.about-flow [data-panel]').forEach(el => { el.hidden = false; });
-      $('.credentials').open = true;
     }
   }
   window.addEventListener('hashchange', standalone);
   standalone();
+} else if (root.dataset.page === 'cv') {
+  const print = $('#print');
+  print.hidden = false;
+  print.onclick = () => window.print();
 } else if (root.dataset.page === 'writing') {
   waitForArt('writing');
   import('./writing.js').then(({ enhanceWriting }) => enhanceWriting($('#inside'), animateFrame)).catch(() => {});

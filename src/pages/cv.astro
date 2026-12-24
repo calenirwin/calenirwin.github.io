@@ -1,6 +1,9 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Resume from '../components/Resume.astro';
+const cv = (await getEntry('pages', 'cv'))!;
 ---
-<Base title="CV" description="The CV is part of About." redirect="/about/#cv">
-  <section class="reading page-section"><p><a class="link" href="/about/#cv">The CV is now part of About</a></p></section>
+<Base title="Résumé" description={cv.data.description}>
+  <Resume />
 </Base>

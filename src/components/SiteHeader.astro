@@ -8,7 +8,10 @@ const links = [
   ['/blog/', 'writing', 'Writing', 'writing'],
 ];
 const path = Astro.url.pathname;
-const active = (href: string) => path === href ? 'page' : path.startsWith(href) ? 'location' : undefined;
+function active(href: string) {
+  if (path === href) return 'page';
+  if (path.startsWith(href) || (href === '/about/' && path === '/cv/')) return 'location';
+}
 ---
 <header id="mast" class="site-header">
   <div class="identity"><a href="/" data-route="home" class="signature-link" aria-label={site.name + ", home"}><Mark /></a></div>
@@ -24,14 +27,5 @@ const active = (href: string) => path === href ? 'page' : path.startsWith(href) 
       <svg class="palette" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.6-9 8.3 0 4.5 3.7 8.3 8.4 8.3 1.6 0 2.3-.9 2.3-1.9 0-1.4-1.2-1.7-1.2-3 0-1 .8-1.8 2-1.8h2.4c2.6 0 4.1-1.6 4.1-4 0-3.4-3.9-5.9-9-5.9Z"/><circle class="dab a" cx="7.6" cy="11.4" r="1.35"/><circle class="dab b" cx="10.4" cy="7.6" r="1.35"/><circle class="dab c" cx="15" cy="7.8" r="1.35"/><circle class="dab d" cx="17.6" cy="11.2" r="1.15"/></svg>
     </button>
   </div>
-  <div class="journey" role="progressbar" aria-label="Page progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-    <span class="track-bed"></span>
-    <svg class="express" viewBox="0 0 38 12" width="38" height="12" fill="currentColor" aria-hidden="true">
-      <path d="M1 3a1 1 0 0 1 1-1h12v8H2a1 1 0 0 1-1-1zm14.5-1h10c3.5 0 7.8 3.5 10.5 6q1.8 2-1.5 2h-19z"/>
-      <path d="M3 5h9m5 0h7" stroke="var(--paper)" stroke-width="2.4" stroke-dasharray="2.2 1.2"/>
-      <path d="m26 4 1.7 2.5h4.7C30.7 5 28 4 26 4" fill="var(--paper)"/>
-      <path d="M2 8.3h30" stroke="var(--paper)" stroke-width=".7"/>
-      <circle cx="34.5" cy="8.5" r="1" fill="#fff"/>
-    </svg>
-  </div>
+  <span class="visually-hidden reading-progress" role="progressbar" aria-label="Page progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></span>
 </header>

@@ -46,51 +46,57 @@ try:
                 page.goto(base + route)
                 page.locator('[data-tab=bio][aria-current=true]').wait_for()
                 assert page.locator(".about-tabs a").all_text_contents() == ["About", "Interests", "Story"]
-                assert "creative technologist and builder" in page.locator("#bio").inner_text()
                 page.locator("#arrival").wait_for(state="hidden", timeout=3000)
-                assert not page.locator(".credentials").evaluate("el => el.open")
                 assert not page.locator("#story").is_visible()
                 no_map()
-                assert not page.locator(".throw, .night-train, .fetch-field").count()
-                assert page.locator(".profile-name .name-art").is_visible()
-                track = page.get_by_role("progressbar", name="Page progress")
-                track.wait_for()
+                assert not page.locator(".throw, .night-train, .fetch-field, #bio details, .puppy-switch, .profile-name, .influences, .journey").count()
+                assert page.locator("#greeting").inner_text().startswith("Hi, I’m Cal")
+                assert page.locator("#bio .bio-heading h2").all_text_contents() == ["Experience", "Education"]
+                resume = page.get_by_role("link", name="View résumé (PDF)")
+                assert resume.get_attribute("href") == "/files/calen-irwin-cv.pdf"
+                assert not resume.inner_text()
+                assert resume.bounding_box()["width"] >= 44 and resume.bounding_box()["height"] >= 44
+                resume.focus()
+                assert resume.evaluate("a => a === document.activeElement")
+                assert not any(path.endswith(("/atlas.webp", "/influences.webp")) and "/nav/" not in path for path in requests)
+                marker = page.get_by_role("progressbar", name="Page progress")
+                marker.wait_for()
                 start = page.locator("#mast").bounding_box()
-                assert track.get_attribute("aria-valuenow") == "0"
-                assert page.locator("#cards-story").is_visible()
-                page.get_by_text("Games", exact=True).click()
-                assert page.locator("#games-story").is_visible()
-                page.keyboard.press("ArrowRight")
-                assert page.locator("#books-story").is_visible()
-                assert not page.locator("#games-story").is_visible()
-                page.locator('.station').scroll_into_view_if_needed()
-                page.locator(".station .rail:not([data-later])").wait_for()
-                page.locator("#mast.compact").wait_for()
-                assert 0 < int(track.get_attribute("aria-valuenow")) < 100
-                page.keyboard.press("End")
+                assert marker.get_attribute("aria-valuenow") == "0"
+                assert page.locator("#mast").evaluate("e => getComputedStyle(e, '::before').opacity") == "0"
+                star = page.locator(".signature-link .reading-star")
+                star.wait_for()
+                first = star.get_attribute("transform")
+                assert first.startswith("translate(34.5 ")
+                # Travel in both directions, crossing the pen lift between the letters.
+                for percent in [25, 52, 80, 35, 100]:
+                    page.evaluate("p => scrollTo(0, p / 100 * (document.documentElement.scrollHeight - innerHeight))", percent)
+                    page.locator(f'.reading-progress[aria-valuenow="{percent}"]').wait_for()
+                    assert page.locator("#mast").bounding_box() == start
+                    assert page.locator("#mast").evaluate("e => getComputedStyle(e, '::before').opacity") == "1"
+                    assert star.get_attribute("transform") != first
+                    error = star.evaluate("""(el, p) => {
+                        const guide = document.querySelector('.pen-guide');
+                        const expected = guide.getPointAtLength(guide.getTotalLength() * p / 100);
+                        const actual = el.transform.baseVal.getItem(0).matrix;
+                        return Math.hypot(expected.x - actual.e, expected.y - actual.f);
+                    }""", percent)
+                    assert error < 0.55, (width, percent, error)
                 page.locator(".jasper-today:not([data-later])").wait_for()
-                page.locator('.journey[aria-valuenow="100"]').wait_for()
-                assert abs(page.locator("#mast").bounding_box()["y"] - start["y"]) <= 1
-                assert page.locator(".jasper-age time").inner_text().endswith(" old")
-                page.get_by_text("2 months", exact=True).click()
-                page.locator(".jasper-puppy").wait_for()
-                page.locator(".jasper-today").wait_for(state="hidden")
-                assert page.locator(".puppy-age").is_visible()
+                assert "year-old Australian Shepherd" in page.locator(".jasper-spotlight p").inner_text()
+                assert "months" not in page.locator(".jasper-spotlight").inner_text()
+                assert all(value=="0" for value in page.locator(".ink-stroke").evaluate_all("strokes=>strokes.map(s=>s.style.strokeDashoffset)"))
                 page.get_by_role("button", name="Pet Jasper").click()
                 page.locator(".pet-jasper .heart").first.wait_for()
                 page.wait_for_timeout(550)
-                page.screenshot(path=out / f"puppy-{width}.png")
-                page.locator(".puppy-switch").get_by_text("Today", exact=True).click()
-                page.locator(".jasper-today").wait_for()
+                page.screenshot(path=out / f"dedication-{width}.png")
                 page.keyboard.press("Home")
-                page.mouse.move(0, 0)
-                page.locator('.journey[aria-valuenow="0"]').wait_for()
+                page.mouse.click(2, 180)
+                page.locator('.reading-progress[aria-valuenow="0"]').wait_for()
+                assert star.get_attribute("transform") == first
                 page.evaluate("document.fonts.ready")
-                page.wait_for_timeout(560)
+                page.wait_for_timeout(400)
                 page.screenshot(path=out / f"profile-{width}.png", full_page=True)
-                assert page.locator(".current-age").is_visible()
-                page.locator(".credentials summary").click()
-                assert page.locator("#cv #experience").is_visible()
                 page.locator("[data-tab=interests]").click()
                 page.locator(".chair").wait_for()
                 page.locator("[data-tab=story]").click()
@@ -109,13 +115,13 @@ try:
                 assert page.locator("#story-map canvas").count() == 0
                 page.locator("[data-tab=bio]").click()
                 page.locator("#bio").wait_for()
-                assert not page.locator(".credentials").evaluate("el => el.open")
+                assert page.locator("#bio .entries").first.is_visible()
                 page.go_back()
                 page.get_by_role("button", name="Show map").wait_for()
                 assert not page.locator(".story-map").is_visible()
                 page.close()
                 print("Profile, CV access, tab history and map", width, route, flush=True)
-        for route, key in (("", "sculpt"), ("", "dusk"), ("#about", "atlas"), ("#about/story", "rail"),
+        for route, key in (("", "sculpt"), ("", "dusk"), ("#about/story", "rail"),
                            ("#projects", "gull"), ("#writing", "writing"), ("#about/interests", "nook-dusk")):
             page = new(is_mobile=True, has_touch=True)
             event = pending["/portfolio/art/light/" + key + ".webp"] = threading.Event()
@@ -183,8 +189,15 @@ try:
         assert not page.locator(".story-map").is_visible()
         page.goto(base + "/#about")
         page.locator('#bio').wait_for()
-        assert not page.locator(".express").is_visible()
-        assert page.locator(".track-bed").is_visible()
+        assert not page.locator(".reading-star").is_visible()
+        page.keyboard.press("End")
+        page.locator('.reading-progress[aria-valuenow="100"]').wait_for()
+        assert page.locator(".ink-stroke").last.is_visible()
+        for route in ["/#about/resume", "/about/#cv"]:
+            page.goto(base + route, wait_until="commit")
+            page.wait_for_url("**/cv/")
+            assert page.locator("#cv #experience").is_visible()
+            assert page.locator("#print").is_visible()
         page.close()
         assert not errors, errors
         browser.close()

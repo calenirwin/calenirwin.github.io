@@ -278,9 +278,9 @@ with sync_playwright() as p:
             page.locator(".projection .still").wait_for(state="detached")
         page.goto(BASE + "/blog/")
         assert page.locator(".site-header .site-nav a").count() == 3
-        # The old CV and Library links open the matching chapters of About.
+        # A legacy CV link opens the full printable document.
         page.goto(BASE + "/#cv")
-        page.wait_for_url("**/#about/resume")
+        page.wait_for_url("**/cv/")
         page.locator("#inside .about-cv").wait_for()
         assert page.locator("#inside .about-cv h2", has_text="Experience").count() == 1
         assert page.locator("#inside .about-cv #research-and-patents").is_visible()
@@ -315,10 +315,11 @@ with sync_playwright() as p:
     assert page.get_by_role("link", name="About").get_attribute("href") == "/about/"
     page.get_by_role("link", name="About").click()
     assert page.get_by_role("link", name="Seba Jun on Spotify").is_visible()
-    assert page.locator(".current-age").inner_text() == "Born July 2024"
-    page.locator(".puppy-switch label").first.click()
-    assert page.locator(".puppy-age").inner_text() == "2 months old · September 2024"
-    page.locator(".credentials summary").click()
+    assert "my Australian Shepherd" in page.locator(".jasper-spotlight").inner_text()
+    assert page.locator("#career-0").inner_text() == "Experience"
+    assert page.locator("#career-1").inner_text() == "Education"
+    assert page.get_by_role("link", name="View résumé (PDF)").is_visible()
+    page.goto(BASE + "/cv/")
     assert page.locator("#cv h2", has_text="Experience").is_visible()
     report.append({"noJavaScript": "project covers, destination links and the home footer passed"})
     b.close()

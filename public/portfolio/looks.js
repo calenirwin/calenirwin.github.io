@@ -71,13 +71,10 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
   }
   function showFace(id) {
     const face = find('font', id);
-    for (const el of $$('#signature .big-footer-name, .profile-name')) lettering(el, face);
+    lettering($('#signature .big-footer-name'), face);
     if (built) lettering($('#font-proof'), face);
     if (root.dataset.type !== id) root.dataset.type = id;
   }
-  window.addEventListener('portfolio:route-ready', () => {
-    lettering($('.profile-name'), find('font', choice.font));
-  });
   // The gallery and the phone tab share a single font list.
   function fontButton(b, face) {
     b.setAttribute('aria-label', face.name);

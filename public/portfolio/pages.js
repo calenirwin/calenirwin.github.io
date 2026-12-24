@@ -1,4 +1,4 @@
-import { ageInWords } from './age.js';
+import { ageAdjective } from './age.js';
 import { scenes, escapeText } from './content.js';
 // Use the same rendered covers, copy and links as the standalone project pages.
 const books = scenes.projects.map(({ id, name, project }) => {
@@ -185,22 +185,12 @@ function illustrate(panel, animate) {
   return () => observer.disconnect();
 }
 
-function profile(view, sub) {
-  const cv = view.querySelector('.credentials');
-  cv.open = sub === 'resume' || sub === 'cv';
-  if (cv.open) cv.scrollIntoView();
-  const print = cv.querySelector('#print');
-  print.hidden = false;
-  print.onclick = () => window.print();
-  const born = view.querySelector('.jasper-age time');
-  if (born) {
-    const age = ageInWords(born.dateTime);
-    if (age) {
-      born.title ||= born.textContent;
-      born.textContent = age;
-    }
+function profile(view) {
+  const birth = view.querySelector('[data-birth]');
+  if (birth) {
+    const age = ageAdjective(birth.dataset.birth);
+    birth.textContent = age ? age + ' ' : '';
   }
-  return () => { print.onclick = null; };
 }
 
 function about(sub, el, animate, feature) {
@@ -221,7 +211,11 @@ function about(sub, el, animate, feature) {
     return feature.library(undefined, panel);
   }
   const stop = illustrate(panel, animate);
-  const leave = chapter === 'story' ? story(panel, key) : profile(panel, sub);
+  if (chapter === 'bio') {
+    profile(panel);
+    return stop;
+  }
+  const leave = story(panel, key);
   return () => { stop(); leave(); };
 }
 

@@ -39,10 +39,8 @@ window.portfolioArt = (() => {
       return !sub || sub === 'dumb-gull' ? 'light/gull' : null;
     }
     if (section === 'library' || (section === 'about' && sub === 'interests')) return 'nook-' + skin;
-    if (section === 'about') {
-      if (sub === 'cv' || sub === 'resume') return null;
-      if (sub && sub !== 'bio') return dusk ? 'rail' : skin + '1';
-      return custom ? 'styles/' + art + '/atlas' : dusk ? 'atlas' : skin + '0';
+    if (section === 'about' && sub && !['bio', 'cv', 'resume'].includes(sub)) {
+      return dusk ? 'rail' : skin + '1';
     }
     return null;
   }

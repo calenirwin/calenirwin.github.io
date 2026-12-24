@@ -92,9 +92,10 @@ try:
             settled()
             assert page.locator("#pet .pair").evaluate("el => getComputedStyle(el).backgroundImage.includes('woodcut/home')")
             pending.clear()
-            # The About globe shares the chosen style and typeface.
+            # The About header shares the chosen style. The greeting stays plain.
             page.goto(base + "/#about")
-            page.locator(".profile-name .name-art").wait_for()
+            page.locator("#greeting").wait_for()
+            greeting = page.locator("#greeting").bounding_box()
             mast = page.locator("#mast").bounding_box()
             opener.click()
             panel.locator('[data-value="chibi-round"]').click()
@@ -104,11 +105,13 @@ try:
                 panel.locator('[data-value="autograph"]').click()
             else:
                 panel.locator("#next-font").click()
-            page.locator('.profile-name[data-face="autograph"] svg').first.wait_for()
+            page.locator('#font-proof[data-face="autograph"] svg').first.wait_for(state="attached")
             page.keyboard.press("Escape")
             settled()
             assert page.locator("#mast").bounding_box() == mast
-            assert page.locator(".profile-art .atlas").evaluate("el => getComputedStyle(el).backgroundImage.includes('chibi-round/atlas')")
+            assert page.locator("#greeting").bounding_box() == greeting
+            assert not page.locator("#bio .name-art").count()
+            assert page.locator(".cast .atlas").evaluate("el => getComputedStyle(el).backgroundImage.includes('chibi-round/nav')")
             assert not errors, errors
             page.close()
             print(f"{width}px passed cold preview, late responses, rapid changes, close during load and About.", flush=True)

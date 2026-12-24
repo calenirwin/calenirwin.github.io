@@ -1,118 +1,84 @@
-/* One floating masthead on the landing, in-place views and static documents. */
+/* The header stays in place. Only the paper behind it fades in as text passes under it. */
 @media screen {
   :root {
-    --inset-top: max(env(safe-area-inset-top), clamp(10px, 2vh, 22px));
-    --dock-height: clamp(78px, 10svh, 98px);
-    --dock-width: clamp(452px, 40vw, 558px);
-    --bar: calc(var(--inset-top) + var(--dock-height) + 12px);
-    --reading-top: calc(var(--inset-top) + 86px);
+    --inset-top: max(env(safe-area-inset-top), clamp(10px, 1.8svh, 22px));
+    --dock-height: clamp(68px, 9svh, 84px);
+    --bar: calc(var(--inset-top) + var(--dock-height) + 16px);
+    --reading-top: var(--bar);
     scroll-padding-top: var(--reading-top);
   }
   html #mast.site-header {
-    --glyph: clamp(50px, 6.7svh, 68px);
-    --glass: color-mix(in srgb, var(--paper) 91%, var(--tint));
+    --glyph: clamp(50px, 6.3svh, 61px);
     position: fixed;
     z-index: 10;
-    top: var(--inset-top);
-    width: min(var(--dock-width), 96% - 12px);
-    height: var(--dock-height);
-    margin-inline: auto;
-    padding: 0 clamp(18px, 2.3vw, 36px);
+    inset: 0 0 auto;
+    width: 100%;
+    height: calc(var(--inset-top) + var(--dock-height));
+    padding: var(--inset-top) 0 0;
     grid-template-columns: 1fr auto 1fr;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--glass) 76%, transparent);
-    box-shadow: 0 6px 20px #03091230, inset 0 1px 1px #f7fcff1f, inset 0 0 0 1px #dfecff0a;
-    -webkit-backdrop-filter: blur(22px) saturate(145%);
-    backdrop-filter: blur(22px) saturate(145%);
-    transition: width .32s var(--ease), height .32s var(--ease), background-color .24s;
-    pointer-events: auto;
+    column-gap: clamp(40px, 5vw, 76px);
+    pointer-events: none;
   }
-  html #mast.site-header.compact {
-    --glyph: 46px;
-    height: 70px;
-    width: min(412px, 96% - 12px);
-    background: color-mix(in srgb, var(--glass) 91%, transparent);
+  #mast::before {
+    content: '';
+    z-index: -1;
+    position: absolute;
+    inset: 0 0 -34px;
+    opacity: var(--wash, 0);
+    background: color-mix(in srgb, var(--paper) 93%, transparent);
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+    mask-image: linear-gradient(#000 0%, #000 54%, #000e 65%, #0005 83%, transparent 100%);
   }
-  #mast .identity { justify-self: start; }
-  html #mast .signature-link svg { width: clamp(43px, 3.7vw, 55px); transition: width .3s var(--ease), transform .3s var(--ease); }
-  html #mast.compact .signature-link svg { width: 42px; }
+  html:not(.interactive):not([data-page=home]) #mast::before { opacity: 1; }
+  #mast .identity { justify-self: end; }
+  #mast .tools { justify-self: start; }
+  html #mast .signature-link svg { width: clamp(46px, 3.8vw, 56px); overflow: visible; }
+  html #mast .signature-link { justify-content: center; }
   html #mast.site-header .cast {
     display: flex;
     position: static;
-    gap: clamp(16px, 2vw, 32px);
     width: auto;
-    transition: gap .32s var(--ease);
+    gap: clamp(22px, 2.5vw, 44px);
   }
-  #mast:has(.journey:not([hidden])) .cast { margin-bottom: 6px; }
-  html #mast.site-header.compact .cast { gap: 18px; }
-  #mast .cast a { transition: width .32s var(--ease), height .32s var(--ease); }
-  #mast .cast a:is(:hover,:focus-visible,.held) .still { transform: translateY(-4%) scale(1.13); }
-  #mast .cast a[aria-current]:after {
-    inset: -2px;
-    width: auto;
-    height: auto;
-    z-index: -1;
+  #mast .cast a:is(:hover, :focus-visible, .held) .still { transform: translateY(-4%) scale(1.09); }
+  #mast .cast a[aria-current]::after {
+    inset: auto auto -4px calc(50% - 2px);
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--gold) 14%, transparent);
-    box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 15%, transparent);
+    background: var(--gold);
+    transform: none;
   }
   #mast .cast .navlabel {
-    top: 100%;
-    z-index: 1;
-    font: 550 .85rem/1.4 var(--sans);
-    border-radius: .65rem;
-    padding: .25rem .65rem;
-    background: var(--paper);
-    box-shadow: 0 3px 10px #0002;
+    top: calc(100% + 2px);
+    font: 535 .84rem/1.4 var(--sans);
+    letter-spacing: 0;
     color: var(--ivory);
+    text-shadow: 0 1px 4px var(--paper), 0 0 10px var(--paper);
   }
-  #mast .cast a:is(:hover,:focus-visible,.held) { z-index: 2; }
-  html:not(.interactive) #mast .cast .navlabel { font-size: .78rem; padding-inline: 4px; }
-  #mast .journey {
-    --car: 36px;
-    position: absolute;
-    inset: auto 9% 5px;
-    height: 12px;
-    color: var(--gold);
-    pointer-events: none;
-  }
-  .journey .track-bed, .journey .track-bed::after {
-    display: block;
-    height: 1px;
-    background: color-mix(in srgb, currentColor 27%, transparent);
-  }
-  .journey .track-bed { margin-top: 10px; }
-  .journey .track-bed::after {
-    content: '';
-    background: currentColor;
-    transform-origin: left;
-    transform: scaleX(var(--progress));
-  }
-  .journey .express {
-    position: absolute;
-    width: var(--car);
-    bottom: 0;
-    left: calc((100% - var(--car)) * var(--progress));
-  }
+  #mast .cast a:is(:hover, :focus-visible, .held) { z-index: 2; }
+  html:not(.interactive) #mast .cast .navlabel { font-size: .77rem; }
+  html:not(.interactive) #mast .cast a::after { display: none; }
+
+  .reading-ink { visibility: hidden; }
+  .reading .reading-ink { visibility: visible; }
+  .reading .signature-link svg > g[stroke] { opacity: .57; }
+  .ink-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .reading-star { filter: drop-shadow(0 0 3px var(--gold)); }
   @media (prefers-reduced-motion: reduce) {
-    .journey .express { display: none; }
+    .reading-star { display: none; }
   }
   @media (max-width: 760px) {
-    :root {
-      --dock-width: 400px;
-      --dock-height: 70px;
-      --reading-top: calc(var(--inset-top) + 76px);
+    :root { --dock-height: 62px; }
+    html #mast.site-header {
+      --glyph: clamp(44px, 12vw, 50px);
+      column-gap: clamp(16px, 7.5vw, 40px);
     }
-    html #mast.site-header, html #mast.site-header.compact {
-      --glyph: clamp(44px, 12vw, 49px);
-      padding: 0 4vw;
-      width: min(var(--dock-width), 100% - 24px);
-    }
-    html #mast.site-header.compact { height: 66px; }
-    html #mast.site-header .cast, html #mast.site-header.compact .cast { gap: clamp(12px, 4vw, 21px); }
-    html #mast .signature-link svg { width: 40px; }
-    #mast .journey { --car: 30px; bottom: 4px; }
+    html #mast.site-header .cast { gap: clamp(12px, 4.5vw, 24px); }
+    html #mast .signature-link svg { width: 44px; }
     #mast #wardrobe { min-width: 44px; }
+    #mast .cast .navlabel { font-size: .76rem; }
   }
   @media (max-width: 760px) and (orientation: portrait) {
     #home {
@@ -124,14 +90,8 @@
     #home .scenery { height: min(105vw, 102%); }
   }
   @media (max-height: 560px) {
-    :root { --inset-top: max(env(safe-area-inset-top), 5px); --dock-height: 57px; --reading-top: calc(var(--inset-top) + 66px); }
-    html #mast.site-header, html #mast.site-header.compact {
-      --glyph: 44px;
-      height: var(--dock-height);
-      width: min(360px, 100% - 18px);
-      padding-inline: 14px;
-    }
-    #mast .journey { --car: 24px; bottom: 1px; }
-    html #mast.site-header .cast { gap: 14px; }
+    :root { --inset-top: max(env(safe-area-inset-top), 5px); --dock-height: 52px; }
+    html #mast.site-header { --glyph: 44px; column-gap: clamp(14px, 5.5vw, 36px); }
+    html #mast.site-header .cast { gap: 16px; }
   }
 }

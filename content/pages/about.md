@@ -1,22 +1,44 @@
 ---
 title: About
-description: I’m Cale Irwin, a creative technologist and builder in Ontario. I work on autonomous trains at Hitachi Rail.
-greeting: Calen Irwin
-introduction: I’m Cale, a creative technologist and builder based in Ontario, Canada.
-building: I grew up in Spokane, Washington, and came back to Ontario to study computer science. I build software for autonomous trains. My own projects range from games to tools for collecting ideas.
-influencesTitle: Influences
-cards: I learned to read by playing Yu-Gi-Oh! I wanted to know what each card could do. I trace my interest in design back to the illustrations above those little blocks of text.
-games: I learned to type in RuneScape when I was six or seven. By twelve I had a YouTube channel where I showed people how to install Minecraft mods.
-reading: My favourite book is The Once and Future King by T. H. White. The cover of my first copy helped me choose the colours for this site.
-workTitle: Train autonomy
-outsideTitle: Jasper
-outside: Jasper is my Australian Shepherd. I’ve raised him since he was two months old. A lot of my ideas start on our walks together.
+description: Calen Irwin, Senior AI Developer and team lead at Hitachi Rail in Toronto. My work on autonomous trains, research and teaching.
+greeting: Hi, I’m Cal
+introduction: I build software for autonomous trains in Toronto.
+history:
+  - title: Experience
+    entries:
+      - place: Hitachi Rail
+        role: Senior AI Developer and team lead
+        period: 2022 – present
+        description: |-
+          I joined Hitachi as a data scientist. At Queen’s, I’d been studying the data coming off our trains. Now I write the software that collects it.
+
+          I write algorithms in Python and C++ to track objects around a moving train. One problem I work on is figuring out when two sensors are looking at the same object. I also calibrate sensors and test our software on board.
+
+          I designed a course on the fundamentals of generative AI and taught it across every department.
+      - place: Ontario Ministry of Natural Resources and Forestry
+        role: Business Information Systems Intern
+        period: Two summers
+        description: I worked with ministry staff on a web application for biologists to record weather measurements. I also tested the lottery software for Ontario’s big game draw.
+      - place: Trent University
+        role: Teaching Assistant
+        description: In my fourth year at Trent, I helped teach undergraduate and graduate courses in computer science.
+  - title: Education
+    entries:
+      - place: Queen’s University
+        role: MSc in Computer Science
+        period: 2020 – 2023
+        description: With support from a Mitacs scholarship, I used clustering and neural networks to find unusual patterns in train sensor data.
+      - place: Trent University
+        role: Honours BSc in Computer Science
+        period: 2017 – 2020
+        description: I started out studying software design and databases. A course in data mining led me to specialize in artificial intelligence and data analysis.
 jasperBirth: '2024-07'
+outside: This site is an ode to Jasper, my {age} Australian Shepherd. A lot of my ideas come to me on our long walks or while I’m waiting for him to bring the ball back.
 portrait: /uploads/calen.jpeg
 portraitAlt: Portrait of Calen Irwin
 photos: []
 ---
 
-For my master’s at Queen’s University, I looked for unusual patterns in sensor data from Hitachi Rail’s trains. I now write the software that collects that data and the algorithms that detect and track objects around a moving train.
+I grew up in Spokane, Washington, and moved back to Ontario to study computer science. I went to Queen’s hoping to work on self-driving cars and ended up doing my master’s research with Hitachi Rail.
 
-I’m a Senior AI Developer and team lead at [Hitachi Rail](https://www.hitachirail.com/) in Toronto. I also teach a course I designed on the fundamentals of generative AI.
+The colours on this site come from the cover of my first copy of *The Once and Future King*.
