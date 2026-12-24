@@ -82,7 +82,7 @@ def check_appearance(page, width):
     open_picker = page.get_by_role("button", name="Appearance", exact=True)
     open_picker.click()
     assert not page.locator("#pet").evaluate("(el) => el.getAnimations().length")
-    assert panel.locator('[data-axis="style"]').count() == 11
+    assert panel.locator('[data-axis="style"]').count() == 14
     assert panel.locator('[data-axis="font"]').count() == 18
     assert panel.locator('.theme .option-label').all_text_contents() == [
         "Default", "Gielinor", "Skyrim", "Leonida", "Camelot"
@@ -93,6 +93,17 @@ def check_appearance(page, width):
     assert panel.evaluate("el => el.matches(':modal') && !el.getAnimations().length")
     assert panel.locator(".look-preview #font-proof svg").is_visible()
     panel.screenshot(path=str(OUT / f"appearance-{width}.png"))
+    for variant in ("cel", "pixel", "round"):
+        style = "chibi-" + variant
+        panel.locator(f'[data-value="{style}"]').click()
+        page.locator(f'html[data-art="{style}"] #pet .pair').wait_for()
+        check_art(page.locator("#pet .pair"), f"styles/{style}/home")
+        assert panel.locator(f'[data-value="{style}"] .sample').evaluate(
+            "el => getComputedStyle(el).backgroundImage.includes('/styles/chibi.webp')"
+        )
+        assert page.locator(".cast .writing").evaluate(
+            "(el, style) => getComputedStyle(el).backgroundImage.includes('/' + style + '/nav.webp')", style
+        )
     panel.locator('[data-value="duelist"]').click()
     if width < 900:
         panel.locator('[data-part="theme"]').click()

@@ -47,7 +47,7 @@ try:
                 page.locator('[data-tab=bio][aria-current=true]').wait_for()
                 assert page.locator(".about-tabs a").all_text_contents() == ["About", "Interests", "Story"]
                 assert "creative technologist and builder" in page.locator("#bio").inner_text()
-                assert not page.locator("#arrival").is_visible()
+                page.locator("#arrival").wait_for(state="hidden", timeout=1500)
                 assert not page.locator(".credentials").evaluate("el => el.open")
                 assert not page.locator("#story").is_visible()
                 no_map()
@@ -87,23 +87,29 @@ try:
                 assert not page.locator(".story-map").is_visible()
                 page.close()
                 print("Profile, CV access, tab history and map", width, route, flush=True)
-        for route, key, scene in (("", "sculpt", "fetch"), ("#about", "work", "fetch"), ("#about/story", "rail", "story"),
-                                  ("#projects", "gull", "work"), ("#writing", "writing", "writing"),
-                                  ("#about/interests", "nook-dusk", "reading")):
+        for route, key in (("", "sculpt"), ("", "dusk"), ("#about", "work"), ("#about/story", "rail"),
+                           ("#projects", "gull"), ("#writing", "writing"), ("#about/interests", "nook-dusk")):
             page = new(is_mobile=True, has_touch=True)
             event = pending["/portfolio/art/light/" + key + ".webp"] = threading.Event()
             page.goto(base + "/" + route, wait_until="domcontentloaded")
-            loader = page.locator(f'#arrival[data-scene="{scene}"]')
+            loader = page.locator("#arrival")
             loader.wait_for()
+            assert page.locator("html").get_attribute("data-signing") == "waiting"
+            assert loader.locator("g[stroke] path").count() == 2
             page.wait_for_timeout(560)
+            assert float(loader.locator(".nib").evaluate("el => getComputedStyle(el).opacity")) > 0
             page.screenshot(path=out / f"wait-{key}.png")
-            if not route:
+            if key == "sculpt":
                 # A stale completion must not dismiss or displace the next navigation.
                 page.get_by_role("link", name="About", exact=True).tap()
                 page.wait_for_url("**/#about", wait_until="commit", timeout=600)
                 page.locator("#bio").wait_for()
             event.set()
-            loader.wait_for(state='hidden')
+            if key != "sculpt":
+                page.locator("html[data-signing=settling]").wait_for()
+            loader.wait_for(state="hidden")
+            assert page.locator("html").get_attribute("data-signing") is None
+            assert page.locator(".signature-link svg").evaluate("el => getComputedStyle(el).opacity") == "1"
             page.close()
             pending.clear()
             print("Delayed art", route, flush=True)
@@ -113,7 +119,7 @@ try:
         page = new()
         shell = pending["/portfolio/main.js"] = threading.Event()
         page.goto(base + "/#about/story", wait_until="commit")
-        page.locator('#arrival[data-scene="story"]').wait_for()
+        page.locator("#arrival").wait_for()
         assert "/portfolio/pages.js" in requests
         assert "/portfolio/art/sculpt.webp" not in requests
         no_map()

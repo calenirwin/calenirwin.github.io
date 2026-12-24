@@ -1,4 +1,4 @@
-import { initAppearance } from './looks.js';
+import { initAppearance, sceneryFor } from './looks.js';
 // Start independent imports together. Only Story's explicit map control imports the atlas.
 function loadPages(page, sub) {
   const feature = page === 'writing' ? import('./writing.js') :
@@ -40,7 +40,7 @@ const pages = {
   projects: 'Projects',
   writing: 'Writing',
 };
-const { url: pic, first, scene } = window.portfolioArt;
+const { url: pic, first, arrival } = window.portfolioArt;
 const cache = new Map();
 function ready(key, priority = 'auto') {
   const url = pic(key);
@@ -72,41 +72,34 @@ for (const name of ['pointerover', 'focusin', 'pointerdown']) {
   }, { passive: true });
 }
 
-const arrival = $('#arrival');
-let timer, expiry, arrivalHost, arrivalId = 0;
-function finishArrival() {
-  ++arrivalId;
-  clearTimeout(timer);
-  clearTimeout(expiry);
-  arrival.hidden = true;
-  arrivalHost?.classList.remove('arriving');
-  arrivalHost = null;
-  if (arrival.parentNode !== document.body) document.body.append(arrival);
-}
-// Reserve feedback for actual waits. Once the text exists, limit it to the
-// empty illustration slot. Nothing waits on artwork to be readable or clickable.
-function startArrival(page, sub, host) {
-  finishArrival();
-  const id = arrivalId;
-  timer = setTimeout(() => {
-    if (host && (!host.isConnected || !host.getClientRects().length)) return;
-    arrivalHost = host;
-    host?.classList.add('arriving');
-    host?.append(arrival);
-    arrival.dataset.scene = scene(page, sub);
-    arrival.hidden = false;
-    expiry = setTimeout(finishArrival, 7500);
-  }, 220);
-  return () => { if (id === arrivalId) finishArrival(); };
+// Use the same files for first paint and for a new appearance. This also
+// covers a fast portrait arriving before the background or navigation.
+function lookArt(style, theme) {
+  const original = style === 'sculpt';
+  const base = 'styles/' + style + '/';
+  const landscape = theme === 'dusk' ? (original ? 'dusk' : 'styles/' + sceneryFor(style) + '/land') : theme + 'land';
+  const icons = original
+    ? (theme === 'dusk' ? ['atlas', 'work', 'writing'] : [theme + '0', theme + '1']).map(k => 'nav/' + k)
+    : [base + 'nav'];
+  return { landscape, icons };
 }
 function waitForArt(page, sub) {
   const key = first(page, sub);
   const host = page === 'home' ? stage : page === 'projects' ? $('.front .bookart, .bigbook .bookart, .shelf-entry .bookart') :
     page === 'writing' ? $('.desk-art') : page === 'library' || sub === 'interests' ? $('.fireside') :
     $('#bio:not([hidden]) .workshop, #story:not([hidden]) .story-chapter .rail');
-  if (!key || !host) { finishArrival(); return; }
-  const end = startArrival(page, sub, host);
-  ready(key, 'high').then(end);
+  if (!key || !host) return arrival.finish();
+  const end = arrival.start(host);
+  const assets = [ready(key, 'high')];
+  if (root.dataset.signing) {
+    const { landscape, icons } = lookArt(root.dataset.art, skin());
+    assets.push(...icons.map(file => ready(file)));
+    if (page === 'home') {
+      assets.push(ready(landscape, 'high'));
+      if (document.fonts) assets.push(document.fonts.load('1em CI' + root.dataset.type, 'Calen Irwin'));
+    }
+  }
+  Promise.allSettled(assets).then(end);
 }
 const time = new Intl.DateTimeFormat('en-CA', {
   hour: 'numeric',
@@ -122,19 +115,22 @@ if (house) {
   tick();
   setInterval(tick, 15000);
 }
-// Warm just the two small contact sheets when there is intent to open the picker.
+// Warm just the small contact sheets when there is intent to open the picker.
 function preparePicker() {
   ready('styles/portraits');
   ready('styles/scenery');
+  ready('styles/chibi');
   document.fonts?.load('1em Edition', 'Appearance').catch(() => {});
 }
 for (const event of ['pointerenter', 'pointerdown', 'focus']) {
   $('#wardrobe').addEventListener(event, preparePicker, { once: true });
 }
-const petSheet = () => (skin() === 'dusk' ? 'boop' : skin() + 'pet');
+const chibi = () => root.dataset.art.startsWith('chibi-');
+const petSheet = () => chibi() ? 'styles/' + root.dataset.art + '/pet'
+  : skin() === 'dusk' ? 'boop' : skin() + 'pet';
 // Do not download the 454 KB pet sprite for visitors who never use it.
 for (const event of ['pointerenter', 'focus']) pet?.addEventListener(event, () => {
-  if (!quiet() && !illustrated()) ready(petSheet());
+  if (!quiet() && (!illustrated() || chibi())) ready(petSheet());
 });
 const xy = ['0 0', '100% 0', '0 100%', '100% 100%'];
 const seqs = {
@@ -230,11 +226,16 @@ export function animateFrame(el, key, loop = false, done = () => {}) {
   }
   step();
 }
+let petTimer;
 function stopPet() {
+  clearTimeout(petTimer);
   if (!pet) return;
   freeze($('.boop'));
+  const hugging = chibi() && !$('.boop').hidden;
+  const previous = hugging && capture($('.boop'));
   $('.boop').hidden = true;
   $('.pair').hidden = false;
+  if (hugging && !quiet() && onHome()) dissolve($('.pair'), previous, 190);
   $('#love').replaceChildren();
   pet.classList.remove('busy');
 }
@@ -268,19 +269,25 @@ if (pet)
     const file = petSheet();
     if (pet.classList.contains('busy')) return;
     pet.classList.add('busy');
-    if (quiet() || illustrated()) {
+    const showHearts = () => {
       hearts();
-      setTimeout(stopPet, 900);
-      return;
-    }
+      petTimer = setTimeout(stopPet, 1100);
+    };
+    if (quiet() || (illustrated() && !chibi())) return showHearts();
     await ready(file);
-    if (illustrated() || file !== petSheet() || house.hidden || !pet.classList.contains('busy')) return;
+    if (file !== petSheet() || house.hidden || !pet.classList.contains('busy')) return;
+    if (!cache.has(pic(file)) || quiet()) return showHearts();
+    const previous = chibi() && capture($('.pair'));
     const b = $('.boop');
     b.style.backgroundImage = 'url(' + pic(file) + ')';
     b.hidden = false;
     $('.pair').hidden = true;
+    if (chibi()) {
+      dissolve(b, previous, 160);
+      return showHearts();
+    }
     animateFrame(b, 'pet', false, stopPet);
-    setTimeout(() => {
+    petTimer = setTimeout(() => {
       if (pet.classList.contains('busy')) hearts();
     }, 700);
   };
@@ -428,18 +435,15 @@ async function applyLook({ style, theme }) {
   if (root.dataset.art === style && skin() === theme) return;
 
   const original = style === 'sculpt';
-  const base = 'styles/' + style + '/';
-  const portrait = original ? (theme === 'dusk' ? 'sculpt' : theme) : base + 'home';
-  const landscape = theme === 'dusk' ? (original ? 'dusk' : base + 'land') : theme + 'land';
-  const icons = original
-    ? (theme === 'dusk' ? ['atlas', 'work', 'writing'] : [theme + '0', theme + '1']).map(k => 'nav/' + k)
-    : [base + 'nav'];
-
-  if (onHome() || modal.open) icons.push(portrait, landscape);
+  const { landscape, icons } = lookArt(style, theme);
+  if (onHome() || modal.open) icons.push(first('home', '', { art: style, skin: theme }), landscape);
+  const workshop = $('#bio:not([hidden]) .workshop .work');
+  const desk = $('.desk-art .writing');
+  if (desk || workshop) icons.push(first(desk ? 'writing' : 'about', '', { art: style, skin: theme }));
   await Promise.all(icons.map(key => ready(key)));
   if (requested !== key) return;
 
-  finishArrival();
+  arrival.cancel();
   stopPet();
   endPreview(true);
   const sceneChanged = skin() !== theme;
@@ -459,6 +463,7 @@ async function applyLook({ style, theme }) {
   for (const a of nav) freeze(a.firstElementChild);
   root.dataset.art = style;
   root.dataset.skin = theme;
+  if (!sceneChanged && desk?.isConnected) animateFrame(desk, 'writing', true);
   changing.forEach((el, i) => dissolve(el, before[i]));
   if (sceneChanged) {
     $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
@@ -581,7 +586,7 @@ function sky() {
 let dispose, routeVersion = 0;
 async function route() {
   const version = ++routeVersion;
-  finishArrival();
+  if (version > 1) arrival.cancel();
   delete root.dataset.analyticsRoute;
   delete root.dataset.analyticsProject;
   window.dispatchEvent(new Event('portfolio:route-start'));
@@ -619,7 +624,7 @@ async function route() {
   window.scrollTo(0, 0);
   if (p !== 'home') {
     inside.setAttribute('aria-busy', 'true');
-    startArrival(p, sub);
+    arrival.start();
     const image = first(p, sub);
     if (image) ready(image, 'high');
     try {
@@ -628,7 +633,7 @@ async function route() {
       dispose = mountPage(p, sub, inside, animateFrame, feature);
     } catch (error) {
       if (version !== routeVersion) return;
-      finishArrival();
+      arrival.cancel();
       const anchor = sub === 'interests' ? '#interests' : sub === 'cv' || sub === 'resume' ? '#cv' : sub ? '#story' : '';
       const fallback = p === 'projects' ? '/projects/' : p === 'writing' ? '/blog/' : '/about/' + anchor;
       location.replace(fallback);
@@ -655,8 +660,8 @@ if (house) {
   async function standalone() {
     const version = ++routeVersion;
     const sub = location.hash.slice(1);
-    if (sub === 'main') return;
-    finishArrival();
+    if (version > 1) arrival.cancel();
+    if (sub === 'main') return arrival.cancel();
     try {
       const [{ mountPage }, feature] = await loadPages('about', sub);
       if (version !== routeVersion) return;
@@ -667,6 +672,7 @@ if (house) {
       if (version > 1) $('#main').focus({ preventScroll: true });
     } catch {
       if (version !== routeVersion) return;
+      arrival.cancel();
       delete root.dataset.chapter;
       $$('.about-flow [data-panel]').forEach(el => { el.hidden = false; });
       $('.credentials').open = true;

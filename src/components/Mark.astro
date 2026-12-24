@@ -1,4 +1,33 @@
 ---
-// Calen’s handwritten C and a cursive capital I.
+// The header and the drawing share exactly the same two pen strokes.
+const { drawing = false } = Astro.props;
+const strokes = [
+  'M34.5 18.4c5-10.6-.6-14.3-9.7-9.5C14.4 14.5 4 29.1 5.4 39c1.7 12.9 21.8 3.1 30.9-7.1C41 27 44 24 46 20',
+  'M51 24C42 22 43 7 56 6C63 5 68 6 71 3C69 8 67 12 65 17C61 27 56 36 51 43C48 47 43 49 40 47C37 45 39 41 44 41C48 41 52 43 57 45',
+];
 ---
-<svg aria-hidden="true" focusable="false" viewBox="0 0 79 52"><path d="M34.5 18.4c5-10.6-.6-14.3-9.7-9.5C14.4 14.5 4 29.1 5.4 39c1.7 12.9 21.8 3.1 30.9-7.1C41 27 44 24 46 20M51 24C42 22 43 7 56 6C63 5 68 6 71 3C69 8 67 12 65 17C61 27 56 36 51 43C48 47 43 49 40 47C37 45 39 41 44 41C48 41 52 43 57 45" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg aria-hidden="true" focusable="false" viewBox="0 0 79 52">
+  {drawing && <defs>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="72" y2="12">
+      <stop stop-color="currentColor"/>
+      <stop offset=".51" stop-color="var(--ivory)"/>
+      <stop offset="1" stop-color="currentColor"/>
+    </linearGradient>
+    <radialGradient id="nib-light">
+      <stop stop-color="#fff6d5" stop-opacity=".9"/>
+      <stop offset=".32" stop-color="currentColor" stop-opacity=".31"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </radialGradient>
+  </defs>}
+  <g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+    {drawing ? strokes.map(d => <path d={d} />) : <path d={strokes.join('')} />}
+  </g>
+  {drawing && <g class="nib" opacity="0">
+    <circle r="18" fill="url(#nib-light)"/>
+    <path fill="#fff9e6" d="M0-5.9Q1-1 5.9 0Q1 1 0 5.9Q-1 1-5.9 0Q-1-1 0-5.9Z"/>
+    <g class="glints" fill="var(--ivory)">
+      <path d="M-10 5Q-9.5 7-8 7.5Q-9.5 8-10 10Q-10.5 8-12 7.5Q-10.5 7-10 5Z"/>
+      <circle cx="6" cy="-7" r=".9"/>
+    </g>
+  </g>}
+</svg>

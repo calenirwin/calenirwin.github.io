@@ -169,6 +169,30 @@
   --art-nav: url(art/styles/duelist/nav.webp);
   --art-land: url(art/styles/duelist/land.webp);
 }
+[data-art='chibi-cel'] {
+  --art-home: url(art/styles/chibi-cel/home.webp);
+  --art-atlas: url(art/styles/chibi-cel/atlas.webp);
+  --art-work: url(art/styles/chibi-cel/work.webp);
+  --art-writing: url(art/styles/chibi-cel/writing.webp);
+  --art-nav: url(art/styles/chibi-cel/nav.webp);
+  --art-land: url(art/styles/shonen/land.webp);
+}
+[data-art='chibi-pixel'] {
+  --art-home: url(art/styles/chibi-pixel/home.webp);
+  --art-atlas: url(art/styles/chibi-pixel/atlas.webp);
+  --art-work: url(art/styles/chibi-pixel/work.webp);
+  --art-writing: url(art/styles/chibi-pixel/writing.webp);
+  --art-nav: url(art/styles/chibi-pixel/nav.webp);
+  --art-land: url(art/styles/16-bit/land.webp);
+}
+[data-art='chibi-round'] {
+  --art-home: url(art/styles/chibi-round/home.webp);
+  --art-atlas: url(art/styles/chibi-round/atlas.webp);
+  --art-work: url(art/styles/chibi-round/work.webp);
+  --art-writing: url(art/styles/chibi-round/writing.webp);
+  --art-nav: url(art/styles/chibi-round/nav.webp);
+  --art-land: url(art/styles/gouache/land.webp);
+}
 
 /* The preview and controls stay in the top layer. The page never resizes. */
 #looks {
@@ -336,6 +360,16 @@
 }
 #looks .styles {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (min-width: 901px) {
+  #looks .styles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  #looks .styles .option-label {
+    font-size: 14px;
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 #looks .themes {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -546,15 +580,15 @@
   #looks {
     --rim: max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom));
     width: min(520px, 100% - 2 * var(--rim));
-    height: min(84dvh, 770px);
+    height: min(92dvh, 842px);
     grid-template:
       'head' auto
-      'preview' min(26dvh, 248px)
+      'preview' min(23.5dvh, 230px)
       'tabs' auto
       'options' minmax(0, 1fr)
       'actions' auto / minmax(0, 1fr);
     --pad: clamp(11px, calc(5vw - 6px), 46px);
-    --cell: clamp(46px, min(17dvh - 79px, 18vw), 74px);
+    --cell: clamp(46px, min(14dvh - 61px, 17vw), 68px);
     --unit: 14px;
     border-radius: 24px;
     background: linear-gradient(140deg, #13283e, #0e1e2f);
@@ -612,7 +646,7 @@
   }
   #looks .styles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    row-gap: clamp(10px, 1.5dvh, 16px);
+    row-gap: clamp(7px, 1dvh, 12px);
   }
   #looks .styles .looks-option {
     white-space: normal;
@@ -649,9 +683,10 @@
 }
 @media (max-width: 900px) and (orientation: portrait) and (max-height: 770px) {
   #looks {
-    --cell: clamp(40px, 18dvh - 63px, 64px);
-    height: min(90dvh, 660px);
-    grid-template-rows: auto min(24dvh, 180px) auto minmax(0, 1fr) auto;
+    --cell: clamp(36px, 13dvh - 45px, 55px);
+    --unit: 13px;
+    height: 92dvh;
+    grid-template-rows: auto min(21dvh, 165px) auto minmax(0, 1fr) auto;
   }
   #looks .looks-head {
     padding-block: 6px;
@@ -1329,6 +1364,11 @@
   top: 4%;
   left: 0;
 }
+#looks .layer .sample.chibi {
+  background-image: url(art/styles/chibi.webp);
+  background-size: 300% 100%;
+  background-position: var(--preview-x) 0;
+}
 #looks .layer .sample[hidden] {
   display: none;
 }
@@ -1373,9 +1413,29 @@ html:not([data-art='sculpt']) #home .projection .atlas {
 html:not([data-art='sculpt']) #home .projection .work {
   background-image: var(--art-work);
 }
+html[data-art^='chibi-'] .duo .boop {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-size: contain;
+  background-position: center bottom;
+}
+html[data-art^='chibi-'] .desk-art .still.writing {
+  background-size: contain;
+  background-position: center bottom;
+}
+html[data-art^='chibi-'] .desk-art .still.writing,
 html:not([data-art='sculpt']) #home .projection .writing {
   background-image: var(--art-writing);
 }
 html:not([data-art='sculpt']) .callout {
   translate: none;
+}
+
+/* Leave the arrows clear of the taller heads on the standing portraits. */
+html[data-art^='chibi-'] #home .cale { translate: -36% 4%; }
+html[data-art^='chibi-'] #home .jasper { translate: -8% 58%; }
+@media (max-width: 760px) and (orientation: portrait) {
+  html[data-art^='chibi-'] #home .cale { translate: 0 -12%; }
+  html[data-art^='chibi-'] #home .jasper { translate: 5% 47%; }
 }

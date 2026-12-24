@@ -50,6 +50,21 @@
     {
       "id": "duelist",
       "name": "Duelist"
+    },
+    {
+      "id": "chibi-cel",
+      "name": "Cel Chibi",
+      "scenery": "shonen"
+    },
+    {
+      "id": "chibi-pixel",
+      "name": "Pixel Chibi",
+      "scenery": "16-bit"
+    },
+    {
+      "id": "chibi-round",
+      "name": "Round Chibi",
+      "scenery": "gouache"
     }
   ],
   "themes": [

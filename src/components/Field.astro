@@ -1,6 +1,7 @@
 ---
-/* All poses share a 340 × 120 stage. The same dog is used for slow arrivals
-   and for the optional throw at the bottom of About. No animation library. */
+import Mark from './Mark.astro';
+import arrival from '../lib/arrival.js?raw';
+// The interactive fetch scene and Story train share a 340 × 120 stage.
 const blossoms = [[19,102,.75],[29,96,1.1],[45,101,.67],[60,99,.86],[78,102,1.15],[94,98,.61],
   [117,101,.85],[133,99,.6],[154,103,.8],[182,99,.71],[208,101,1.15],[223,101,.8],[242,97,.65],
   [262,102,.8],[278,98,.6],[298,102,1.1],[313,99,.72],[326,97,.83]];
@@ -72,23 +73,6 @@ const blossoms = [[19,102,.75],[29,96,1.1],[45,101,.67],[60,99,.86],[78,102,1.15
       <g class="toss"><use href="#tennis"/></g>
       <g class="fluff"><use href="#seed" x="140" y="75"/><use href="#seed" x="151" y="70"/><use href="#seed" x="131" y="64"/></g>
     </g>
-    <g id="buggy">
-      <path d="M-16-9L-22-24M-12-13V-24Q-12-29-7-29H6Q11-29 11-24V-12" stroke="#f6c365" stroke-width="2" fill="#badcd9"/>
-      <circle cx="-22" cy="-24" r="3" fill="#ff8059"/>
-      <rect x="-7" y="-26" width="18" height="10" rx="5" fill="#17283c"/>
-      <path d="M-1-22V-20M6-22V-20" stroke="#fffbd8" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M-21-5L-15-16H14L21-6L18-2H-18Z" fill="#f3ae30" stroke="#572938"/>
-      <path d="M-12-11H11" stroke="#9c5231" stroke-width="2" stroke-dasharray="2"/>
-      {[-12,12].map(x => <g transform={`translate(${x} -2)`}><circle r="8" fill="#182437"/><circle r="4.5" fill="#fbdb8d"/><path class="hub" stroke="#915337" stroke-width="2" d="M0-4V4M-4 0H4"/></g>)}
-    </g>
-    <g id="letter">
-      <path d="M30 74C76 13 158 95 117 95C90 95 125 52 190 50S270 27 295 16" fill="none" stroke="var(--gold)" stroke-dasharray="4 5" opacity=".6" stroke-width="1.6"/>
-      <g class="flight">
-        <path d="M-18-7L19-4L-8 9L-5 1Z" fill="#fff5d8"/>
-        <path d="M-8 9L-5 1L19-4Z" fill="#ed955d"/><path d="M-8 9L2 4L-3 2Z" fill="#9c573d"/>
-        <path d="M-4 1L19-4L9 10Z" fill="#ffdb89"/>
-      </g>
-    </g>
     <path id="spruce" d="M0-26L-5-14H-3L-8-6H-5L-10 1H10L5-6H8L3-14H5Z"/>
     <g id="viaduct">
       <circle cx="221" cy="31" r="12" fill="var(--ivory)"/>
@@ -113,23 +97,10 @@ const blossoms = [[19,102,.75],[29,96,1.1],[45,101,.67],[60,99,.86],[78,102,1.15
       </g>
       <g fill="var(--gold)"><path d="M69 22Q69 28 74 28Q69 28 69 34Q69 28 64 28Q69 28 69 22"/><circle cx="187" cy="18" r="1.1"/><circle cx="107" cy="28" r="1"/><circle cx="269" cy="35" r="1.2"/></g>
     </g>
-    <g id="book">
-      <path d="M124 49L170 58L216 49V83L170 92L124 83Z" fill="#b76340" stroke="#ffba5b" stroke-width="2"/>
-      <path d="M129 44Q152 41 170 53Q188 41 211 44V80Q189 77 170 88Q151 77 129 80Z" fill="#fff0ce"/>
-      <path d="M170 53V88" stroke="#c88253" stroke-width="2"/>
-      <path class="turn-page" d="M170 53Q188 36 210 37V74Q185 74 170 88Z" fill="#ffdb92"/>
-      <path d="M147 22V34M141 28H153M192 14V26M186 20H198" stroke="#fff0ce" stroke-width="2" stroke-linecap="round" />
-    </g>
   </defs>
 </svg>
 <div id="arrival" hidden role="status">
   <span class="visually-hidden">Loading</span>
-  <svg viewBox="0 0 340 120" aria-hidden="true">
-    <use href="#meadow"/>
-    <use class="chase" href="#fetch"/>
-    <use class="rover" href="#buggy"/>
-    <use class="plane" href="#letter"/>
-    <use class="pages" href="#book"/>
-    <use class="train" href="#viaduct"/>
-  </svg>
+  <Mark drawing />
 </div>
+<script is:inline set:html={arrival} />

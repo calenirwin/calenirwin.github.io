@@ -8,7 +8,7 @@ const ORIGIN: &str = "https://calenirwin.com";
 const MAX_BODY: usize = 512;
 const SECTIONS: &[&str] = &["home", "about", "projects", "writing"];
 const PROJECTS: &[&str] = &["dumb-gull", "hnefatafl", "pellinore"];
-const STYLES: &[&str] = &["sculpt", "gouache", "low-poly", "shonen", "woodcut", "16-bit", "felt", "stained-glass", "sunday-comics", "champion", "duelist"];
+const STYLES: &[&str] = &["sculpt", "gouache", "low-poly", "shonen", "woodcut", "16-bit", "felt", "stained-glass", "sunday-comics", "champion", "duelist", "chibi-cel", "chibi-pixel", "chibi-round"];
 const THEMES: &[&str] = &["dusk", "quest", "north", "coast", "folly"];
 const FONTS: &[&str] = &["northstar", "autograph", "velocity", "blackletter", "arcade", "bubble", "deco", "brush", "disco", "groove", "runway", "wide", "folio", "novel", "storybook", "legend", "marquee", "classic"];
 

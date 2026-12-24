@@ -27,11 +27,13 @@ window.portfolioArt = (() => {
     const light = phone.matches && small.test(key);
     return '/portfolio/art/' + (light ? 'light/' : '') + key + '.webp';
   }
-  function first(section, sub) {
-    const { skin, art } = root.dataset;
+  function first(section, sub, { skin, art } = root.dataset) {
     const custom = art !== 'sculpt', dusk = skin === 'dusk';
     if (section === 'home') return custom ? 'styles/' + art + '/home' : dusk ? 'sculpt' : skin;
-    if (section === 'writing') return sub ? null : dusk ? 'writing' : skin + '1';
+    if (section === 'writing') {
+      if (sub) return null;
+      return art.startsWith('chibi-') ? 'styles/' + art + '/writing' : dusk ? 'writing' : skin + '1';
+    }
     if (section === 'projects') {
       if (sub === 'hnef' || sub === 'hnefatafl') return 'light/token';
       return !sub || sub === 'dumb-gull' ? 'light/gull' : null;
@@ -44,33 +46,15 @@ window.portfolioArt = (() => {
     }
     return null;
   }
-  function scene(section, sub) {
-    if (section === 'projects') return 'work';
-    if (section === 'writing') return 'writing';
-    if (section === 'library' || sub === 'interests') return 'reading';
-    if (section === 'about' && sub && sub !== 'bio') return 'story';
-    return 'fetch';
-  }
   const home = root.dataset.page === 'home';
   const [hash, part] = location.hash.slice(1).split('/');
   const direct = home && ['about', 'cv', 'library', 'writing', 'projects'].includes(hash);
   const section = direct ? hash : root.dataset.page;
   const sub = direct ? part : home ? '' : location.pathname.split('/')[2] || hash;
   if (direct) {
-    root.dataset.opening = scene(section, sub);
-    // Feedback on a cold deep link, even if the navigation module is still in transit.
-    setTimeout(() => {
-      const loader = document.getElementById('arrival');
-      if (!loader || !root.dataset.opening) return;
-      loader.dataset.scene = root.dataset.opening;
-      loader.hidden = false;
-    }, 220);
-    setTimeout(() => {
-      if (!root.dataset.opening) return;
-      delete root.dataset.opening;
-      const loader = document.getElementById('arrival');
-      if (loader) loader.hidden = true;
-    }, 8000);
+    root.dataset.opening = section;
+    // Restore the standalone homepage even if the router fails to load.
+    setTimeout(() => { delete root.dataset.opening; }, 7500);
   }
   if (root.dataset.page === 'about') {
     root.dataset.chapter = hash === 'interests' ? hash :
@@ -99,5 +83,5 @@ window.portfolioArt = (() => {
     link.href = url(image);
     document.head.append(link);
   }
-  return { first, url, scene };
+  return { first, url, opening: direct || !!image };
 })();

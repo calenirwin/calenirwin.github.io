@@ -9,6 +9,7 @@ const { art, themes, fonts } = catalog;
 const options = { style: art, theme: themes, font: fonts };
 const defaults = { style: art[0].id, theme: themes[0].id, font: fonts[0].id };
 const find = (axis, id) => options[axis].find((item) => item.id === id);
+export const sceneryFor = id => find('style', id)?.scenery || id;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Don't queue entrances if the visitor is stepping through choices rapidly.
@@ -221,13 +222,16 @@ export function initAppearance(applyLook, beforeOpen) {
   const hanger =
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.5 6.2a2.5 2.5 0 1 1 4.2 1.9c-.9.8-1.7 1-1.7 2.2v1.2m0 0-9.3 5.4c-1 .6-.6 2.1.6 2.1h17.4c1.2 0 1.6-1.5.6-2.1L12 11.5Z"/></svg>';
 
-  // Both thumbnail sheets contain the eleven base styles, then the four
-  // additional costumes in theme order. Full-size images load on selection.
+  // The original sheets end with the four extra costumes. Chibi portraits
+  // share a smaller strip and reuse an existing landscape in both previews.
+  const originals = art.filter(item => !item.scenery);
+  const chibis = art.filter(item => item.scenery);
+  const landscapeIndex = item => originals.findIndex(a => a.id === (item.scenery || item.id));
   const tiles = new Map();
   const outfitCount = (style) => style.outfits?.length ?? 1;
   const artwork = (item, group) => {
     const theme = themes.indexOf(item);
-    return group === 'theme' && theme > 0 ? art.length + theme - 1 : Math.max(0, art.indexOf(item));
+    return group === 'theme' && theme > 0 ? originals.length + theme - 1 : Math.max(0, landscapeIndex(item));
   };
   function makeTile(button, group, item) {
     const feature = group === 'style' && item === art[0];
@@ -247,6 +251,11 @@ export function initAppearance(applyLook, beforeOpen) {
       '</span>' +
       tick +
       '</span>';
+    if (chibis.includes(item)) {
+      const sample = button.querySelector('.sample');
+      sample.classList.add('chibi');
+      sample.style.setProperty('--preview-x', chibis.indexOf(item) * 50 + '%');
+    }
     tiles.set(button, { group, item, layers: Array.from(button.querySelectorAll('.layer')) });
   }
   function frame(layer, index, showFigure = true) {
@@ -268,7 +277,7 @@ export function initAppearance(applyLook, beforeOpen) {
       : 'This art style uses one outfit across every setting.';
     for (const [button, { group, item, layers }] of tiles) {
       if (group === 'theme') {
-        const index = item === themes[0] ? art.indexOf(style) : artwork(item, 'theme');
+        const index = item === themes[0] ? landscapeIndex(style) : artwork(item, 'theme');
         frame(layers[0], index, full);
         button.setAttribute(
           'aria-label',

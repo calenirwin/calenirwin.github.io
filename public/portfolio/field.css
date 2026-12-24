@@ -1,32 +1,26 @@
-/* A single set of drawings lives outside the changing page. No minimum wait. */
-.scene-parts { position: absolute; pointer-events: none; }
-#arrival, .fetch-field {
-  pointer-events: none;
-  text-align: center;
-  --run: 2.65s;
-  --repeat: infinite;
-}
+/* The first visit signs into the masthead. Subsequent waits use the empty art slot. */
 #arrival {
+  pointer-events: none;
   position: fixed;
-  z-index: 3;
+  z-index: 5;
   inset: var(--bar) 0 0;
   display: grid;
   place-items: center;
+  color: var(--gold);
 }
-#arrival svg { width: min(72vw, 330px); overflow: visible; }
-#arrival use:not(:first-child) { display: none; }
-#arrival[data-scene=fetch] .chase,
-#arrival[data-scene=work] .rover,
-#arrival[data-scene=writing] .plane,
-#arrival[data-scene=story] .train,
-#arrival[data-scene=reading] .pages { display: block; }
-#arrival[data-scene=writing] use:first-child { opacity: .5; }
-#arrival[data-scene=work] .rover { transform: translate(160px, 88px); }
-.flight { transform: translate(180px, 44px); }
+#arrival svg { width: min(29.81vw, 20.47dvh, 220px); overflow: visible; }
+[data-signing] #arrival { inset: 0; }
+[data-signing] .signature-link svg { opacity: 0; }
+[data-signing=waiting] #portfolio { opacity: 0; }
+[data-signing=settling] #portfolio { animation: show-arrival .72s ease-in-out; }
 .arriving > #arrival { position: absolute; inset: 0; }
-.arriving > #arrival svg { width: min(100%, 322px); }
+.arriving > #arrival svg { width: min(49%, 138px); }
 .arriving > .autographs, .arriving > .ground { opacity: 0; }
+.scene-parts { position: absolute; pointer-events: none; }
 .fetch-field {
+  pointer-events: none;
+  text-align: center;
+  --run: 2.65s;
   width: min(100%, 680px);
   margin: 0 auto;
   --repeat: 1;
@@ -70,14 +64,6 @@
   .caught { animation: var(--catch, caught) var(--run) step-end var(--repeat); }
   .fluff { animation: var(--puff, fluff) var(--run) ease-out var(--repeat); transform-origin: 141px 75px; }
   .fetch-field:not(.play) { --jump: none; --bob: none; --ear: none; --throw: none; --catch: none; --puff: none; }
-  .rover { animation: roll 2.8s ease-in-out infinite; }
-  .hub { animation: spin .6s linear infinite; }
-  .flight {
-    transform: none;
-    offset-path: path('M30 74C76 13 158 95 117 95C90 95 125 52 190 50S270 27 295 16');
-    animation: flight 2.8s ease-in-out infinite;
-  }
-  .turn-page { transform-origin: 170px 50px; animation: turn-page 1.2s ease-in-out infinite; }
 }
 @keyframes show-arrival { from { opacity: 0; } }
 @keyframes bound {
@@ -113,28 +99,15 @@
 @keyframes run { from { transform: rotate(-53deg); } to { transform: rotate(48deg); } }
 @keyframes flop { 50% { transform: rotate(32deg); } }
 @keyframes wag { from { transform: rotate(-13deg); } to { transform: rotate(26deg); } }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes roll {
-  0% { transform: translate(27px,88px); opacity: 0; }
-  10%,92% { opacity: 1; }
-  47% { transform: translate(160px,85px) rotate(-4deg); }
-  65% { transform: translate(221px,87px) rotate(3deg); }
-  100% { transform: translate(309px,88px); opacity: 0; }
-}
-@keyframes flight {
-  0% { offset-distance: 0%; opacity: 0; }
-  10%,90% { opacity: 1; }
-  100% { offset-distance: 100%; opacity: 0; }
-}
-@keyframes turn-page { to { transform: scaleX(-1); } }
 @media (prefers-reduced-motion: reduce) { .throw { display: none; } }
-@media print { #arrival, .scene-parts { display: none !important; } }
-.stage.arriving > #arrival { align-items: end; padding-bottom: 6%; }
+@media print {
+  #arrival, .scene-parts { display: none !important; }
+  [data-signing] #portfolio, [data-signing] .signature-link svg { opacity: 1; animation: none; }
+}
 .bookart.arriving > #arrival { bottom: 20%; }
 .workshop.arriving::before, .desk-art.arriving::before { opacity: .15; }
-#arrival:is([data-scene=story],[data-scene=reading]) use:first-child { display: none; }
 
-.night-train, #arrival[data-scene=story] svg {
+.night-train {
   mask-image: linear-gradient(to right, transparent, black 19% 81%, transparent);
 }
 .night-train { margin: clamp(46px, 7vw, 96px) auto 0; width: min(95%, 610px); --journey: 10s; }
