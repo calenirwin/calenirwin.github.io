@@ -382,10 +382,6 @@ img {
     transform 0.38s var(--ease),
     filter 0.35s;
 }
-.cast a:is(:hover, :focus-visible, .held) .still {
-  transform: translateY(-9%) scale(1.21);
-  filter: drop-shadow(0 0 10px #ffda812d);
-}
 .atlas {
   background-image: url(art/atlas.webp);
 }
@@ -444,26 +440,6 @@ html:not([data-skin='dusk']) .still:is(.writing, .rail) {
 html:not([data-skin='dusk']) .still:is(.work, .rail) {
   background-position: 0 100%;
 }
-.navlabel {
-  position: absolute;
-  top: 106%;
-  left: 50%;
-  font-size: 0.9rem;
-  line-height: 1.35;
-  font-weight: 580;
-  color: var(--deep);
-  opacity: 0;
-  transform: translate(-50%, -4px);
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
-  pointer-events: none;
-  text-shadow: 0 2px 6px #0009;
-}
-.cast a:is(:hover, :focus-visible, .held) .navlabel {
-  opacity: 1;
-  transform: translate(-50%, 1px);
-}
 .cast a[aria-current]:after {
   content: '';
   position: absolute;
@@ -474,9 +450,6 @@ html:not([data-skin='dusk']) .still:is(.work, .rail) {
   transform: rotate(-5deg);
   width: 20px;
   height: 3px;
-}
-.cast a:is(:hover, :focus-visible, .held)[aria-current]:after {
-  opacity: 0;
 }
 #home {
   position: relative;
@@ -625,6 +598,7 @@ html:not([data-skin='dusk']) .projection .still {
 }
 .colophon,
 .location,
+.local-info,
 .outlets {
   display: flex;
   align-items: center;
@@ -640,23 +614,57 @@ html:not([data-skin='dusk']) .projection .still {
 .colophon a {
   display: flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
+  min-width: 44px;
   transition: color 0.2s;
 }
 .location {
-  gap: 0.6rem;
+  gap: .55rem;
+  white-space: nowrap;
 }
-.location svg {
-  color: var(--deep);
+.tower {
+  color: var(--gold);
+  height: clamp(36px, 4.8dvh, 46px);
+  width: auto;
+}
+.local-info {
+  gap: 1rem;
+  font: 400 clamp(.82rem, 1.1vw, 1.05rem)/1.2 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+#weather {
+  gap: .4rem;
+}
+#weather svg {
+  color: var(--gold);
 }
 .location time {
   color: var(--muted);
-  font: 400 0.9em var(--mono);
-  font-variant-numeric: tabular-nums;
-  margin-left: 0.25em;
 }
 .outlets {
-  gap: clamp(22px, 2.5vw, 50px);
+  gap: clamp(0px, 1.5vw - 7px, 20px);
+  margin-right: -10px;
+}
+.outlets svg {
+  width: clamp(21px, 1.7vw, 27px);
+  height: auto;
+}
+@media (max-width: 540px) {
+  .location { gap: 6px; }
+  .local-info { gap: 9px; font-size: .77rem; }
+  #weather { gap: 4px; }
+  #weather svg { width: 17px; height: 17px; }
+}
+@media (max-width: 400px) {
+  .local-info {
+    position: relative;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+  }
+  .local-info #weather { min-height: 0; }
+  #weather::after { content: ''; position: absolute; inset: -5px 0; }
 }
 @media (max-aspect-ratio: 6/5) {
   #home {
@@ -682,12 +690,6 @@ html:not([data-skin='dusk']) .projection .still {
     --base: calc(var(--title) + var(--foot) + var(--glyph) + 8.4dvh);
     --actor: min(91vw, calc((100dvh - var(--base) - var(--bar) - 3.8dvh) / 1.16));
   }
-  .cast .navlabel {
-    opacity: 1;
-    transform: translate(-50%, 0);
-    color: var(--ink);
-    font-size: 0.88rem;
-  }
   .horizon {
     bottom: calc(var(--base) - 3dvh);
   }
@@ -704,21 +706,8 @@ html:not([data-skin='dusk']) .projection .still {
     font-size: 0.95rem;
     gap: 7px;
   }
-  .location {
-    gap: 6px;
-  }
-  .location svg {
-    width: 16px;
-  }
-  .location time {
-    font-size: 0.78rem;
-    margin: 0 0 0 2px;
-  }
   .colophon {
     font-size: 0.875rem;
-  }
-  .outlets {
-    gap: 16px;
   }
   .identity {
     gap: 4px;
@@ -733,13 +722,6 @@ html:not([data-skin='dusk']) .projection .still {
   }
 }
 @media (max-width: 360px) {
-  .cast .navlabel {
-    font-size: 0.83rem;
-    font-stretch: 90%;
-  }
-  .location time {
-    display: none;
-  }
   .identity {
     font-size: 0.92rem;
   }
@@ -771,10 +753,6 @@ html:not([data-skin='dusk']) .projection .still {
   }
   .cast {
     gap: 2.2vw;
-  }
-  .navlabel {
-    top: 99%;
-    font-size: 0.8rem;
   }
   .colophon {
     font-size: 14px;

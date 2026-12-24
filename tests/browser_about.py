@@ -31,98 +31,53 @@ try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--no-sandbox"])
         errors = []
-        def new(width=390, **options):
-            page = browser.new_page(viewport={"width":width, "height":844}, **options)
+        def new(width=390, height=844, **options):
+            page = browser.new_page(viewport={"width":width, "height":height}, **options)
             page.set_default_timeout(5000)
+            page.route("https://api.open-meteo.com/**", lambda route: route.abort())
             page.on("pageerror", lambda e: errors.append(str(e)))
             return page
         def no_map():
             assert not any('/vendor/' in path or path.endswith('/atlas.js') for path in requests), requests
 
-        for width in (390, 1440):
+        for width, height in ((320, 568), (390, 844), (1440, 844)):
             for route in ('/#about', '/about/'):
                 requests.clear()
-                page = new(width)
+                page = new(width, height)
                 page.goto(base + route)
-                page.locator('[data-tab=bio][aria-current=true]').wait_for()
-                assert page.locator(".about-tabs a").all_text_contents() == ["About", "Interests", "Story"]
+                page.locator("#bio .rail").wait_for()
                 page.locator("#arrival").wait_for(state="hidden", timeout=3000)
-                assert not page.locator("#story").is_visible()
-                no_map()
-                assert not page.locator(".throw, .night-train, .fetch-field, #bio details, .puppy-switch, .profile-name, .influences, .journey").count()
+                page.evaluate("document.fonts.ready")
+                assert page.evaluate("document.documentElement.scrollHeight <= innerHeight"), (width, route)
+                assert not page.locator(".about-tabs, #story, .story-map, #bio .entries, .reading-progress, .reading-star").count()
                 assert page.locator("#greeting").inner_text().startswith("Hi, I’m Cal")
-                assert page.locator("#bio .bio-heading h2").all_text_contents() == ["Experience", "Education"]
+                assert "year-old Australian Shepherd" in page.locator(".jasper-spotlight p").inner_text().replace("\xa0", " ")
+                active = page.locator('.cast a[aria-current=page]')
+                assert active.get_attribute('aria-label') == 'About'
+                assert active.evaluate("""a => {
+                    const stroke = getComputedStyle(a, '::after');
+                    return stroke.width === '20px' && stroke.height === '3px' && stroke.transform !== 'none';
+                }""")
                 resume = page.get_by_role("link", name="View résumé (PDF)")
                 assert resume.get_attribute("href") == "/files/calen-irwin-cv.pdf"
-                assert not resume.inner_text()
                 assert resume.bounding_box()["width"] >= 44 and resume.bounding_box()["height"] >= 44
                 resume.focus()
                 assert resume.evaluate("a => a === document.activeElement")
                 assert not any(path.endswith(("/atlas.webp", "/influences.webp")) and "/nav/" not in path for path in requests)
-                marker = page.get_by_role("progressbar", name="Page progress")
-                marker.wait_for()
-                start = page.locator("#mast").bounding_box()
-                assert marker.get_attribute("aria-valuenow") == "0"
-                assert page.locator("#mast").evaluate("e => getComputedStyle(e, '::before').opacity") == "0"
-                star = page.locator(".signature-link .reading-star")
-                star.wait_for()
-                first = star.get_attribute("transform")
-                assert first.startswith("translate(34.5 ")
-                # Travel in both directions, crossing the pen lift between the letters.
-                for percent in [25, 52, 80, 35, 100]:
-                    page.evaluate("p => scrollTo(0, p / 100 * (document.documentElement.scrollHeight - innerHeight))", percent)
-                    page.locator(f'.reading-progress[aria-valuenow="{percent}"]').wait_for()
-                    assert page.locator("#mast").bounding_box() == start
-                    assert page.locator("#mast").evaluate("e => getComputedStyle(e, '::before').opacity") == "1"
-                    assert star.get_attribute("transform") != first
-                    error = star.evaluate("""(el, p) => {
-                        const guide = document.querySelector('.pen-guide');
-                        const expected = guide.getPointAtLength(guide.getTotalLength() * p / 100);
-                        const actual = el.transform.baseVal.getItem(0).matrix;
-                        return Math.hypot(expected.x - actual.e, expected.y - actual.f);
-                    }""", percent)
-                    assert error < 0.55, (width, percent, error)
-                page.locator(".jasper-today:not([data-later])").wait_for()
-                assert "year-old Australian Shepherd" in page.locator(".jasper-spotlight p").inner_text()
-                assert "months" not in page.locator(".jasper-spotlight").inner_text()
-                assert all(value=="0" for value in page.locator(".ink-stroke").evaluate_all("strokes=>strokes.map(s=>s.style.strokeDashoffset)"))
+                page.mouse.click(2, 180)
+                page.screenshot(path=out / f"profile-{width}.png", full_page=True)
                 page.get_by_role("button", name="Pet Jasper").click()
                 page.locator(".pet-jasper .heart").first.wait_for()
-                page.wait_for_timeout(550)
-                page.screenshot(path=out / f"dedication-{width}.png")
-                page.keyboard.press("Home")
-                page.mouse.click(2, 180)
-                page.locator('.reading-progress[aria-valuenow="0"]').wait_for()
-                assert star.get_attribute("transform") == first
-                page.evaluate("document.fonts.ready")
-                page.wait_for_timeout(400)
-                page.screenshot(path=out / f"profile-{width}.png", full_page=True)
-                page.locator("[data-tab=interests]").click()
+                page.locator(".library-link").click()
+                page.wait_for_url("**/#library")
                 page.locator(".chair").wait_for()
-                page.locator("[data-tab=story]").click()
-                page.get_by_role("button", name="Show map").wait_for()
-                assert page.locator("#story-toronto").is_visible()
-                assert not page.locator(".story-map").is_visible()
-                no_map()
-                page.wait_for_timeout(400)
-                page.screenshot(path=out / f"story-{width}.png")
-                page.get_by_role("button", name="Show map").click()
-                page.locator("#story-map canvas").wait_for()
-                page.get_by_role("button", name="Zoom in").click()
-                page.wait_for_timeout(500)
-                page.screenshot(path=out / f"map-{width}.png")
-                page.get_by_role("button", name="Hide map").click()
-                assert page.locator("#story-map canvas").count() == 0
-                page.locator("[data-tab=bio]").click()
-                page.locator("#bio").wait_for()
-                assert page.locator("#bio .entries").first.is_visible()
                 page.go_back()
-                page.get_by_role("button", name="Show map").wait_for()
-                assert not page.locator(".story-map").is_visible()
+                page.locator("#bio").wait_for()
+                no_map()
                 page.close()
-                print("Profile, CV access, tab history and map", width, route, flush=True)
-        for route, key in (("", "sculpt"), ("", "dusk"), ("#about/story", "rail"),
-                           ("#projects", "gull"), ("#writing", "writing"), ("#about/interests", "nook-dusk")):
+                print("One-page profile, résumé and library", width, route, flush=True)
+        for route, key in (("", "sculpt"), ("", "dusk"), ("#about", "rail"),
+                           ("#projects", "gull"), ("#writing", "writing"), ("#library", "nook-dusk")):
             page = new(is_mobile=True, has_touch=True)
             event = pending["/portfolio/art/light/" + key + ".webp"] = threading.Event()
             page.goto(base + "/" + route, wait_until="domcontentloaded")
@@ -138,6 +93,7 @@ try:
                 page.get_by_role("link", name="About", exact=True).tap()
                 page.wait_for_url("**/#about", wait_until="commit", timeout=600)
                 page.locator("#bio").wait_for()
+                page.wait_for_function("""getComputedStyle(document.querySelector('.cast a[aria-current] .navlabel')).opacity === '0'""")
             event.set()
             if key != "sculpt":
                 page.locator("html[data-signing=settling]").wait_for()
@@ -158,8 +114,7 @@ try:
         page.locator("#arrival").wait_for(state="hidden")
         page.screenshot(path=out / "signed-home.png")
         page.close()
-        # Hold the shell, then abandon an in-flight map import. Neither late
-        # response may replace the tab the visitor has since selected.
+        # Earlier chapter links resolve to the profile, even with a late shell.
         requests.clear()
         page = new()
         shell = pending["/portfolio/main.js"] = threading.Event()
@@ -167,41 +122,40 @@ try:
         page.locator("#arrival").wait_for()
         assert "/portfolio/pages.js" in requests
         assert "/portfolio/art/sculpt.webp" not in requests
-        no_map()
         shell.set()
-        page.get_by_role("button", name="Show map").wait_for()
-        slow_map = pending["/portfolio/atlas.js"] = threading.Event()
-        page.get_by_role("button", name="Show map").click()
-        page.get_by_role("button", name="Hide map").click()
-        page.locator("[data-tab=bio]").click()
+        page.wait_for_url("**/#about")
         page.locator("#bio").wait_for()
-        slow_map.set()
-        page.wait_for_load_state("networkidle")
-        assert page.locator("#story-map canvas").count() == 0
-        assert not any(path.endswith(".json") for path in requests)
+        no_map()
         pending.clear()
         page.close()
         page = new(reduced_motion="reduce")
         page.goto(base + "/#about/queens")
-        page.locator("#story-queens").wait_for()
-        target = page.locator("#story-queens").bounding_box()["y"]
-        assert 100 <= target <= 157, target
-        assert not page.locator(".story-map").is_visible()
-        page.goto(base + "/#about")
-        page.locator('#bio').wait_for()
-        assert not page.locator(".reading-star").is_visible()
-        page.keyboard.press("End")
-        page.locator('.reading-progress[aria-valuenow="100"]').wait_for()
-        assert page.locator(".ink-stroke").last.is_visible()
+        page.wait_for_url("**/#about")
+        page.locator("#bio").wait_for()
+        for route in ["/#about/interests", "/about/#interests"]:
+            page.goto(base + route, wait_until="commit")
+            page.locator(".chair").wait_for()
+            assert page.locator(".cast a[aria-current=location]").get_attribute("aria-label") == "About"
         for route in ["/#about/resume", "/about/#cv"]:
             page.goto(base + route, wait_until="commit")
             page.wait_for_url("**/cv/")
-            assert page.locator("#cv #experience").is_visible()
+            page.locator("#cv #experience").wait_for()
             assert page.locator("#print").is_visible()
+        # The header still fades in behind the initials as the document scrolls.
+        mast = page.locator("#mast")
+        mark = mast.locator(".signature-link svg")
+        assert not mast.locator(".reading-star, .ink-stroke, [role=progressbar]").count()
+        initial = mark.evaluate("e => e.outerHTML")
+        start = mast.bounding_box()
+        assert mast.evaluate("e => getComputedStyle(e, '::before').opacity") == "0"
+        page.keyboard.press("End")
+        page.wait_for_function("getComputedStyle(document.querySelector('#mast'), '::before').opacity === '1'")
+        assert mast.bounding_box() == start
+        assert mark.evaluate("e => e.outerHTML") == initial
         page.close()
         assert not errors, errors
         browser.close()
-        print("Reduced motion and chapter deep links passed.")
+        print("Legacy bookmarks, reduced motion and static initials passed.")
 finally:
     for event in pending.values():
         event.set()

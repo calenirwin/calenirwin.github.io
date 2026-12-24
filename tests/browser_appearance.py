@@ -35,6 +35,7 @@ try:
             page = browser.new_page(viewport={"width": width, "height": 844},
                                     is_mobile=width == 390, has_touch=width == 390)
             page.on("pageerror", lambda error: errors.append(str(error)))
+            page.route('https://api.open-meteo.com/**', lambda route: route.abort())
             page.set_default_timeout(5000)
             page.goto(base + "/")
             page.locator("#arrival").wait_for(state="hidden")

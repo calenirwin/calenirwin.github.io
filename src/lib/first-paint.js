@@ -38,8 +38,8 @@ window.portfolioArt = (() => {
       if (sub === 'hnef' || sub === 'hnefatafl') return 'light/token';
       return !sub || sub === 'dumb-gull' ? 'light/gull' : null;
     }
-    if (section === 'library' || (section === 'about' && sub === 'interests')) return 'nook-' + skin;
-    if (section === 'about' && sub && !['bio', 'cv', 'resume'].includes(sub)) {
+    if (section === 'library') return 'nook-' + skin;
+    if (section === 'about' && !['cv', 'resume'].includes(sub)) {
       return dusk ? 'rail' : skin + '1';
     }
     return null;
@@ -47,24 +47,21 @@ window.portfolioArt = (() => {
   const home = root.dataset.page === 'home';
   const [hash, part] = location.hash.slice(1).split('/');
   const direct = home && ['about', 'cv', 'library', 'writing', 'projects'].includes(hash);
-  const section = direct ? hash : root.dataset.page;
+  let section = direct ? hash : root.dataset.page;
   const sub = direct ? part : home ? '' : location.pathname.split('/')[2] || hash;
+  if (section === 'about' && sub === 'interests') section = 'library';
   if (direct) {
     root.dataset.opening = section;
     // Restore the standalone homepage even if the router fails to load.
     setTimeout(() => { delete root.dataset.opening; }, 7500);
   }
-  if (root.dataset.page === 'about') {
-    root.dataset.chapter = hash === 'interests' ? hash :
-      ['story', 'map'].includes(hash) || hash.startsWith('story-') ? 'story' : 'bio';
-  }
   // Only a known interior destination pays for the additional modules.
   // Use the versioned map so each parallel request is reused by import().
-  if (direct || section === 'about') {
+  if (direct || section === 'about' || section === 'library') {
     const { imports } = JSON.parse(document.querySelector('script[type="importmap"]').textContent);
-    const dependencies = ['pages', 'content', 'age'];
+    const dependencies = !direct && section === 'library' ? ['content'] : ['pages', 'content', 'age'];
     if (section === 'writing') dependencies.push('writing');
-    if (section === 'library' || sub === 'interests') dependencies.push('library');
+    if (section === 'library') dependencies.push('library');
     for (const file of dependencies) {
       const link = document.createElement('link');
       link.rel = 'modulepreload';

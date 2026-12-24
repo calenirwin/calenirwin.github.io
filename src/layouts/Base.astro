@@ -9,7 +9,6 @@ import ProjectCover from '../components/ProjectCover.astro';
 import ProjectDetails from '../components/ProjectDetails.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { visibleCovers } from '../lib/content';
-import portfolio from '../../content/portfolio.json';
 import { libraryFeed } from '../lib/library';
 import { imports, styles } from '../lib/portfolio-assets';
 
@@ -24,14 +23,13 @@ const path = Astro.url.pathname;
 const home = path === '/';
 const section = home ? 'home' : path.startsWith('/blog/') ? 'writing' : path.split('/')[1];
 // Both values are public browser configuration, never API credentials.
-const analyticsPage = !Astro.props.redirect && ['home', 'about', 'projects', 'writing', 'cv'].includes(section);
+const analyticsPage = !Astro.props.redirect && ['home', 'about', 'library', 'projects', 'writing', 'cv'].includes(section);
 const rumToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN ?? '';
 const analyticsEvents = import.meta.env.PUBLIC_PORTFOLIO_EVENTS === 'true';
 const analyticsConfig = analyticsPage && ((/^[a-f0-9]{32}$/i.test(rumToken)) || analyticsEvents)
   ? { rumToken: /^[a-f0-9]{32}$/i.test(rumToken) ? rumToken : '', events: analyticsEvents }
   : null;
 const scenes = {
-  stops: portfolio.stops.map(({ key, label }) => ({ key, label })),
   projects: await visibleCovers(),
   feed: libraryFeed,
 };

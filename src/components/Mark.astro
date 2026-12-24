@@ -6,8 +6,6 @@ const strokes = [
   'M51 24C42 22 43 7 56 6C63 5 68 6 71 3C69 8 67 12 65 17C61 27 56 36 51 43C48 47 43 49 40 47C37 45 39 41 44 41C48 41 52 43 57 45',
 ];
 const star = 'M0-5.9Q1-1 5.9 0Q1 1 0 5.9Q-1 1-5.9 0Q-1-1 0-5.9Z';
-// A short pen lift between the strokes keeps the light moving continuously.
-const guide = strokes[0] + strokes[1].replace(/^M/, 'L');
 ---
 <svg aria-hidden="true" focusable="false" viewBox="0 0 79 52">
   {drawing && <defs>
@@ -25,15 +23,6 @@ const guide = strokes[0] + strokes[1].replace(/^M/, 'L');
   <g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
     {drawing ? strokes.map(d => <path d={d} />) : <path d={strokes.join('')} />}
   </g>
-  {!drawing && <g class="reading-ink">
-    <path class="pen-guide" d={guide} fill="none" />
-    <g fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round">
-      {strokes.map(d => <path class="ink-stroke" pathLength="1" d={d} />)}
-    </g>
-    <g class="reading-star">
-      <path d={star} transform="scale(1.9)" fill="#fffbe8" stroke="var(--paper)" stroke-width="1.15" paint-order="stroke" />
-    </g>
-  </g>}
   {drawing && <g class="nib" opacity="0">
     <circle r="18" fill="url(#nib-light)"/>
     <path fill="#fff9e6" d={star}/>

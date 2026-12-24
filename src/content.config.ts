@@ -19,13 +19,6 @@ const pages = defineCollection({
   schema: z.object({
     title: z.string(), description: z.string().default(''),
     greeting: z.string().optional(), introduction: z.string().optional(),
-    history: z.array(z.object({
-      title: z.string().trim().min(1),
-      entries: z.array(z.object({
-        place: z.string().trim().min(1), role: z.string().trim().min(1),
-        period: z.string().optional(), description: z.string().optional(),
-      })).min(1),
-    })).default([]),
     jasperBirth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
     outside: z.string().optional(),
     photos: z.array(z.object({

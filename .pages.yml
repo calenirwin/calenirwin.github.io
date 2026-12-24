@@ -140,21 +140,6 @@ content:
       - { name: greeting, label: Greeting, type: string, required: true }
       - { name: introduction, label: Introduction, type: text, required: true }
       - { name: body, label: Background, type: rich-text, options: { format: markdown, media: images } }
-      - name: history
-        label: Career
-        type: object
-        list: true
-        fields:
-          - { name: title, label: Section heading, type: string, required: true }
-          - name: entries
-            label: Roles and degrees
-            type: object
-            list: true
-            fields:
-              - { name: place, label: Organization, type: string, required: true }
-              - { name: role, label: Role or degree, type: string, required: true }
-              - { name: period, label: Dates, type: string }
-              - { name: description, label: Description, type: text }
       - { name: outside, label: Jasper, type: text, description: "Use {age} before Australian Shepherd to insert his age automatically." }
       - { name: jasperBirth, label: Jasper’s birth month (YYYY-MM), type: string, required: true }
       - name: photos
@@ -194,6 +179,8 @@ content:
       - { name: description, label: Default search description, type: text }
       - { name: github, label: GitHub URL, type: string }
       - { name: linkedin, label: LinkedIn URL, type: string }
+      - { name: email, label: Contact email, type: string, required: true }
+      - { name: calendar, label: Cal.com booking URL, type: string }
   - name: portfolio
     label: Illustrated portfolio
     type: file
@@ -212,15 +199,3 @@ content:
           - { name: body, label: Introduction, type: text }
           - { name: status, label: Status, type: string }
           - { name: project, label: Project slug, type: string, description: "Use a published project’s filename without .md to share its title, summary and links." }
-      - name: stops
-        label: Story chapters (newest first)
-        type: object
-        list: true
-        fields:
-          - { name: key, label: Map key, type: string, required: true }
-          - { name: city, label: Heading, type: string }
-          - { name: label, label: Stop, type: string }
-          - { name: site, label: Organisation, type: string }
-          - { name: loc, label: Place, type: string }
-          - { name: desc, label: Story, type: text, description: "Leave a blank line between paragraphs." }
-          - { name: alt, label: Image description, type: string }

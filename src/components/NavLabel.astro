@@ -1,0 +1,41 @@
+---
+// Same rounded pen and slanted script as the CI mark and the home annotations.
+// All three share a baseline. The link itself supplies the accessible name.
+const lettering = {
+  About: {
+    width: 140,
+    d: `M4 43C14 50 27 14 40 5C37 18 31 39 35 46M13 33Q27 29 44 29
+        M45 38C55 27 66 4 60 4C54 4 42 39 46 44C50 50 61 38 62 30C63 21 52 26 46 39M62 32Q68 32 72 27
+        M82 26C77 21 67 30 67 40C67 51 82 44 84 30C86 19 75 28 84 31Q89 33 94 26
+        M94 25C91 34 85 46 92 46C97 46 104 36 109 25C103 41 101 56 118 34
+        M129 11C124 23 112 46 120 46C124 46 130 40 135 36M114 24L135 22`,
+  },
+  Projects: {
+    width: 169,
+    d: `M7 46Q17 25 22 11M5 20C0 15 17 5 30 5C52 5 40 28 17 31
+        M37 25L30 45C36 33 45 20 51 26
+        M65 26C60 21 50 30 50 40C50 51 65 44 67 30C69 19 58 28 67 31Q72 33 79 26
+        M79 25C73 44 69 65 59 64C49 63 65 48 73 45Q80 41 85 34M82 15L83 13
+        M84 39C98 35 103 23 96 24C88 25 79 42 87 45C93 48 102 41 106 36
+        M120 29C123 19 106 26 105 40C104 51 120 45 129 33
+        M139 11C134 23 122 46 130 46C134 46 140 40 145 34M124 24L145 22
+        M164 26C159 21 145 26 146 32C147 37 160 37 156 43C153 48 142 48 143 43`,
+  },
+  Writing: {
+    width: 170,
+    d: `M4 15C12 4 21 1 18 11C15 22 9 40 13 46Q22 41 37 13C30 33 29 44 32 46C40 43 55 15 54 6
+        M59 25L52 45C58 33 67 20 73 26
+        M79 25C74 38 67 58 88 35M82 15L83 13
+        M100 11C95 23 83 46 91 46C95 46 101 40 106 34M85 24L106 22
+        M110 25C105 38 98 58 119 35M113 15L114 13
+        M122 25L115 45C122 31 139 15 134 31C130 43 128 54 144 35
+        M161 28C156 19 141 33 143 43C145 52 159 34 163 25C157 45 151 65 140 64C130 63 146 50 155 46L166 38`,
+  },
+};
+interface Props { label: keyof typeof lettering }
+const { width, d } = lettering[Astro.props.label];
+---
+<svg class="navlabel" aria-hidden="true" focusable="false" viewBox={`0 0 ${width} 68`}
+  fill="none" stroke="currentColor" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round">
+  <path d={d} />
+</svg>

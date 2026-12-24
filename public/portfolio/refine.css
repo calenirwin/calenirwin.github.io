@@ -51,32 +51,6 @@
 html:not([data-skin='dusk']) .cast .still:is(.atlas, .work) { background-image: var(--navA); }
 html:not([data-skin='dusk']) .cast .still.writing { background-image: var(--navB); }
 
-/* Labels appear when an icon is pointed at, focused or tapped. */
-.cast {
-  gap: clamp(22px, 3.6vw, 70px);
-}
-@media (max-width: 760px) and (orientation: portrait) {
-  :root {
-    --glyph: min(19vw, 10.5dvh);
-  }
-  .cast {
-    gap: 9vw;
-  }
-  .cast .navlabel {
-    opacity: 0;
-    transform: translate(-50%, -4px);
-    color: var(--deep);
-  }
-  .cast a:is(:hover, :focus-visible, .held) .navlabel {
-    opacity: 1;
-    transform: translate(-50%, 1px);
-  }
-}
-html:not(.interactive) .cast .navlabel {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
 :is([data-type='novel'], [data-type='storybook'], [data-type='legend']) :is(.signature-link, .callout) {
   color: var(--gold);
 }
@@ -117,32 +91,11 @@ html:not(.interactive) .cast .navlabel {
   letter-spacing: 0.12em !important;
   text-transform: uppercase;
 }
-.chapter-title {
-  text-align: center;
-  padding-top: 9dvh;
-}
 :is(.about-cv, .static-interests) .prose a,
 .static-interests a {
   color: var(--deep);
   text-decoration: underline;
   text-underline-offset: 0.22em;
-}
-.chapters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.8rem;
-  margin-top: 1.4rem;
-}
-.about-interests {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 66%, color-mix(in srgb, var(--deep) 8%, transparent), transparent 45%),
-    linear-gradient(transparent, #040713 22%, #040713 70%, transparent);
-}
-.about-interests .room {
-  top: 6dvh;
 }
 .about-cv {
   width: min(86%, 1400px);
@@ -208,7 +161,7 @@ html:not(.interactive) .cast .navlabel {
 .about-cv article li::marker {
   color: var(--deep);
 }
-/* The page without scripting: the same chapters as plain text. */
+/* Reading and music without scripting. */
 .static-interests {
   width: min(86%, 1100px);
   margin: auto;
@@ -220,7 +173,6 @@ html:not(.interactive) .cast .navlabel {
   margin-top: 1.6rem;
 }
 @media (max-width: 900px), (max-width: 1050px) and (orientation: portrait) {
-  .about-now,
   .about-cv {
     grid-template-columns: 1fr;
     gap: 2rem;
@@ -234,30 +186,6 @@ html:not(.interactive) .cast .navlabel {
   }
 }
 
-/* About tabs: one chapter at a time. */
-.about-tabs-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 1.5dvh 0 1dvh;
-}
-.about-tabs a {
-  min-height: 42px;
-}
-.about-chapter > .about-now,
-.about-chapter > .about-cv {
-  min-height: calc(100dvh - var(--bar) - 70px);
-}
-.about-chapter > .about-cv {
-  padding-top: 6dvh;
-}
-.about-chapter.about-interests {
-  min-height: calc(100dvh - var(--bar) - 70px);
-}
-.about-chapter.about-interests .room {
-  top: 0;
-}
 .print-contact,
 .print-name {
   display: none;
@@ -267,11 +195,6 @@ html:not(.interactive) .cast .navlabel {
   color: var(--ink);
   font-weight: 560;
 }
-.static-interests,
-.about-flow > .about-cv {
-  scroll-margin-top: 2rem;
-}
-
 /* Projects: a carousel of books. */
 .carousel {
   display: grid;
@@ -499,151 +422,6 @@ html:not(.interactive) .cast .navlabel {
 .hnef .frame {
   opacity: 0.55;
 }
-.map .pin:before {
-  background: var(--paper);
-  box-shadow: 0 0 0 2px var(--ink), 0 1px 4px #0006;
-}
-.map .pin:is(:hover, .on):before {
-  background: var(--deep);
-  box-shadow: 0 0 0 2px var(--paper), 0 0 18px var(--deep);
-}
-
-/* Story: the map stays put while the chapters scroll back through time. */
-.story {
-  display: grid;
-  grid-template-columns: 50% 1fr;
-}
-.story-map {
-  /* As tall as the space under the tabs, then centred once the page scrolls. */
-  --above: calc(var(--bar) + 70px);
-  position: sticky;
-  top: calc(var(--above) / 2);
-  height: calc(100dvh - var(--above));
-  display: grid;
-  grid-template-rows: 1fr auto;
-  align-self: start;
-}
-.story .map canvas {
-  /* Vertical swipes scroll the story; sideways drags move the map. */
-  touch-action: pan-y;
-}
-.story .stops {
-  width: 94%;
-  grid-template-columns: repeat(7, 1fr);
-}
-.story .stops:before {
-  left: 7%;
-  right: 7%;
-}
-.story .stops button {
-  font-size: clamp(0.8rem, 0.95vw, 1.05rem);
-  min-height: 48px;
-}
-.story-chapters {
-  padding: 0 7vw 12dvh 4vw;
-}
-.story-chapter {
-  min-height: 82dvh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 5dvh 0;
-}
-.story-chapter:last-child {
-  min-height: 60dvh;
-}
-.story-chapter .place,
-.story-chapter .rail {
-  width: min(24vw, 30dvh);
-  margin: 0 0 clamp(16px, 2.4dvh, 32px);
-}
-.story-chapter .rail {
-  width: min(30vw, 42dvh);
-  /* Soften the edge of the platform where it meets the page. */
-  mask-image: linear-gradient(black 84%, transparent 99%),
-    linear-gradient(to right, transparent, black 5%, black 94%, transparent);
-  mask-composite: intersect;
-}
-#inside .story-copy h2 {
-  font-family: var(--display);
-  font-size: clamp(2rem, 3.4vw, 4.4rem);
-  line-height: 1.06;
-  font-weight: 700;
-}
-#inside .story-copy p {
-  max-width: 54ch;
-  margin-top: 0.9em;
-}
-#inside .story-copy .site {
-  margin-top: 0.3em;
-  color: var(--deep);
-  font-weight: 590;
-}
-.story-copy a {
-  color: var(--deep);
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-}
-.static-story {
-  width: min(86%, 760px);
-  margin: auto;
-}
-.static-story .story-chapter {
-  min-height: 0;
-}
-@media (max-width: 900px), (max-width: 1050px) and (orientation: portrait) {
-  .story {
-    display: block;
-  }
-  .story-map {
-    display: block;
-    top: 0;
-    height: 32dvh;
-    z-index: 2;
-    background: var(--paper);
-    box-shadow: 0 10px 24px -14px #0008;
-  }
-  .story-map .map {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    margin: 0;
-    mask-image: none;
-  }
-  .story .map canvas {
-    mask-image: none;
-  }
-  .story .stops {
-    display: none;
-  }
-  .story-chapters {
-    padding: 0 6vw 10dvh;
-  }
-  .story-chapter {
-    min-height: 56dvh;
-    scroll-margin-top: 32dvh;
-  }
-  .story-chapter .place {
-    width: min(46vw, 24dvh);
-  }
-  .story-chapter .rail {
-    width: min(72vw, 34dvh);
-  }
-}
-@media (orientation: portrait) and (max-width: 1050px), (max-width: 700px) {
-  /* On phones the map controls sit in one row at the bottom right, clear of the places. */
-  .zoom {
-    left: auto;
-    right: 4%;
-    bottom: 6%;
-    grid-auto-flow: column;
-  }
-  .zoom button {
-    width: 40px;
-    height: 40px;
-  }
-}
-
 /* The download and browser printout use the same résumé and page breaks. */
 @media print {
   @page resume {
@@ -660,7 +438,6 @@ html:not(.interactive) .cast .navlabel {
       font: 9pt Mona, sans-serif;
     }
   }
-  .about-tabs-wrap,
   .about-cv .kicker,
   .skip-link {
     display: none !important;
@@ -753,7 +530,6 @@ html:not(.interactive) .cast .navlabel {
   .work { background-image: url(art/light/work.webp); }
   .writing { background-image: url(art/light/writing.webp); }
   .rail { background-image: url(art/light/rail.webp); }
-  .place { background-image: url(art/light/places.webp); }
   .cast .still.atlas { background-image: url(art/light/nav/atlas.webp); }
   .cast .still.work { background-image: url(art/light/nav/work.webp); }
   .cast .still.writing { background-image: url(art/light/nav/writing.webp); }

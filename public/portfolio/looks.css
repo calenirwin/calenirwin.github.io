@@ -1458,5 +1458,5 @@ html[data-art^='chibi-'] #home .jasper { translate: -8% 58%; }
 .look-land canvas { object-fit: cover; }
 .scenery canvas { object-fit: fill; }
 
-#signature .big-footer-name, .story-chapter { position: relative; }
+#signature .big-footer-name { position: relative; }
 .name-art.old-lettering { position: absolute; inset: 0; pointer-events: none; }

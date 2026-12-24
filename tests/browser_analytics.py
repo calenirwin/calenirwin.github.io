@@ -16,6 +16,9 @@ events, beacon_requests, unexpected = [], [], []
 def serve(route):
     req = route.request
     url = urlparse(req.url)
+    if url.hostname == 'api.open-meteo.com' and url.path == '/v1/forecast':
+        route.abort()
+        return
     if url.hostname == 'calenirwin.calen-irwin.workers.dev' and url.path == '/api/analytics/event':
         events.append(json.loads(req.post_data))
         route.fulfill(status=204, headers={'Access-Control-Allow-Origin':'https://calenirwin.com'})

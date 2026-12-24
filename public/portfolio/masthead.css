@@ -1,7 +1,7 @@
 /* The header stays in place. Only the paper behind it fades in as text passes under it. */
 @media screen {
   :root {
-    --inset-top: max(env(safe-area-inset-top), clamp(10px, 1.8svh, 22px));
+    --inset-top: calc(env(safe-area-inset-top) + clamp(25px, 3.5svh, 34px));
     --dock-height: clamp(68px, 9svh, 84px);
     --bar: calc(var(--inset-top) + var(--dock-height) + 16px);
     --reading-top: var(--bar);
@@ -41,33 +41,29 @@
     width: auto;
     gap: clamp(22px, 2.5vw, 44px);
   }
-  #mast .cast a:is(:hover, :focus-visible, .held) .still { transform: translateY(-4%) scale(1.09); }
-  #mast .cast a[aria-current]::after {
-    inset: auto auto -4px calc(50% - 2px);
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--gold);
-    transform: none;
+  /* Touch browsers can leave :hover in place after a tap. */
+  #mast .cast a:is(:focus-visible, :active, .held) { --label: 1; z-index: 2; }
+  @media (hover: hover) {
+    #mast .cast a:hover { --label: 1; z-index: 2; }
+  }
+  #mast .cast a:is(:focus-visible, :active, .held) .still {
+    transform: translateY(-4%) scale(1.09);
+    filter: drop-shadow(0 0 10px #ffda812d);
   }
   #mast .cast .navlabel {
-    top: calc(100% + 2px);
-    font: 535 .84rem/1.4 var(--sans);
-    letter-spacing: 0;
-    color: var(--ivory);
-    text-shadow: 0 1px 4px var(--paper), 0 0 10px var(--paper);
-  }
-  #mast .cast a:is(:hover, :focus-visible, .held) { z-index: 2; }
-  html:not(.interactive) #mast .cast .navlabel { font-size: .77rem; }
-  html:not(.interactive) #mast .cast a::after { display: none; }
-
-  .reading-ink { visibility: hidden; }
-  .reading .reading-ink { visibility: visible; }
-  .reading .signature-link svg > g[stroke] { opacity: .57; }
-  .ink-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  .reading-star { filter: drop-shadow(0 0 3px var(--gold)); }
-  @media (prefers-reduced-motion: reduce) {
-    .reading-star { display: none; }
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 42%;
+    height: clamp(27px, 3.8svh, 34px);
+    width: auto;
+    color: var(--gold);
+    pointer-events: none;
+    transform-origin: right bottom;
+    transform: rotate(-11deg);
+    filter: drop-shadow(0 1px 2px var(--paper));
+    opacity: var(--label, 0);
+    translate: 0 calc(3px - var(--label, 0) * 3px);
+    transition: opacity .15s, translate .15s var(--ease);
   }
   @media (max-width: 760px) {
     :root { --dock-height: 62px; }
@@ -78,7 +74,7 @@
     html #mast.site-header .cast { gap: clamp(12px, 4.5vw, 24px); }
     html #mast .signature-link svg { width: 44px; }
     #mast #wardrobe { min-width: 44px; }
-    #mast .cast .navlabel { font-size: .76rem; }
+    #mast .cast .navlabel { height: clamp(22px, 6.5vw, 27px); right: 32%; }
   }
   @media (max-width: 760px) and (orientation: portrait) {
     #home {
@@ -90,7 +86,8 @@
     #home .scenery { height: min(105vw, 102%); }
   }
   @media (max-height: 560px) {
-    :root { --inset-top: max(env(safe-area-inset-top), 5px); --dock-height: 52px; }
+    :root { --inset-top: calc(env(safe-area-inset-top) + 24px); --dock-height: 52px; }
+    #mast .cast .navlabel { height: 22px; }
     html #mast.site-header { --glyph: 44px; column-gap: clamp(14px, 5.5vw, 36px); }
     html #mast.site-header .cast { gap: 16px; }
   }

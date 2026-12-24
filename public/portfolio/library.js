@@ -21,7 +21,7 @@ const chair =
   '<div class="fireside"><div class="chair still nook" role="img" aria-label="Cale reads in an armchair with headphones on and Jasper at his feet."></div></div>';
 const play =
   '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1Q2 0 3 .55L11 5.4Q12 6 11 6.6L3 11.45Q2 12 2 11" fill="currentColor"/></svg>';
-const from = '<a class="from-player" href="#about/interests">About</a>';
+const from = '<a class="from-player" href="/library/" data-route="library">Books &amp; music</a>';
 let selectedBook = '';
 
 export function library(sub, el) {

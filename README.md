@@ -28,12 +28,17 @@ after the Cloudflare site is reviewed.
 
 ## Illustrated home
 
-Astro renders the front page and five ordinary destination links. The modules in
-`public/portfolio/` add the illustrated scenes, themes, globe and projection room.
+Astro renders the front page with links to About, Projects and Writing. The modules in
+`public/portfolio/` add the illustrated scenes, themes and previews.
 The Appearance panel previews art style, theme and lettering. The homepage defaults to the original portrait, its original landscape and Northstar. Signature artwork lives in
 `src/components/Mark.astro` and `public/favicon.svg`.
 
-GitHub Pages serves the featured books, film and embedded Spotify playlist.
+The CN Tower sits beside the Toronto clock and the current conditions from
+[Open-Meteo](https://open-meteo.com/). The browser requests the weather for downtown
+Toronto every 15 minutes while the home page is visible. No geolocation or API key is needed.
+The clock runs independently if the forecast is unavailable.
+
+About links to the résumé and a separate Books & music page at `/library/`.
 The playlist reflects edits on Spotify. The optional Library feed in `src/lib/library.ts`
 accepts a read-only public endpoint. Keep account management and credentials on the
 private service. Never put tokens in the static build.
@@ -41,10 +46,10 @@ private service. Never put tokens in the static build.
 ## Content
 
 - `content/pages/`: Home, About, CV.
-- `content/portfolio.json`: Project covers and map chapters. Keep the artwork keys stable. Only covers marked `published: true` are exported.
+- `content/portfolio.json` holds the project covers. Keep the artwork keys stable. Only covers marked `published: true` are exported.
 - `content/blog/`: Published Markdown and MDX appear on the illustrated desk, at permanent article URLs and in RSS. Set the optional experiment field to lens or signal to add a live figure. Leave it blank for a regular article.
 - `content/projects/`: project pages with the same publication switch.
-- `content/settings.json`: site identity and social links.
+- `content/settings.json` holds the site identity, GitHub and LinkedIn profiles, public email and Cal.com booking URL.
 - `.pages.yml`: Pages CMS editors and image uploads.
 
 The portfolio describes and links to projects; implementation remains in its own repository, such as `gym-hnef`.

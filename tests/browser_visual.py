@@ -153,6 +153,10 @@ with sync_playwright() as p:
     )
     for w in [320, 390, 768, 1440]:
         page = b.new_page(viewport={"width": w, "height": 900 if w > 600 else 844})
+        page.route("https://api.open-meteo.com/**", lambda route: route.fulfill(
+            json={"current": {"temperature_2m": -12.2, "weather_code": 71, "is_day": 0}},
+            headers={"Access-Control-Allow-Origin": "*"},
+        ))
         errors = []
         page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
         for route in [
@@ -168,6 +172,23 @@ with sync_playwright() as p:
             page.locator("#arrival").wait_for(state="hidden")
             page.evaluate("document.fonts.ready")
             page.wait_for_timeout(300)
+            if route == "":
+                weather = page.locator("#weather")
+                weather.wait_for()
+                assert weather.inner_text() == "-12°C"
+                assert "Toronto · Snow" in weather.get_attribute("aria-label")
+                assert page.locator("#clock").evaluate("""clock => {
+                    const time = new Intl.DateTimeFormat('en-US', {
+                        timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit'
+                    }).format(new Date(clock.dateTime));
+                    return time.replaceAll('\\u202f', ' ') === clock.textContent;
+                }""")
+                assert page.locator(".outlets a svg").count() == 4
+                assert page.locator(".outlets a").evaluate_all("""links => links.every(a =>
+                    a.ariaLabel && !a.innerText.trim() && a.offsetWidth >= 44 && a.offsetHeight >= 44
+                )""")
+                assert page.locator(".location").evaluate("""el => el.getBoundingClientRect().right <
+                    document.querySelector('.outlets').getBoundingClientRect().left""")
             assert page.evaluate(
                 "document.documentElement.scrollWidth <= innerWidth"
             ), (w, route, "overflow")
@@ -241,12 +262,12 @@ with sync_playwright() as p:
                     sheet = scene if oxford else theme + ("1" if scene == "writing" else "0")
                     origin = "0% 100%" if not oxford and scene == "work" else "0% 0%"
                     check_art(page.locator(f".cast .{scene}"), "nav/" + sheet, origin)
-                page.goto(BASE + "/#about/story")
-                rail = page.locator("#story-toronto .rail")
+                page.goto(BASE + "/#about")
+                rail = page.locator("#bio .rail")
                 check_art(rail, "rail" if oxford else theme + "1", "0% 0%" if oxford else "0% 100%")
-                assert "hardhat" in rail.get_attribute("aria-label")
+                assert page.locator(".station").get_attribute("aria-hidden") == "true"
                 rail.screenshot(path=str(OUT / f"metro-{theme}.png"))
-                page.goto(BASE + "/#about/interests")
+                page.goto(BASE + "/#library")
                 check_art(page.locator(".chair"), "nook-" + theme)
                 page.locator(".chair").screenshot(path=str(OUT / f"reading-{theme}.png"))
                 page.goto(BASE + "/#home")
@@ -278,6 +299,13 @@ with sync_playwright() as p:
             page.locator(".projection .still").wait_for(state="detached")
         page.goto(BASE + "/blog/")
         assert page.locator(".site-header .site-nav a").count() == 3
+        # Handwritten labels sit above and to the left without clipping the top edge.
+        for icon in page.locator(".cast a").all():
+            icon.hover()
+            label = icon.locator("svg.navlabel")
+            page.wait_for_function("el => getComputedStyle(el).opacity === '1'", arg=label.element_handle())
+            box, tag = icon.bounding_box(), label.bounding_box()
+            assert 0 <= tag["x"] < box["x"] and 0 <= tag["y"] < box["y"], (w, tag)
         # A legacy CV link opens the full printable document.
         page.goto(BASE + "/#cv")
         page.wait_for_url("**/cv/")
@@ -314,11 +342,10 @@ with sync_playwright() as p:
     assert page.locator(".big-footer-name").is_visible()
     assert page.get_by_role("link", name="About").get_attribute("href") == "/about/"
     page.get_by_role("link", name="About").click()
-    assert page.get_by_role("link", name="Seba Jun on Spotify").is_visible()
-    assert "my Australian Shepherd" in page.locator(".jasper-spotlight").inner_text()
-    assert page.locator("#career-0").inner_text() == "Experience"
-    assert page.locator("#career-1").inner_text() == "Education"
+    assert "my Australian Shepherd" in page.locator(".jasper-spotlight").inner_text().replace("\xa0", " ")
     assert page.get_by_role("link", name="View résumé (PDF)").is_visible()
+    page.get_by_role("link", name="Books & music").click()
+    assert page.get_by_role("link", name="Seba Jun on Spotify").is_visible()
     page.goto(BASE + "/cv/")
     assert page.locator("#cv h2", has_text="Experience").is_visible()
     report.append({"noJavaScript": "project covers, destination links and the home footer passed"})

@@ -16,6 +16,7 @@ try:
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--no-sandbox"])
         page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+        page.route('https://api.open-meteo.com/**', lambda route: route.abort())
         requested = set()
         errors = []
         page.on("request", lambda request: requested.add(urlparse(request.url).path))
@@ -27,11 +28,16 @@ try:
         assert "/portfolio/vendor/geo.js" not in requested
         assert "/portfolio/art/boop.webp" not in requested
         assert not any("/art/styles/chibi" in path for path in requested)
+        assert "/v1/forecast" in requested
+        assert page.locator("#weather").is_hidden()
+        assert page.locator("#clock").inner_text()
         about = page.get_by_role("link", name="About", exact=True)
         assert about.get_attribute("href") == "/about/"
-        about.focus()
+        page.locator(".signature-link").focus()
+        page.keyboard.press("Tab")
+        page.wait_for_function("""getComputedStyle(document.querySelector('.cast a:focus-visible .navlabel')).opacity === '1'""")
         page.keyboard.press("Enter")
-        page.get_by_role("navigation", name="About", exact=True).wait_for()
+        page.locator("#bio #greeting").wait_for()
         assert "/portfolio/pages.js" in requested
         assert page.locator("#main").evaluate("e => e === document.activeElement")
         page.goto(base + "/#home")

@@ -1,8 +1,8 @@
 import { initAppearance, sceneryFor } from './looks.js';
-// Start independent imports together. Only Story's explicit map control imports the atlas.
-function loadPages(page, sub) {
+// Start independent imports together.
+function loadPages(page) {
   const feature = page === 'writing' ? import('./writing.js') :
-    page === 'library' || (page === 'about' && sub === 'interests') ? import('./library.js') : null;
+    page === 'library' ? import('./library.js') : null;
   return Promise.all([import('./pages.js'), feature]);
 }
 const $ = (s) => document.querySelector(s),
@@ -33,51 +33,22 @@ document.addEventListener('click', e => {
   else location.assign('/#' + destination);
 });
 root.classList.add('interactive');
-// Use the signature's own geometry, scaled by the SVG viewBox at every size.
+
+// Keep the fixed header legible when copy scrolls underneath it.
 const mast = $('#mast');
-const progress = mast.querySelector('.reading-progress');
-const guide = mast.querySelector('.pen-guide');
-const spark = mast.querySelector('.reading-star');
-const [initialC, initialI] = mast.querySelectorAll('.ink-stroke');
-const guideLength = guide.getTotalLength();
-const cLength = initialC.getTotalLength(), iLength = initialI.getTotalLength();
-const clamp = n => Math.min(1, Math.max(0, n));
-let framePending = false;
-function measurePage() {
-  if (framePending) return;
-  framePending = true;
-  requestAnimationFrame(() => {
-    framePending = false;
-    const distance = root.scrollHeight - root.clientHeight;
-    const active = distance > 1 && !onHome();
-    const fraction = active ? clamp(scrollY / distance) : 0;
-    const travelled = fraction * guideLength;
-    const point = active && !quiet() ? guide.getPointAtLength(travelled) : null;
-    progress.hidden = !active;
-    mast.classList.toggle('reading', active);
-    mast.style.setProperty('--wash', active ? clamp(scrollY / 72) : 0);
-    const percent = String(Math.round(100 * fraction));
-    if (progress.getAttribute('aria-valuenow') !== percent) {
-      progress.setAttribute('aria-valuenow', percent);
-    }
-    if (!active) return;
-    initialC.style.strokeDashoffset = 1 - clamp(travelled / cLength);
-    initialI.style.strokeDashoffset = clamp((guideLength - travelled) / iLength);
-    if (point) spark.setAttribute('transform', 'translate(' + point.x + ' ' + point.y + ')');
-  });
+function shadeHeader() {
+  mast.style.setProperty('--wash', onHome() ? 0 : Math.min(1, Math.max(0, scrollY / 72)));
 }
-motion.addEventListener('change', measurePage);
-const pageSize = new ResizeObserver(measurePage);
-pageSize.observe($('#main'));
-for (const name of ['scroll', 'resize', 'pageshow', 'portfolio:route-ready']) {
-  window.addEventListener(name, measurePage, { passive: true });
+for (const name of ['scroll', 'pageshow', 'portfolio:route-ready']) {
+  window.addEventListener(name, shadeHeader, { passive: true });
 }
-measurePage();
+shadeHeader();
 
 const illustrated = () => root.dataset.art !== 'sculpt';
 const pages = {
   home: '',
   about: 'About',
+  library: 'Books & music',
   projects: 'Projects',
   writing: 'Writing',
 };
@@ -107,15 +78,15 @@ function ready(key, priority = 'auto') {
 const limited = () => navigator.connection?.saveData || /2g|3g/.test(navigator.connection?.effectiveType);
 function warm(a, committed = false) {
   if (!a || (limited() && !committed)) return;
-  const [page, sub] = a.dataset.route?.split('/') || ['about', a.dataset.tab];
+  const [page, sub] = a.dataset.route.split('/');
   if (!page || page === 'home') return;
-  if (house || a.dataset.tab) loadPages(page, sub).catch(() => {});
+  if (house) loadPages(page).catch(() => {});
   const key = first(page, sub);
   if (key) ready(key, committed ? 'high' : 'low');
 }
 for (const name of ['pointerover', 'focusin', 'pointerdown']) {
   document.addEventListener(name, event => {
-    const a = event.target.closest('a[data-tab], a[data-route]');
+    const a = event.target.closest('a[data-route]');
     if (!a || (name === 'pointerover' && (event.pointerType !== 'mouse' || a.contains(event.relatedTarget)))) return;
     warm(a, name === 'pointerdown');
   }, { passive: true });
@@ -135,8 +106,7 @@ function lookArt(style, theme) {
 function waitForArt(page, sub) {
   const key = first(page, sub);
   const host = page === 'home' ? stage : page === 'projects' ? $('.front .bookart, .bigbook .bookart, .shelf-entry .bookart') :
-    page === 'writing' ? $('.desk-art') : page === 'library' || sub === 'interests' ? $('.fireside') :
-    $('#story:not([hidden]) .story-chapter .rail');
+    page === 'writing' ? $('.desk-art') : page === 'library' ? $('.fireside') : $('.station');
   if (!key || !host) return arrival.finish();
   const end = arrival.start(host);
   const assets = [ready(key, 'high')];
@@ -150,20 +120,7 @@ function waitForArt(page, sub) {
   }
   Promise.allSettled(assets).then(end);
 }
-const time = new Intl.DateTimeFormat('en-CA', {
-  hour: 'numeric',
-  minute: '2-digit',
-  timeZone: 'America/Toronto',
-  hour12: true,
-});
-function tick() {
-  $('#clock').textContent = time.format(new Date()).replace(/\./g, '').replace(/\s/g, ' ').toUpperCase();
-}
 
-if (house) {
-  tick();
-  setInterval(tick, 15000);
-}
 // Warm just the small contact sheets when there is intent to open the picker.
 function preparePicker() {
   ready('styles/portraits');
@@ -248,7 +205,7 @@ export function animateFrame(el, key, loop = false, done = () => {}) {
   }
   let i = 0;
   function step() {
-    if (!el.isConnected || el.closest('[data-panel][hidden]')) return;
+    if (!el.isConnected) return;
     if (quiet()) {
       freeze(el);
       done();
@@ -429,7 +386,7 @@ document.addEventListener('pointerdown', (e) => {
 motion.addEventListener('change', () => {
   endPreview();
   stopPet();
-  const rail = $('#story:not([hidden]) .rail:not([data-later])');
+  const rail = $('#bio .rail');
   if (rail && !quiet()) animateFrame(rail, 'rail', true);
 });
 $('.skip-link').onclick = (e) => {
@@ -527,11 +484,11 @@ function lookFiles({ style, theme }) {
   const files = [portrait, landscape, ...icons];
   const desk = $('.desk-art .writing');
   const chair = $('.fireside .chair');
-  const rails = $$('#inside [data-panel]:not([hidden]) .rail:not([data-later])');
+  const rail = $('#bio .rail');
   if (desk) files.push(first('writing', '', options));
   if (chair) files.push('nook-' + theme);
-  if (rails.length) files.push(first('about', 'story', options));
-  return { portrait, landscape, files, desk, chair, rails };
+  if (rail) files.push(first('about', '', options));
+  return { portrait, landscape, files, desk, chair, rail };
 }
 
 function warmLook(choice) {
@@ -576,7 +533,7 @@ async function applyLook({ style, theme }, tiles) {
   requested = key;
   const current = ++revision;
   const same = root.dataset.art === style && skin() === theme;
-  const { portrait, landscape, files, desk, chair, rails } = lookFiles({ style, theme });
+  const { portrait, landscape, files, desk, chair, rail } = lookFiles({ style, theme });
   const prior = { style: root.dataset.art, theme: skin() };
   const previousLand = lookArt(prior.style, prior.theme).landscape;
   const previousPair = first('home');
@@ -629,7 +586,7 @@ async function applyLook({ style, theme }, tiles) {
   if (desk && (sceneChanged || prior.style.startsWith('chibi-') || style.startsWith('chibi-'))) changing.add(desk);
   if (sceneChanged) {
     if (chair) changing.add(chair);
-    for (const rail of rails) changing.add(rail);
+    if (rail) changing.add(rail);
   }
   const frames = quiet() ? [] : [...changing].filter(el => el.isConnected).map(el => [el, capture(el)]);
   for (const a of nav) freeze(a.firstElementChild);
@@ -639,8 +596,7 @@ async function applyLook({ style, theme }, tiles) {
   for (const [el, frame] of frames) dissolve(el, frame);
   if (sceneChanged) {
     $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
-    const rail = $('#story:not([hidden]) .rail:not([data-later])');
-    if (rail) animateFrame(rail, 'rail', true);
+    if (rail?.isConnected) animateFrame(rail, 'rail', true);
     window.dispatchEvent(new Event('skin'));
   }
 }
@@ -671,7 +627,8 @@ document.addEventListener('keydown', (e) => {
     if (!house) location.assign($('.back')?.href || '/');
     else if (onHome()) endPreview();
     else if (location.hash.startsWith('#writing/')) location.hash = 'writing';
-    else location.hash = location.hash.startsWith('#library/') ? 'about/interests' : 'home';
+    else if (location.hash === '#library/listen') location.hash = 'library';
+    else location.hash = location.hash === '#library' ? 'about' : 'home';
   }
   if (onHome() && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey &&
       !e.target.closest('input, textarea, select, [contenteditable], a, button') &&
@@ -769,13 +726,14 @@ async function route() {
   let [p, sub] = location.hash.slice(1).split('/');
   // Legacy résumé links lead straight to the printable document.
   if (p === 'cv' || (p === 'about' && ['cv', 'resume'].includes(sub))) return location.replace('/cv/');
-  if (p === 'library' && sub !== 'listen') {
-    sub = 'interests';
-    p = 'about';
-    history.replaceState(null, '', '#about/' + sub);
+  // Old chapter bookmarks now land on the profile. Books and music keep their own destination.
+  if (p === 'about' && sub) {
+    if (sub === 'interests') p = 'library';
+    sub = undefined;
+    history.replaceState(null, '', '#' + p);
   }
-  const listening = p === 'library';
-  if (!Object.hasOwn(pages, p) && !listening) p = 'home';
+  if (p === 'library' && sub !== 'listen') sub = undefined;
+  if (!Object.hasOwn(pages, p)) p = 'home';
   if (p === 'projects' && sub === 'consulting') {
     sub = 'pellinore';
     history.replaceState(null, '', '#projects/pellinore');
@@ -791,10 +749,11 @@ async function route() {
   const inside = $('#inside');
   inside.hidden = p === 'home';
   inside.replaceChildren();
-  const label = listening ? 'About' : pages[p];
+  const label = pages[p];
+  const section = p === 'library' ? 'about' : p;
   document.title = (label ? label + ' · ' : '') + 'Calen Irwin';
   for (const a of nav) {
-    if (a.dataset.route === (listening ? 'about' : p)) a.setAttribute('aria-current', 'page');
+    if (a.dataset.route === section) a.setAttribute('aria-current', section === p ? 'page' : 'location');
     else a.removeAttribute('aria-current');
   }
   window.scrollTo(0, 0);
@@ -804,15 +763,13 @@ async function route() {
     const image = first(p, sub);
     if (image) ready(image, 'high');
     try {
-      const [{ mountPage }, feature] = await loadPages(p, sub);
+      const [{ mountPage }, feature] = await loadPages(p);
       if (version !== routeVersion) return;
       dispose = mountPage(p, sub, inside, animateFrame, feature);
     } catch (error) {
       if (version !== routeVersion) return;
       arrival.cancel();
-      const anchor = sub === 'interests' ? '#interests' : sub ? '#story' : '';
-      const fallback = p === 'projects' ? '/projects/' : p === 'writing' ? '/blog/' : '/about/' + anchor;
-      location.replace(fallback);
+      location.replace(p === 'writing' ? '/blog/' : '/' + p + '/');
       return;
     } finally {
       if (version === routeVersion) inside.removeAttribute('aria-busy');
@@ -823,7 +780,7 @@ async function route() {
   if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });
   // Only committed mounts count, never the click, a pending hash or a stale load.
-  root.dataset.analyticsRoute = listening ? 'about' : p;
+  root.dataset.analyticsRoute = section;
   if (p === 'projects' && inside.querySelector('.project-open')) root.dataset.analyticsProject = sub;
   window.dispatchEvent(new Event('portfolio:route-ready'));
 }
@@ -831,31 +788,20 @@ if (house) {
   window.addEventListener('hashchange', route);
   route();
   sky();
-} else if ($('.about-flow')) {
-  // Enhance the permanent /about/ URL in place. The same anchors work without JS.
-  async function standalone() {
-    const version = ++routeVersion;
-    const sub = location.hash.slice(1);
-    if (version > 1) arrival.cancel();
-    if (sub === 'main') return arrival.cancel();
-    if (sub === 'cv' || sub === 'resume') return location.replace('/cv/');
-    try {
-      const [{ mountPage }, feature] = await loadPages('about', sub);
-      if (version !== routeVersion) return;
-      dispose?.();
-      window.scrollTo(0, 0);
-      dispose = mountPage('about', sub, $('#inside'), animateFrame, feature);
-      waitForArt('about', sub);
-      if (version > 1) $('#main').focus({ preventScroll: true });
-    } catch {
-      if (version !== routeVersion) return;
-      arrival.cancel();
-      delete root.dataset.chapter;
-      $$('.about-flow [data-panel]').forEach(el => { el.hidden = false; });
-    }
+} else if (root.dataset.page === 'about') {
+  function legacyLinks() {
+    if (['#cv', '#resume'].includes(location.hash)) location.replace('/cv/');
+    if (location.hash === '#interests') location.replace('/library/');
   }
-  window.addEventListener('hashchange', standalone);
-  standalone();
+  legacyLinks();
+  window.addEventListener('hashchange', legacyLinks);
+  waitForArt('about');
+  import('./pages.js').then(({ mountPage }) => mountPage('about', '', $('#inside'), animateFrame)).catch(() => {});
+} else if (root.dataset.page === 'library') {
+  import('./library.js').then(({ library }) => {
+    library('', $('#inside'));
+    waitForArt('library');
+  }).catch(() => arrival.cancel());
 } else if (root.dataset.page === 'cv') {
   const print = $('#print');
   print.hidden = false;

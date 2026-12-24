@@ -21,7 +21,7 @@ The initial `Lorem ipsum` article is a draft. `The work around the model` is ano
 
 - **Home**, **About**, **CV**: headings and rich-text content.
 - **Projects**: create/edit a project page; control order, status, description, repository and demo links, cover image, and publication.
-- **Site settings**: name, default description, social links.
+- **Site settings** holds the name, default description, GitHub and LinkedIn profiles, public email address and Cal.com booking URL.
 - Empty cover image descriptions mean decorative images; add descriptions for meaningful images.
 
 Filenames determine URLs. Choose them when creating content; changing a published filename changes the link. Page layout, navigation labels, and visual design are edited in code.

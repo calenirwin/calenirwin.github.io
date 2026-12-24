@@ -1,0 +1,91 @@
+<div class="location" role="group" aria-label="Toronto, Ontario">
+  <svg class="tower" viewBox="0 0 24 48" width="24" height="48" role="img" aria-label="CN Tower"
+    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <title>Toronto, Ontario</title>
+    <path d="M12 1v10m-1.1 1.5-.5 4.5m2.7-4.5.5 4.5M9.8 12h4.4"/>
+    <path d="M5 19q7-4 14 0l-1 3-4 2H10l-4-2zM5.5 20.5h13"/>
+    <path d="M10.5 24Q10 40 7 46m6.5-22Q14 40 17 46M4 46h16"/>
+    <path d="M12 34v12" stroke-width="1.3"/>
+  </svg>
+  <div class="local-info">
+    <a id="weather" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path /></svg>
+      <span></span>
+    </a>
+    <time id="clock" title="Toronto time"></time>
+  </div>
+</div>
+
+<script>
+  const home = document.querySelector<HTMLElement>('#home')!;
+  const clock = document.querySelector<HTMLTimeElement>('#clock')!;
+  const weather = document.querySelector<HTMLAnchorElement>('#weather')!;
+  const time = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit', hour12: true,
+  });
+
+  // WMO weather codes from Open-Meteo. All artwork is local to the footer.
+  const cloud = 'M6.5 18a4.5 4.5 0 0 1-1-8.9A6 6 0 0 1 17 10h1a4 4 0 1 1 0 8Z';
+  const showers = 'M4 15a6.5 6.5 0 1 1 11.8-6.9H18a4 4 0 0 1 2 7.5';
+  function conditions(code: number, day: boolean) {
+    if (code === 0 || code === 1) return day
+      ? ['Sunny', 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5']
+      : ['Clear', 'M21 14A9.5 9.5 0 0 1 10 3a9 9 0 1 0 11 11Z'];
+    if (code === 2) return ['Partly cloudy', cloud + (day
+      ? 'M16.5 8a3 3 0 0 1 5 2M19 2v1m-4 .5.7.7M23 4l-.7.7'
+      : 'M14.5 6A5 5 0 0 1 19 2a5 5 0 0 0 3 7l-1 1.5')];
+    if (code === 3) return ['Overcast', cloud];
+    if (code === 45 || code === 48) return ['Fog', 'M3 6h12m4 0h2M5 10h16M3 14h8m4 0h5M6 18h12'];
+    if (code >= 95) return ['Thunderstorm', showers + 'M13 12l-4 5h5l-4 5'];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86)
+      return ['Snow', 'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M17 19l-1-4 4-1M4 14l4 1-1 4M17 5l-1 4 4 1'];
+    if (code >= 51 && code <= 82) {
+      const rain = code < 60 ? 'Drizzle' : 'Rain';
+      const freezing = [56, 57, 66, 67].includes(code);
+      return [freezing ? 'Freezing ' + rain.toLowerCase() : rain, showers + 'M9 14l-2 5m6-4-2 6m6-7-2 5'];
+    }
+    return ['Current weather', cloud];
+  }
+
+  // Use downtown Toronto for everyone. No visitor location or API key is needed.
+  const endpoint = 'https://api.open-meteo.com/v1/forecast?latitude=43.6532&longitude=-79.3832&current=temperature_2m,weather_code,is_day&timezone=America%2FToronto';
+  let nextUpdate = 0;
+  async function updateWeather() {
+    nextUpdate = Date.now() + 15 * 60_000;
+    try {
+      const response = await fetch(endpoint, {
+        credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6000),
+      });
+      if (!response.ok) throw new Error('Weather unavailable');
+      const { current } = await response.json();
+      if (!Number.isFinite(current?.temperature_2m) || !Number.isInteger(current.weather_code)) {
+        throw new Error('Incomplete weather data');
+      }
+      const [description, path] = conditions(current.weather_code, current.is_day === 1);
+      const temperature = Math.round(current.temperature_2m) + '°C';
+      weather.querySelector('path')!.setAttribute('d', path);
+      weather.querySelector('span')!.textContent = temperature;
+      weather.title = `Toronto · ${description}, ${temperature} · Weather by Open-Meteo`;
+      weather.setAttribute('aria-label', weather.title);
+      weather.hidden = false;
+    } catch {
+      weather.hidden = true;
+      nextUpdate = Date.now() + 5 * 60_000;
+    }
+  }
+  let timer: number;
+  function refresh() {
+    window.clearTimeout(timer);
+    if (document.hidden || home.hidden || document.documentElement.dataset.opening) return;
+    const now = new Date();
+    clock.dateTime = now.toISOString();
+    clock.textContent = time.format(now).replace(/\./g, '').replace(/\s/g, ' ').toUpperCase();
+    if (Date.now() >= nextUpdate) void updateWeather();
+    timer = window.setTimeout(refresh, 60_000 - now.getTime() % 60_000);
+  }
+  refresh();
+  window.addEventListener('portfolio:route-ready', refresh);
+  window.addEventListener('pageshow', refresh);
+  document.addEventListener('visibilitychange', refresh);
+</script>

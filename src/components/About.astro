@@ -1,126 +1,42 @@
 ---
 import { getEntry, render } from 'astro:content';
-import portfolio from '../../content/portfolio.json';
-import site from '../../content/settings.json';
+import SocialLinks from './SocialLinks.astro';
 
-const home = Astro.url.pathname === '/';
 const page = (await getEntry('pages', 'about'))!;
 const { Content } = await render(page);
 const bio = page.data;
 const cv = (await getEntry('pages', 'cv'))!;
 const pdf = cv.data.download.startsWith('/files/') && cv.data.download;
-const tabs = [['bio', 'About'], ['interests', 'Interests'], ['story', 'Story']];
-const link = (id: string) => home ? (id === 'bio' ? '#about' : '#about/' + id) : '#' + id;
 const [dedication, rest] = (bio.outside || '').split('{age}');
-const places: Record<string, number> = { gonzaga: 0, trent: 1, ministry: 2, queens: 3 };
 ---
-<div class="about-flow">
-  <div class="about-tabs-wrap">
-    <nav class="about-tabs" aria-label="About">
-      {tabs.map(([id, name]) => <a href={link(id)} data-tab={id}>{name}</a>)}
-    </nav>
+<section id="bio" aria-labelledby="greeting">
+  <div class="station" aria-hidden="true"><div class="still rail"></div></div>
+  <div class="bio-copy">
+    <h1 id="greeting">{bio.greeting}</h1>
+    <p class="bio-intro">{bio.introduction}</p>
+    <Content />
+    <div class="jasper-spotlight">
+      <div class="jasper-portrait">
+        <span class="jasper-today" role="img" aria-label="Jasper in his yellow bandana"></span>
+        <button class="pet-jasper" type="button" aria-label="Pet Jasper" title="Pet Jasper"></button>
+      </div>
+      <p>{dedication}{rest !== undefined && <><span data-birth={bio.jasperBirth}></span>{' ' + rest.trimStart()}</>}</p>
+    </div>
+    <div class="profile-links cvlinks">
+      <a href={pdf || '/cv/'} aria-label={pdf ? 'View résumé (PDF)' : 'View résumé'} target="_blank" rel="noopener">
+        <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M6 2.5h8l5.5 5.4V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v5h5M8.5 12h7m-7 4h5"/>
+        </svg>
+        Résumé
+      </a>
+      <SocialLinks />
+      <a class="library-link" href="/library/" data-route="library">Books &amp; music <span aria-hidden="true">→</span></a>
+    </div>
   </div>
-  <section id="bio" data-panel aria-labelledby="greeting">
-    <header class="bio-row bio-opening">
-      <div class="intro-heading">
-        <h1 id="greeting">{bio.greeting}</h1>
-        <div class="profile-links cvlinks">
-          <a href={pdf || '/cv/'} aria-label={pdf ? 'View résumé (PDF)' : 'View résumé'} target="_blank" rel="noopener">
-            <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M6 2.5h8l5.5 5.4V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v5h5M8.5 12h7m-7 4h5"/>
-            </svg>
-          </a>
-          <a href={site.linkedin} aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M3.5 2h17A1.5 1.5 0 0 1 22 3.5v17a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 20.5v-17A1.5 1.5 0 0 1 3.5 2Zm2 7.6v9h3v-9zm1.5-4.4a1.7 1.7 0 1 0 .01 3.4A1.7 1.7 0 0 0 7 5.2Zm3.4 4.4v9h3v-5c0-2 3-2.3 3 .1v4.9h3v-5.3c0-4.5-4.2-4.8-6-2.7v-1z" fill-rule="evenodd"/>
-            </svg>
-          </a>
-          <a href={site.github} aria-label="GitHub" target="_blank" rel="noopener noreferrer">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.07.66-3.71-1.3-3.71-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.69 1.14 1.69 1.14.98 1.68 2.58 1.19 3.21.91.1-.71.39-1.19.7-1.46-2.45-.28-5.02-1.22-5.02-5.44 0-1.2.43-2.18 1.14-2.96-.11-.28-.49-1.4.11-2.92 0 0 .92-.3 3.02 1.13a10.5 10.5 0 0 1 5.5 0c2.1-1.42 3.01-1.13 3.01-1.13.6 1.52.22 2.64.11 2.92a4.3 4.3 0 0 1 1.14 2.96c0 4.23-2.58 5.16-5.03 5.43.4.34.75 1.01.75 2.04v3.01c0 .3.2.64.76.53A11 11 0 0 0 12 1Z"/>
-            </svg>
-          </a>
-        </div>
-      </div>
-      <div class="bio-copy">
-        <p class="bio-intro">{bio.introduction}</p>
-        <Content />
-      </div>
-    </header>
-    {bio.history.map((section, index) => (
-      <section class="bio-row" aria-labelledby={'career-' + index}>
-        <div class="bio-heading">
-          <h2 id={'career-' + index}>{section.title}</h2>
-          {index === 0 && <div class="station" aria-hidden="true"><div class="still rail" data-later></div></div>}
-        </div>
-        <div class="entries">
-          {section.entries.map(item => (
-            <div class="bio-copy">
-              <div class="entry-title">
-                <h3>{item.place}</h3>
-                {item.period && <span>{item.period}</span>}
-              </div>
-              <p class="position">{item.role}</p>
-              {item.description?.split(/\n\s*\n/).map(text => <p>{text}</p>)}
-            </div>
-          ))}
-        </div>
-      </section>
-    ))}
-    <footer class="jasper-spotlight">
-      <div class="bio-row">
-        <div class="jasper-portrait">
-          <span class="jasper-today" role="img" data-later aria-label="Jasper in his yellow bandana"></span>
-          <button class="pet-jasper" type="button" aria-label="Pet Jasper" title="Pet Jasper"></button>
-        </div>
-        <div class="bio-copy">
-          <p>{dedication}{rest !== undefined && <><span data-birth={bio.jasperBirth}></span>{rest.trimStart()}</>}</p>
-        </div>
-      </div>
-      {bio.photos.length > 0 && <div class="snapshots">
-        {bio.photos.map(photo => <figure>
-          <img src={photo.image} alt={photo.alt} width="640" height="480" loading="lazy" decoding="async" />
-          {photo.caption && <figcaption>{photo.caption}</figcaption>}
-        </figure>)}
-      </div>}
-    </footer>
-  </section>
-  <section id="interests" data-panel aria-label="Interests">
-    <div class="static-interests">
-      <h1 class="kicker chapter-title">Interests</h1>
-      <div class="prose">
-        <h2>Reading</h2>
-        <p><a href="https://hardcover.app/series/the-devils-joe-abercrombie">The Devils</a> by Joe Abercrombie</p>
-        <p><a href="https://hardcover.app/books/the-once-and-future-king">The Once and Future King</a> by T. H. White</p>
-        <h2>Music</h2>
-        <p><a href="https://open.spotify.com/playlist/7zoaQeUr7q1h5zGdD0bIDW">Seba Jun on Spotify</a></p>
-      </div>
-    </div>
-  </section>
-  <section id="story" data-panel aria-label="Story">
-    <h1 class="visually-hidden">Story</h1>
-    <div class="map-switch" hidden>
-      <button type="button" aria-controls="story-map" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round"><path d="M3 5l6-3 6 3 6-3v17l-6 3-6-3-6 3zM9 2v17m6-14v17"/></svg>
-        <span>Show map</span>
-      </button>
-      <span role="status"></span>
-    </div>
-    <div id="map" class="story-layout">
-      <div id="story-map" class="story-map" hidden></div>
-      <div class="story-chapters">
-        {portfolio.stops.map(stop => (
-          <section class="story-chapter" id={'story-' + stop.key} data-stop={stop.key} aria-label={stop.label}>
-            {stop.key === 'toronto' && <div class="rail still" role="img" aria-label={stop.alt}></div>}
-            {Object.hasOwn(places, stop.key) && <div class={'place place' + places[stop.key]} data-later role="img" aria-label={stop.alt}></div>}
-            <div class="story-copy">
-              <h2>{stop.city}</h2>
-              <p class="site">{stop.site}</p>
-              {stop.desc.split(/\n\s*\n/).map(text => <p>{text}</p>)}
-            </div>
-          </section>
-        ))}
-      </div>
-    </div>
-  </section>
-</div>
+  {bio.photos.length > 0 && <div class="snapshots">
+    {bio.photos.map(photo => <figure>
+      <img src={photo.image} alt={photo.alt} width="640" height="480" loading="lazy" decoding="async" />
+      {photo.caption && <figcaption>{photo.caption}</figcaption>}
+    </figure>)}
+  </div>}
+</section>

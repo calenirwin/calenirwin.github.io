@@ -4,7 +4,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 // Public files bypass Astro's bundler. Give each one a stable URL until its bytes
 // change, including the relative imports inside the navigation and writing modules.
 const files = readdirSync('public/portfolio').filter(name => /\.(css|js)$/.test(name));
-files.push('vendor/geo.js');
 
 export function assetUrl(name: string) {
   const path = '/portfolio/' + name;

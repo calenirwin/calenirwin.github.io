@@ -83,20 +83,32 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.equal((home.match(/rel="stylesheet" href="\/portfolio\//g) ?? []).length, 1);
     assert.match(home, /rel="modulepreload" href="\/portfolio\/main.js/);
     const about = read('dist/about/index.html');
-    assert.match(about, /data-tab="bio">About<.*data-tab="interests">Interests<.*data-tab="story">Story</s);
-    const profile = about.split('id="bio"')[1].split('id="interests"')[0];
+    for (const html of [home, about]) {
+      assert.equal((html.match(/<svg class="navlabel"/g) ?? []).length, 3);
+      assert.doesNotMatch(html, /data-tab=|id="story"|map-switch|reading-star|reading-progress|ink-stroke|Page progress/);
+      assert.match(html, /href="\/library\/" data-route="library"/);
+    }
+    assert.ok(!('stops' in scenes));
+    assert.ok(!existsSync('dist/portfolio/atlas.js'));
+    assert.ok(!existsSync('dist/portfolio/vendor/geo.js'));
+    const profile = about.split('id="bio"')[1].split('</section>')[0];
     assert.match(profile, /id="greeting">Hi, I’m Cal/);
-    assert.match(profile, /Experience.*Hitachi Rail.*Education.*Queen’s University.*Trent University/s);
+    assert.match(profile, /Hitachi Rail.*Queen’s/s);
+    assert.doesNotMatch(profile, /Experience|Education|Story/);
     assert.doesNotMatch(profile, /hnefatafl|patent|some days|on the railway|profile-name|<details|puppy-switch/i);
     assert.doesNotMatch(about, /trading cards|Yu-Gi-Oh|RuneScape|League of Legends|track-bed|influence-options/i);
     assert.match(profile, /href="\/files\/calen-irwin-cv.pdf" aria-label="View résumé/);
     assert.ok(existsSync('dist/files/calen-irwin-cv.pdf'));
     assert.match(read('dist/cv/index.html'), /id="experience"/);
     assert.match(profile, /data-birth="2024-07"/);
-    assert.match(about, /class="reading-star"/);
-    assert.match(about, /role="progressbar" aria-label="Page progress"/);
     assert.doesNotMatch(about, /fetch-field|night-train|Throw the ball/);
-    assert.match(about, /class="map-switch" hidden/);
+    assert.match(read('dist/library/index.html'), /Seba Jun on Spotify/);
+    const settings = JSON.parse(read('content/settings.json'));
+    const footer = home.split('<footer class="signature">')[1].split('</footer>')[0];
+    assert.match(footer, /aria-label="CN Tower".*id="weather".*id="clock"/s);
+    for (const url of [settings.github, settings.linkedin, 'mailto:' + settings.email, settings.calendar]) {
+      assert.ok(footer.includes('href="' + url + '"'), url);
+    }
     for (const match of read('dist/portfolio/bundle.css').matchAll(/url\((art\/light\/[^)]+)\)/g)) {
       assert.ok(existsSync('dist/portfolio/' + match[1]), match[1]);
     }

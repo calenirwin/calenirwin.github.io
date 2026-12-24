@@ -117,7 +117,6 @@
 /* Keep the first paint usable on a static host. */
 html:not(.interactive) #mast .tools { visibility:hidden }
 html:not(.interactive) .duo { pointer-events:none; opacity:1 }
-html:not(.interactive) .cast .navlabel { opacity:1; transform:translate(-50%,0) }
 .account-link a { display:flex; align-items:center; min-height:44px; color:var(--deep); font-weight:540 }
 .account-link { display:grid; justify-content:center; padding-top:15vh }
 @media(max-width:540px){

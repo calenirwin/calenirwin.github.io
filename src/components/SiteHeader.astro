@@ -1,16 +1,17 @@
 ---
 import Mark from './Mark.astro';
+import NavLabel from './NavLabel.astro';
 import site from '../../content/settings.json';
 
 const links = [
   ['/about/', 'about', 'About', 'atlas'],
   ['/projects/', 'projects', 'Projects', 'work'],
   ['/blog/', 'writing', 'Writing', 'writing'],
-];
+] as const;
 const path = Astro.url.pathname;
 function active(href: string) {
   if (path === href) return 'page';
-  if (path.startsWith(href) || (href === '/about/' && path === '/cv/')) return 'location';
+  if (path.startsWith(href) || (href === '/about/' && ['/cv/', '/library/'].includes(path))) return 'location';
 }
 ---
 <header id="mast" class="site-header">
@@ -18,7 +19,8 @@ function active(href: string) {
   <nav class="cast site-nav" aria-label="Portfolio">
     {links.map(([href, route, label, sprite]) =>
       <a href={href} aria-current={active(href)} data-route={route} aria-label={label} data-scene={sprite}>
-        <span class={`still ${sprite}`} aria-hidden="true"></span><span class="navlabel">{label}</span>
+        <span class={`still ${sprite}`} aria-hidden="true"></span>
+        <NavLabel label={label} />
       </a>
     )}
   </nav>
@@ -27,5 +29,4 @@ function active(href: string) {
       <svg class="palette" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c-5 0-9 3.6-9 8.3 0 4.5 3.7 8.3 8.4 8.3 1.6 0 2.3-.9 2.3-1.9 0-1.4-1.2-1.7-1.2-3 0-1 .8-1.8 2-1.8h2.4c2.6 0 4.1-1.6 4.1-4 0-3.4-3.9-5.9-9-5.9Z"/><circle class="dab a" cx="7.6" cy="11.4" r="1.35"/><circle class="dab b" cx="10.4" cy="7.6" r="1.35"/><circle class="dab c" cx="15" cy="7.8" r="1.35"/><circle class="dab d" cx="17.6" cy="11.2" r="1.15"/></svg>
     </button>
   </div>
-  <span class="visually-hidden reading-progress" role="progressbar" aria-label="Page progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden></span>
 </header>

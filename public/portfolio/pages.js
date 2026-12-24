@@ -108,119 +108,19 @@ function projects(id, el) {
     '<div class="bigbook">' + b.cover + '</div><article><h1>' + b.name + '</h1>' + b.summary + '</article></div>';
 }
 
-// Story is a complete reading view on its own. Mount the map beside the
-// existing chapters so a toggle doesn't rebuild them or lose the reader's place.
-function story(view, sub) {
-  const control = view.querySelector('.map-switch');
-  const toggle = control.querySelector('button');
-  const status = control.querySelector('[role=status]');
-  const panel = view.querySelector('.story-map');
-  const layout = view.querySelector('.story-layout');
-  const sections = [...view.querySelectorAll('[data-stop]')];
-  control.hidden = false;
-  const stop = sections.find(el => el.dataset.stop === sub);
-  if (stop) stop.scrollIntoView({ block: 'start' });
-  let generation = 0, detach;
-  function position() {
-    const line = innerHeight * .5;
-    const chapter = sections.find(el => el.getBoundingClientRect().bottom >= line) || sections.at(-1);
-    return { chapter, top: chapter.getBoundingClientRect().top, start: scrollY < 30 };
-  }
-  function restore({ chapter, top, start }) {
-    if (!start) window.scrollBy(0, chapter.getBoundingClientRect().top - top);
-  }
-  function hide() {
-    ++generation;
-    detach?.();
-    detach = null;
-    panel.hidden = true;
-    layout.classList.remove('story');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.querySelector('span').textContent = 'Show map';
-    status.textContent = '';
-  }
-  toggle.onclick = async () => {
-    if (toggle.getAttribute('aria-expanded') === 'true') {
-      const anchor = position();
-      hide();
-      restore(anchor);
-      return;
-    }
-    const current = ++generation;
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.querySelector('span').textContent = 'Hide map';
-    status.textContent = 'Loading map…';
-    try {
-      const { atlas } = await import('./atlas.js');
-      if (generation !== current) return;
-      const anchor = position();
-      layout.classList.add('story');
-      panel.hidden = false;
-      detach = atlas(anchor.chapter.dataset.stop, view);
-      status.textContent = '';
-      restore(anchor);
-    } catch {
-      if (generation !== current) return;
-      hide();
-      status.textContent = 'The map couldn’t load. You can keep reading.';
-    }
-  };
-  if (sub === 'map') toggle.click();
-  return () => { hide(); control.hidden = true; toggle.onclick = null; };
-}
-
-// Keep later illustrations off the network until they approach the viewport.
-function illustrate(panel, animate) {
-  const observer = new IntersectionObserver(entries => {
-    for (const { target, isIntersecting } of entries) {
-      if (!isIntersecting) continue;
-      target.removeAttribute('data-later');
-      observer.unobserve(target);
-      if (target.matches('#story .rail')) animate(target, 'rail', true);
-    }
-  }, { rootMargin: '48px 0px' });
-  panel.querySelectorAll('[data-later]').forEach(node => observer.observe(node));
-  const rail = panel.querySelector('#story .rail:not([data-later])');
-  if (rail) animate(rail, 'rail', true);
-  return () => observer.disconnect();
-}
-
-function profile(view) {
-  const birth = view.querySelector('[data-birth]');
-  if (birth) {
-    const age = ageAdjective(birth.dataset.birth);
-    birth.textContent = age ? age + ' ' : '';
-  }
-}
-
-function about(sub, el, animate, feature) {
+function about(el, animate) {
   const template = document.getElementById('about-page');
   if (template) el.replaceChildren(template.content.cloneNode(true));
-  const key = sub?.replace(/^story-/, '');
-  const chapter = key === 'interests' ? key :
-    ['story', 'map', 'journey', 'now'].includes(key) || scenes.stops.some(s => s.key === key) ? 'story' : 'bio';
-  document.documentElement.dataset.chapter = chapter;
-  el.querySelectorAll('[data-tab]').forEach(a => {
-    if (a.dataset.tab === chapter) a.setAttribute('aria-current', 'true');
-    else a.removeAttribute('aria-current');
-  });
-  el.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = panel.id !== chapter; });
-  const panel = el.querySelector('#' + chapter);
-  if (chapter === 'interests') {
-    panel.classList.add('about-chapter', 'about-interests');
-    return feature.library(undefined, panel);
+  const birth = el.querySelector('[data-birth]');
+  if (birth) {
+    const age = ageAdjective(birth.dataset.birth);
+    birth.textContent = age || '';
   }
-  const stop = illustrate(panel, animate);
-  if (chapter === 'bio') {
-    profile(panel);
-    return stop;
-  }
-  const leave = story(panel, key);
-  return () => { stop(); leave(); };
+  animate(el.querySelector('.rail'), 'rail', true);
 }
 
 export function mountPage(p, sub, el, animate, feature) {
-  if (p === 'about') return about(sub, el, animate, feature);
+  if (p === 'about') return about(el, animate);
   if (p === 'projects') return projects(sub, el);
   if (p === 'writing') return feature.writing(sub, el, animate);
   if (p === 'library') return feature.library(sub, el);
