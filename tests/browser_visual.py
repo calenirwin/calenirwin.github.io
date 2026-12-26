@@ -215,9 +215,9 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Next project").click()
         page.locator('.front[href="/projects/dumb-gull/"]').wait_for()
         assert page.locator(".project-status").inner_text() == "Coming soon"
-        page.get_by_role("button", name="Hnefatafl").click()
+        page.get_by_role("button", name="Toffle").click()
         page.locator('.front[href="/projects/hnefatafl/"]').wait_for()
-        assert page.get_by_role("link", name="Play prototype").get_attribute("href") == "https://calenirwin.com/gym-hnef/"
+        assert page.get_by_role("link", name="Play prototype").get_attribute("href") == "https://calenirwin.com/toffle/"
         assert page.locator(".project-summary").evaluate(
             "(e) => ['left', 'start'].includes(getComputedStyle(e).textAlign)"
         )
@@ -225,7 +225,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(700)
         page.screenshot(path=str(OUT / f"carousel-{w}.png"), full_page=True)
         page.goto(BASE + "/projects/hnefatafl/")
-        assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
+        assert page.locator('a[href="https://calenirwin.com/toffle/"]').count() == 1
         page.goto(BASE + "/")
         assert page.locator("audio, #sound").count() == 0
         # The portrait returns after Jasper's animation, including for keyboard users.
@@ -340,7 +340,7 @@ with sync_playwright() as p:
     page = b.new_page(java_script_enabled=False)
     page.goto(BASE + "/projects/")
     page.locator('.volume[href="/projects/hnefatafl/"]').click()
-    assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
+    assert page.locator('a[href="https://calenirwin.com/toffle/"]').count() == 1
     page.goto(BASE + "/")
     assert page.locator(".big-footer-name").is_visible()
     check_art(page.locator("#pet .pair"), "christmas")

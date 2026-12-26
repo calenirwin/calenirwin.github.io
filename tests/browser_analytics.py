@@ -63,7 +63,7 @@ with sync_playwright() as p:
     for path in ('/#projects/hnef', '/projects/hnefatafl/'):
         page=browser.new_page(); page.route('**/*',serve)
         page.goto('https://calenirwin.com'+path)
-        page.get_by_role('heading',name='Hnefatafl',exact=True).wait_for()
+        page.get_by_role('heading',name='Toffle',exact=True).wait_for()
         page.wait_for_timeout(100)
         page.close()
     assert sum(x['event']=='project_open' and x.get('detail')=='hnefatafl' for x in events)==2, events
