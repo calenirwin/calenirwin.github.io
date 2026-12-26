@@ -2,7 +2,10 @@
 // be disabled without changing the portfolio. No cookies, IDs or raw URLs.
 const ORIGIN = 'https://calenirwin.com';
 const ENDPOINT = 'https://calenirwin.calen-irwin.workers.dev/api/analytics/event';
-const projectAliases = { 'dumb-gull': 'dumb-gull', hnef: 'hnefatafl', hnefatafl: 'hnefatafl', pellinore: 'pellinore', consulting: 'pellinore' };
+const projectAliases = {
+  'dumb-gull': 'dumb-gull', 'composable-engineering': 'composable-engineering',
+  hnef: 'hnefatafl', hnefatafl: 'hnefatafl', pellinore: 'pellinore', consulting: 'pellinore',
+};
 const axes = ['style', 'theme', 'font'];
 export function classify(path, hash) {
   const parts = path.split('/').filter(Boolean);

@@ -46,6 +46,8 @@ function projects(id, el) {
         let o = j - current;
         if (o > books.length / 2) o -= books.length;
         if (o < -books.length / 2) o += books.length;
+        // Keep the opposite cover out of the caption when the shelf has four or more books.
+        t.hidden = Math.abs(o) > 1;
         t.style.setProperty('--o', o);
         t.classList.toggle('front', o === 0);
         t.tabIndex = o === 0 ? 0 : -1;

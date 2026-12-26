@@ -8,6 +8,11 @@
       "status": "Coming soon"
     },
     {
+      "id": "composable-engineering",
+      "published": true,
+      "project": "composable-engineering"
+    },
+    {
       "id": "hnef",
       "published": true,
       "project": "hnefatafl"

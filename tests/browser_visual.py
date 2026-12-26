@@ -168,6 +168,7 @@ with sync_playwright() as p:
             "projects/",
             "projects/hnefatafl/",
             "projects/dumb-gull/",
+            "projects/composable-engineering/",
             "projects/pellinore/",
             "about/",
         ]:
@@ -203,7 +204,7 @@ with sync_playwright() as p:
             )
         # Covers and their details are keyboard accessible.
         page.goto(BASE + "/projects/")
-        assert page.locator(".volume").count() == 3
+        assert page.locator(".volume").count() == 4
         link = page.get_by_role("link", name="Pellinore", exact=True)
         link.focus()
         page.keyboard.press("Enter")
@@ -215,6 +216,13 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Next project").click()
         page.locator('.front[href="/projects/dumb-gull/"]').wait_for()
         assert page.locator(".project-status").inner_text() == "Coming soon"
+        page.get_by_role("button", name="Next project").click()
+        page.locator('.front[href="/projects/composable-engineering/"]').wait_for()
+        assert page.locator(".carousel .volume:visible").count() == 3
+        assert page.get_by_role("link", name="Open project").get_attribute("href") == "https://composable.engineering/"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.wait_for_timeout(700)
+        page.screenshot(path=str(OUT / f"composable-{w}.png"), full_page=True)
         page.get_by_role("button", name="Toffle").click()
         page.locator('.front[href="/projects/hnefatafl/"]').wait_for()
         assert page.get_by_role("link", name="Play prototype").get_attribute("href") == "https://calenirwin.com/toffle/"
@@ -338,6 +346,10 @@ with sync_playwright() as p:
         )
         page.close()
     page = b.new_page(java_script_enabled=False)
+    page.goto(BASE + "/projects/")
+    page.locator('.volume[href="/projects/composable-engineering/"]').click()
+    assert page.get_by_role("heading", name="Composable Engineering").is_visible()
+    assert page.get_by_role("link", name="Open project").get_attribute("href") == "https://composable.engineering/"
     page.goto(BASE + "/projects/")
     page.locator('.volume[href="/projects/hnefatafl/"]').click()
     assert page.locator('a[href="https://calenirwin.com/toffle/"]').count() == 1

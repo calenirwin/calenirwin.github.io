@@ -230,6 +230,9 @@ html:not([data-skin='dusk']) .cast .still.writing { background-image: var(--navB
 .carousel .volume.front {
   filter: none;
 }
+.carousel .volume[hidden] {
+  display: none;
+}
 .carousel .volume .cover {
   transform: rotateY(-6deg) rotateX(2deg);
 }
@@ -414,6 +417,7 @@ html:not([data-skin='dusk']) .cast .still.writing { background-image: var(--navB
   z-index: -1;
 }
 .dumb-gull { --ribbon: #f2b632; }
+.composable-engineering { --ribbon: #b8c4bc; }
 .hnef { --ribbon: #d9b25a; }
 .pellinore { --ribbon: #205746; }
 .hnef .frame {

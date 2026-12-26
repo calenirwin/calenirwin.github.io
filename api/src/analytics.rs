@@ -7,7 +7,7 @@ use worker::*;
 const ORIGIN: &str = "https://calenirwin.com";
 const MAX_BODY: usize = 512;
 const SECTIONS: &[&str] = &["home", "about", "projects", "writing"];
-const PROJECTS: &[&str] = &["dumb-gull", "hnefatafl", "pellinore"];
+const PROJECTS: &[&str] = &["dumb-gull", "composable-engineering", "hnefatafl", "pellinore"];
 const STYLES: &[&str] = &["sculpt", "gouache", "low-poly", "shonen", "woodcut", "16-bit", "felt", "stained-glass", "sunday-comics", "champion", "duelist", "chibi-cel", "chibi-pixel", "chibi-round"];
 const THEMES: &[&str] = &["dusk", "quest", "north", "coast", "folly", "christmas"];
 const FONTS: &[&str] = &["northstar", "autograph", "velocity", "blackletter", "arcade", "bubble", "deco", "brush", "disco", "groove", "runway", "wide", "folio", "novel", "storybook", "legend", "marquee", "classic"];
@@ -84,6 +84,7 @@ mod tests {
     #[test]
     fn only_accept_bounded_events() {
         assert!(valid(r#"{"event":"project_open","section":"projects","detail":"hnefatafl"}"#));
+        assert!(valid(r#"{"event":"project_open","section":"projects","detail":"composable-engineering"}"#));
         assert!(valid(r#"{"event":"active_time","section":"projects","detail":"pellinore","seconds":120}"#));
         assert!(valid(r#"{"event":"appearance_theme","section":"home","detail":"dusk"}"#));
         assert!(valid(r#"{"event":"appearance_theme","section":"home","detail":"christmas"}"#));
