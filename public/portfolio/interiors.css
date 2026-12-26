@@ -114,9 +114,9 @@ summary {
   align-items: center;
 }
 .shelf {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6vw;
-  width: min(85vw, 1180px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: min(3.5vw, 4rem);
+  width: min(90vw, 1440px);
   margin: auto;
   align-items: start;
   padding: 6dvh 0 10dvh;
@@ -224,6 +224,26 @@ summary {
   left: 13%;
   filter: none;
 }
+.composable-engineering {
+  background-color: #181a19;
+  color: #f5f4ef;
+}
+.composable-engineering .booktitle {
+  top: 13%;
+  left: 15%;
+  right: 9%;
+  font-family: var(--sans);
+  font-size: 12.3cqw;
+  font-stretch: 100%;
+  line-height: 1;
+  text-align: left;
+}
+.composable-engineering .bookart {
+  width: 51%;
+  left: 27%;
+  bottom: 19%;
+  background: url(art/composable-engineering.svg) center / contain no-repeat;
+}
 .hnef {
   background: #401821;
   color: #f9e6bb;
@@ -279,6 +299,9 @@ summary {
 .project-open article {
   max-width: 45ch;
   min-width: 0;
+}
+#inside .project-open:has(.composable-engineering) h1 {
+  font-size: clamp(2.4rem, 4.6vw, 4.15rem);
 }
 .project-open .project-back {
   grid-column: 1 / -1;
@@ -413,11 +436,14 @@ summary {
 .lens .tabs button {
   padding-inline: 1rem;
 }
-@media (max-width: 1000px) {
+@media (max-width: 1160px) {
   .shelf {
-    width: 90vw;
-    gap: 4vw;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(88vw, 850px);
+    gap: 6vw;
   }
+}
+@media (max-width: 1000px) {
   .cv-page {
     width: 90%;
     gap: 4vw;

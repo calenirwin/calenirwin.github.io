@@ -20,6 +20,9 @@ function harness({ gpc = false, dnt, origin = 'https://calenirwin.com', config =
 }
 test('canonical paths and hash routes share the same bounded dimensions', () => {
   assert.deepEqual(classify('/projects/hnefatafl/', ''), classify('/', '#projects/hnef'));
+  for (const [path, hash] of [['/projects/composable-engineering/', ''], ['/', '#projects/composable-engineering']]) {
+    assert.deepEqual(classify(path, hash), { section: 'projects', project: 'composable-engineering' });
+  }
   assert.deepEqual(classify('/', '#about/resume'), { section: 'about' });
   assert.deepEqual(classify('/', '#library/listen'), { section: 'about' });
   assert.deepEqual(classify('/blog/a-private-slug/', ''), { section: 'writing' });
