@@ -76,10 +76,11 @@ try:
                 no_map()
                 page.close()
                 print("One-page profile, résumé and library", width, route, flush=True)
-        for route, key in (("", "sculpt"), ("", "dusk"), ("#about", "rail"),
-                           ("#projects", "gull"), ("#writing", "writing"), ("#library", "nook-dusk")):
+        for route, key in (("", "christmas"), ("", "christmas-portrait"), ("#about", "christmas1"),
+                           ("#projects", "gull"), ("#writing", "christmas1"), ("#library", "nook-christmas")):
             page = new(is_mobile=True, has_touch=True)
-            event = pending["/portfolio/art/light/" + key + ".webp"] = threading.Event()
+            directory = "/portfolio/art/" if key == "christmas-portrait" else "/portfolio/art/light/"
+            event = pending[directory + key + ".webp"] = threading.Event()
             page.goto(base + "/" + route, wait_until="domcontentloaded")
             loader = page.locator("#arrival")
             loader.wait_for()
@@ -88,14 +89,14 @@ try:
             page.wait_for_timeout(560)
             assert float(loader.locator(".nib").evaluate("el => getComputedStyle(el).opacity")) > 0
             page.screenshot(path=out / f"wait-{key}.png")
-            if key == "sculpt":
+            if key == "christmas":
                 # A stale completion must not dismiss or displace the next navigation.
                 page.get_by_role("link", name="About", exact=True).tap()
                 page.wait_for_url("**/#about", wait_until="commit", timeout=600)
                 page.locator("#bio").wait_for()
                 page.wait_for_function("""getComputedStyle(document.querySelector('.cast a[aria-current] .navlabel')).opacity === '0'""")
             event.set()
-            if key != "sculpt":
+            if key != "christmas":
                 page.locator("html[data-signing=settling]").wait_for()
             loader.wait_for(state="hidden")
             assert page.locator("html").get_attribute("data-signing") is None
@@ -121,7 +122,7 @@ try:
         page.goto(base + "/#about/story", wait_until="commit")
         page.locator("#arrival").wait_for()
         assert "/portfolio/pages.js" in requests
-        assert "/portfolio/art/sculpt.webp" not in requests
+        assert not any(path.endswith(("/sculpt.webp", "/christmas.webp", "/christmas-portrait.webp")) for path in requests)
         shell.set()
         page.wait_for_url("**/#about")
         page.locator("#bio").wait_for()

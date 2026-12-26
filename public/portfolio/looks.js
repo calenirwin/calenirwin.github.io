@@ -7,7 +7,7 @@ const opener = $('#wardrobe');
 const catalog = JSON.parse($('#appearance-options').textContent);
 const { art, themes, fonts } = catalog;
 const options = { style: art, theme: themes, font: fonts };
-const defaults = { style: art[0].id, theme: themes[0].id, font: fonts[0].id };
+const defaults = { style: art[0].id, theme: catalog.defaultTheme, font: fonts[0].id };
 const find = (axis, id) => options[axis].find((item) => item.id === id);
 export const sceneryFor = id => find('style', id)?.scenery || id;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -198,8 +198,8 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     ].join(', ');
   }
 
-  function sync({ save = true, source = 'selection' } = {}) {
-    if (save) saveSelection(source);
+  function sync({ save = true, source = 'selection', axis } = {}) {
+    if (save) saveSelection(source, axis);
     for (const b of $$('#looks [data-axis]')) {
       const pressed = String(choice[b.dataset.axis] === b.dataset.value);
       if (b.getAttribute('aria-pressed') !== pressed) b.setAttribute('aria-pressed', pressed);
@@ -240,7 +240,7 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
   const hanger =
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.5 6.2a2.5 2.5 0 1 1 4.2 1.9c-.9.8-1.7 1-1.7 2.2v1.2m0 0-9.3 5.4c-1 .6-.6 2.1.6 2.1h17.4c1.2 0 1.6-1.5.6-2.1L12 11.5Z"/></svg>';
 
-  // The original sheets end with the four extra costumes. Chibi portraits
+  // The original sheets end with the extra costumes. Chibi portraits
   // share a smaller strip and reuse an existing landscape in both previews.
   const originals = art.filter(item => !item.scenery);
   const chibis = art.filter(item => item.scenery);
@@ -255,7 +255,7 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     const style = find('style', choice.style);
     const theme = find('theme', choice.theme);
     const scenery = theme === themes[0] ? landscapeIndex(style) : artwork(theme, 'theme');
-    const tile = (sheet, index, columns = 5, rows = 3) => ({ sheet: 'styles/' + sheet, index, columns, rows });
+    const tile = (sheet, index, columns = 4, rows = 4) => ({ sheet: 'styles/' + sheet, index, columns, rows });
     return {
       landscape: tile('scenery', scenery),
       portrait: chibis.includes(style) ? tile('chibi', chibis.indexOf(style), 3, 1)
@@ -288,8 +288,8 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     tiles.set(button, { group, item, layers: Array.from(button.querySelectorAll('.layer')) });
   }
   function frame(layer, index, showFigure = true) {
-    layer.style.setProperty('--cell-x', (index % 5) * 25 + '%');
-    layer.style.setProperty('--cell-y', Math.floor(index / 5) * 50 + '%');
+    layer.style.setProperty('--cell-x', (index % 4) * 100 / 3 + '%');
+    layer.style.setProperty('--cell-y', Math.floor(index / 4) * 100 / 3 + '%');
     layer.querySelector('.sample').hidden = !showFigure;
   }
 
@@ -370,7 +370,7 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
         prepare(b, group, opt.id);
         b.onclick = () => {
           choice[group] = opt.id;
-          sync();
+          sync({ axis: group });
           if (group === 'style' && outfitCount(opt) > 1 && phone.matches) {
             pickGroup('theme');
             $('#theme-pane [aria-pressed=true]').focus({ preventScroll: true });
@@ -388,12 +388,14 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     };
     $('#looks .dismiss').onclick = closeAppearance;
   }
-  function saveSelection(source = 'selection') {
+  function saveSelection(source = 'selection', axis) {
     const changed = Object.fromEntries(Object.entries(choice).filter(([axis, value]) => savedChoice[axis] !== value));
     savedChoice = { ...choice };
     if (Object.keys(changed).length) window.dispatchEvent(new CustomEvent('portfolio:appearance', { detail: { source, changed } }));
     try {
-      localStorage.setItem('ci:skin', choice.theme);
+      // Reset follows the site default even after a seasonal change.
+      if (source === 'reset') localStorage.removeItem('ci:skin');
+      else if (changed.theme || axis === 'theme') localStorage.setItem('ci:skin', choice.theme);
       localStorage.setItem('ci:art', choice.style);
       localStorage.setItem('ci:type', choice.font);
     } catch {

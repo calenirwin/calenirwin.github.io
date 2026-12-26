@@ -35,7 +35,7 @@ const scenes = {
 };
 ---
 <!doctype html>
-<html lang="en-CA" data-skin="dusk" data-page={section} data-type="northstar" data-art="sculpt">
+<html lang="en-CA" data-skin={appearance.defaultTheme} data-page={section} data-type="northstar" data-art="sculpt">
 <head>
   <Metadata {...Astro.props} />
   {Astro.props.redirect && <meta http-equiv="refresh" content={`0; url=${Astro.props.redirect}`} />}

@@ -1,4 +1,5 @@
 {
+  "defaultTheme": "christmas",
   "art": [
     {
       "id": "sculpt",
@@ -8,7 +9,8 @@
         "quest",
         "north",
         "coast",
-        "folly"
+        "folly",
+        "christmas"
       ]
     },
     {
@@ -70,7 +72,7 @@
   "themes": [
     {
       "id": "dusk",
-      "name": "Default"
+      "name": "Original"
     },
     {
       "id": "quest",
@@ -87,6 +89,10 @@
     {
       "id": "folly",
       "name": "Camelot"
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas"
     }
   ],
   "fonts": [

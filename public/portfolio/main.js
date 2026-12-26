@@ -53,6 +53,10 @@ const pages = {
   writing: 'Writing',
 };
 const { url: pic, first, arrival } = window.portfolioArt;
+function matchBrowserColour() {
+  $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
+}
+matchBrowserColour();
 const cache = new Map();
 const sheets = new Map();
 function ready(key, priority = 'auto') {
@@ -121,8 +125,11 @@ function waitForArt(page, sub) {
   Promise.allSettled(assets).then(end);
 }
 
-// Warm just the small contact sheets when there is intent to open the picker.
+// The picker and homepage use different crops of the Christmas scene.
+const christmasPreview = () => matchMedia('(max-width: 900px) and (orientation: portrait), (max-height: 560px)').matches
+  ? 'light/christmasland' : 'christmas-portrait';
 function preparePicker() {
+  if (skin() === 'christmas') ready(christmasPreview());
   ready('styles/portraits');
   ready('styles/scenery');
   ready('styles/chibi');
@@ -482,6 +489,7 @@ function lookFiles({ style, theme }) {
   const { landscape, icons } = lookArt(style, theme);
   const portrait = first('home', '', options);
   const files = [portrait, landscape, ...icons];
+  if (modal.open && theme === 'christmas') files.push(christmasPreview());
   const desk = $('.desk-art .writing');
   const chair = $('.fireside .chair');
   const rail = $('#bio .rail');
@@ -595,7 +603,7 @@ async function applyLook({ style, theme }, tiles) {
   if (!sceneChanged && desk?.isConnected) animateFrame(desk, 'writing', true);
   for (const [el, frame] of frames) dissolve(el, frame);
   if (sceneChanged) {
-    $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
+    matchBrowserColour();
     if (rail?.isConnected) animateFrame(rail, 'rail', true);
     window.dispatchEvent(new Event('skin'));
   }
@@ -678,6 +686,25 @@ function sky() {
     const theme = skin(),
       snow = theme === 'north',
       glitter = theme === 'quest';
+    if (theme === 'christmas') {
+      // Large nearby flakes fall faster. Let the distant ones follow the same
+      // breeze at a smaller scale, behind the figures and the lettering.
+      const time = quiet() ? 0 : t / 1000;
+      const wind = 18 * Math.sin(time * .42);
+      ctx.fillStyle = '#fffaf2';
+      for (const a of stars) {
+        const depth = a.r / 1.37;
+        const y = (a.y * h + time * (10 + depth * 30) * a.s) % (h + 8) - 4;
+        const breeze = wind + 11 * Math.sin(a.p + time * a.s);
+        const x = a.x * w + breeze * depth;
+        ctx.globalAlpha = (.3 + .55 * depth) * Math.min(1, Math.max(0, y / 55));
+        ctx.beginPath();
+        ctx.arc(x, y, .45 + depth * depth * 1.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
     for (const a of stars) {
       let x = w * a.x,
         y = h * a.y * 0.57,

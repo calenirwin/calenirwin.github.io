@@ -27,6 +27,10 @@ try:
         assert "/portfolio/atlas.js" not in requested
         assert "/portfolio/vendor/geo.js" not in requested
         assert "/portfolio/art/boop.webp" not in requested
+        assert "/portfolio/art/christmaspet.webp" not in requested
+        assert "/portfolio/art/light/christmas.webp" in requested
+        assert "/portfolio/art/christmas-portrait.webp" in requested
+        assert not any(path.endswith(("/christmasland.webp", "/sculpt.webp")) for path in requested)
         assert not any("/art/styles/chibi" in path for path in requested)
         assert "/v1/forecast" in requested
         assert page.locator("#weather").is_hidden()
@@ -44,7 +48,7 @@ try:
         page.get_by_role("button", name="Pet Jasper").focus()
         page.keyboard.press("Enter")
         page.locator("#pet .boop").wait_for(state="visible")
-        assert "/portfolio/art/boop.webp" in requested
+        assert "/portfolio/art/christmaspet.webp" in requested
         page.get_by_role("button", name="Appearance", exact=True).click()
         page.locator('#looks [data-value="chibi-pixel"]').click()
         page.locator('html[data-art="chibi-pixel"] #pet .pair').wait_for()

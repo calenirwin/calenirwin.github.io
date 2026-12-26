@@ -22,8 +22,11 @@
 window.portfolioArt = (() => {
   const root = document.documentElement;
   const phone = matchMedia('(max-width: 760px)');
-  const small = /^(sculpt|dusk|atlas|work|writing|rail|nook-\w+|nav\/\w+|\w+(?:land|0|1))$/;
+  const small = /^(sculpt|christmas|dusk|atlas|work|writing|rail|nook-\w+|nav\/\w+|\w+(?:land|0|1))$/;
   function url(key) {
+    if (key === 'styles/scenery' || key === 'styles/portraits') return '/portfolio/art/' + key + '.webp?v=4x4';
+    if (key === 'christmasland' && matchMedia('(max-aspect-ratio: 4/5)').matches)
+      return '/portfolio/art/christmas-portrait.webp';
     const light = phone.matches && small.test(key);
     return '/portfolio/art/' + (light ? 'light/' : '') + key + '.webp';
   }

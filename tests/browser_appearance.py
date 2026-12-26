@@ -39,6 +39,10 @@ try:
             page.set_default_timeout(5000)
             page.goto(base + "/")
             page.locator("#arrival").wait_for(state="hidden")
+            # The original theme changes landscapes with the selected art style.
+            assert page.locator("html").get_attribute("data-skin") == "christmas"
+            page.keyboard.press("ArrowRight")
+            page.locator('html[data-skin="dusk"]').wait_for()
             def settled():
                 # Wait on actual compositor cleanup, not a fixed number of CPU milliseconds.
                 page.locator(".old-lettering, .look-proof, .look-detail, .outgoing-art").first.wait_for(

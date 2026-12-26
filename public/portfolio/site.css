@@ -84,6 +84,24 @@
   --sky: #370b13;
   --display: Book, Georgia, serif;
 }
+[data-skin='christmas'] {
+  --paper: #03172c;
+  --sky: #01162c;
+  --ink: #fff9ef;
+  --deep: #ffdd98;
+  --muted: #bed2e2;
+  --tint: #a5e2ce;
+  --gold: #ffe2a4;
+  --ivory: #fff1d6;
+  --poster: #ff968b;
+  --land: url(art/christmasland.webp);
+  --portrait: url(art/christmas.webp);
+  --navA: url(art/nav/christmas0.webp);
+  --navB: url(art/nav/christmas1.webp);
+  --setA: url(art/christmas0.webp);
+  --setB: url(art/christmas1.webp);
+  --armchair: url(art/nook-christmas.webp);
+}
 * {
   box-sizing: border-box;
 }
@@ -236,6 +254,7 @@ img {
   display: none;
 }
 [data-skin='folly'] .cale,
+[data-skin='christmas'] .cale,
 [data-skin='north'] .cale {
   translate: -7% 0;
 }
@@ -288,6 +307,7 @@ img {
     left: 81.7%;
     top: -1%;
   }
+  [data-skin='christmas'][data-art='sculpt'] .jasper { left: 79%; }
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .cale {
@@ -302,6 +322,11 @@ img {
   }
   [data-skin='folly'] .jasper {
     translate: 0 -55%;
+  }
+  [data-skin='christmas'][data-art='sculpt'] .cale { translate: -3% -10%; }
+  [data-skin='christmas'][data-art='sculpt'] .jasper {
+    left: 63%;
+    translate: 4% -21%;
   }
   [data-skin='north'] .cale,
   [data-skin='folly'] .cale {
@@ -533,6 +558,13 @@ html:not([data-skin='dusk']) .still:is(.work, .rail) {
   height: 107%;
   left: -5.1%;
   top: -3.2%;
+}
+/* Match the snowy base of the four pet frames to the resting portrait. */
+[data-skin='christmas'][data-art='sculpt'] .duo .boop {
+  width: 104.5%;
+  height: 104.5%;
+  left: -1.5%;
+  top: -.5%;
 }
 .projection {
   pointer-events: none;

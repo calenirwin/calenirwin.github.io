@@ -94,6 +94,9 @@
   background: url(art/jasper.webp) 100% 0 / 200% 100% no-repeat;
   transition: translate .28s var(--ease);
 }
+[data-skin='christmas'] .jasper-today {
+  background: url(art/jasper-christmas.webp) center bottom / contain no-repeat;
+}
 .pet-jasper { display: none; }
 .interactive .pet-jasper {
   display: block;

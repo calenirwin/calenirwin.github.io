@@ -30,7 +30,7 @@ after the Cloudflare site is reviewed.
 
 Astro renders the front page with links to About, Projects and Writing. The modules in
 `public/portfolio/` add the illustrated scenes, themes and previews.
-The Appearance panel previews art style, theme and lettering. The homepage defaults to the original portrait, its original landscape and Northstar. Signature artwork lives in
+The Appearance panel previews art style, theme and lettering. New visitors see the Christmas theme with the Default art style and Northstar lettering. To restore the original landscape for new visitors, set `defaultTheme` in `src/lib/appearance.json` to `dusk`. Signature artwork lives in
 `src/components/Mark.astro` and `public/favicon.svg`.
 
 The CN Tower sits beside the Toronto clock and the current conditions from

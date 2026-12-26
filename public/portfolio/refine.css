@@ -570,4 +570,41 @@ html:not([data-skin='dusk']) .cast .still.writing { background-image: var(--navB
     --setB: url(art/light/folly1.webp);
     --armchair: url(art/light/nook-folly.webp);
   }
+  [data-skin='christmas'] {
+    --land: url(art/light/christmasland.webp);
+    --portrait: url(art/light/christmas.webp);
+    --navA: url(art/light/nav/christmas0.webp);
+    --navB: url(art/light/nav/christmas1.webp);
+    --setA: url(art/light/christmas0.webp);
+    --setB: url(art/light/christmas1.webp);
+    --armchair: url(art/light/nook-christmas.webp);
+  }
+}
+/* The star and cottage frame the figures at the edges of the portrait artwork. */
+@media (max-aspect-ratio: 4/5) {
+  [data-skin='christmas'] { --land: url(art/christmas-portrait.webp); }
+  [data-skin='christmas'] #home .scenery {
+    height: 102%;
+    mask-image: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin='christmas'] .scenery::after {
+    content: '';
+    position: absolute;
+    left: 16.35%;
+    top: 27.8%;
+    width: clamp(52px, 7vw, 140px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, #fff7bd9c, #ffb43f4a 40%, transparent);
+    animation: starlight 4.8s ease-in-out infinite alternate;
+  }
+  @media (max-aspect-ratio: 4/5) {
+    [data-skin='christmas'] .scenery::after { left: 8.6%; top: 41%; }
+  }
+}
+@keyframes starlight {
+  from { opacity: .28; scale: .82; }
+  to { opacity: .92; scale: 1.06; }
 }

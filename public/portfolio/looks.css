@@ -372,7 +372,15 @@
   }
 }
 #looks .themes {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 8px;
+}
+#looks .themes .option-label {
+  font-size: 14px;
+  font-stretch: 92%;
+}
+@media (max-width: 900px) {
+  #looks .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 #looks .looks-option {
   display: flex;
@@ -1031,6 +1039,17 @@
   background: var(--sky) var(--land) center bottom / cover no-repeat;
   mask-image: linear-gradient(black 75%, transparent);
 }
+/* The picker is tall on desktops and wide on phones. Frame the lit tree
+   and cottage at its edges instead of cropping to the empty clearing. */
+[data-skin='christmas'] #looks .look-land {
+  background-image: url(art/christmas-portrait.webp);
+  background-size: 100% 100%;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-height: 560px) {
+  [data-skin='christmas'] #looks .look-land {
+    background-image: url(art/light/christmasland.webp);
+  }
+}
 #looks .look-pose {
   position: absolute;
   inset: 5% 5% 21%;
@@ -1347,12 +1366,12 @@
 #looks .layer .vista,
 #looks .layer .sample {
   display: block;
-  background-size: 500% 300%;
+  background-size: 400% 400%;
   background-position: var(--cell-x) var(--cell-y);
   background-repeat: no-repeat;
 }
 #looks .layer .vista {
-  background-image: url(art/styles/scenery.webp);
+  background-image: url(art/styles/scenery.webp?v=4x4);
   position: absolute;
   height: 100%;
   width: auto;
@@ -1361,8 +1380,12 @@
   left: 50%;
   translate: -50% 0;
 }
+#looks .themes [data-value='christmas'] .vista {
+  left: 0;
+  translate: -9% 0;
+}
 #looks .layer .sample {
-  background-image: url(art/styles/portraits.webp);
+  background-image: url(art/styles/portraits.webp?v=4x4);
   aspect-ratio: 1;
   width: 100%;
   height: auto;

@@ -9,7 +9,7 @@ const MAX_BODY: usize = 512;
 const SECTIONS: &[&str] = &["home", "about", "projects", "writing"];
 const PROJECTS: &[&str] = &["dumb-gull", "hnefatafl", "pellinore"];
 const STYLES: &[&str] = &["sculpt", "gouache", "low-poly", "shonen", "woodcut", "16-bit", "felt", "stained-glass", "sunday-comics", "champion", "duelist", "chibi-cel", "chibi-pixel", "chibi-round"];
-const THEMES: &[&str] = &["dusk", "quest", "north", "coast", "folly"];
+const THEMES: &[&str] = &["dusk", "quest", "north", "coast", "folly", "christmas"];
 const FONTS: &[&str] = &["northstar", "autograph", "velocity", "blackletter", "arcade", "bubble", "deco", "brush", "disco", "groove", "runway", "wide", "folio", "novel", "storybook", "legend", "marquee", "classic"];
 
 #[derive(Debug, Deserialize)]
@@ -86,6 +86,7 @@ mod tests {
         assert!(valid(r#"{"event":"project_open","section":"projects","detail":"hnefatafl"}"#));
         assert!(valid(r#"{"event":"active_time","section":"projects","detail":"pellinore","seconds":120}"#));
         assert!(valid(r#"{"event":"appearance_theme","section":"home","detail":"dusk"}"#));
+        assert!(valid(r#"{"event":"appearance_theme","section":"home","detail":"christmas"}"#));
         assert!(!valid(r#"{"event":"active_time","section":"home","seconds":121}"#));
         assert!(!valid(r#"{"event":"section_view","section":"home","email":"foo@example.com"}"#));
         assert!(!valid(r#"{"event":"project_open","section":"projects","detail":"https://example.com/private"}"#));

@@ -85,9 +85,10 @@ def check_appearance(page, width):
     assert panel.locator('[data-axis="style"]').count() == 14
     assert panel.locator('[data-axis="font"]').count() == 18
     assert panel.locator('.theme .option-label').all_text_contents() == [
-        "Default", "Gielinor", "Skyrim", "Leonida", "Camelot"
+        "Original", "Gielinor", "Skyrim", "Leonida", "Camelot", "Christmas"
     ]
-    assert "5 outfits" in panel.locator(".feature").inner_text()
+    assert "6 outfits" in panel.locator(".feature").inner_text()
+    assert panel.locator('.theme[aria-pressed=true]').get_attribute('data-value') == 'christmas'
     assert panel.locator("#done").count() == 0
     assert panel.evaluate("(el) => parseFloat(getComputedStyle(el).borderBottomRightRadius) > 0")
     assert panel.evaluate("el => el.matches(':modal') && !el.getAnimations().length")
@@ -104,6 +105,7 @@ def check_appearance(page, width):
         assert page.locator(".cast .writing").evaluate(
             "(el, style) => getComputedStyle(el).backgroundImage.includes('/' + style + '/nav.webp')", style
         )
+    assert page.evaluate("localStorage.getItem('ci:skin')") is None
     panel.locator('[data-value="duelist"]').click()
     if width < 900:
         panel.locator('[data-part="theme"]').click()
@@ -144,7 +146,8 @@ def check_appearance(page, width):
     open_picker.click()
     panel.locator("#reset").click()
     panel.get_by_role("button", name="Close appearance").click()
-    page.locator('html[data-art="sculpt"][data-skin="dusk"][data-type="northstar"] #signature svg').wait_for()
+    page.locator('html[data-art="sculpt"][data-skin="christmas"][data-type="northstar"] #signature svg').wait_for()
+    assert page.evaluate("localStorage.getItem('ci:skin')") is None
 
 
 with sync_playwright() as p:
@@ -248,7 +251,7 @@ with sync_playwright() as p:
         if w in (390, 1440):
             check_appearance(page, w)
         if w == 1440:
-            for theme in ["quest", "north", "coast", "folly", "dusk"]:
+            for theme in ["quest", "north", "coast", "folly", "dusk", "christmas"]:
                 page.get_by_role("button", name="Appearance", exact=True).click()
                 page.locator(f'#looks [data-axis="theme"][data-value="{theme}"]').click()
                 page.mouse.click(4, 4)
@@ -340,6 +343,7 @@ with sync_playwright() as p:
     assert page.locator('a[href="https://calenirwin.com/gym-hnef/"]').count() == 1
     page.goto(BASE + "/")
     assert page.locator(".big-footer-name").is_visible()
+    check_art(page.locator("#pet .pair"), "christmas")
     assert page.get_by_role("link", name="About").get_attribute("href") == "/about/"
     page.get_by_role("link", name="About").click()
     assert "my Australian Shepherd" in page.locator(".jasper-spotlight").inner_text().replace("\xa0", " ")
