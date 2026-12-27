@@ -1,4 +1,5 @@
 ---
+import { tabTitles } from '../lib/tab-titles';
 import site from '../../content/settings.json';
 import { getEntry } from 'astro:content';
 interface Props { title?: string; description?: string; article?: { date: Date; tags: string[] }; preloadImages?: { href: string; type: string; srcset?: string; sizes?: string }[]; }
@@ -20,7 +21,7 @@ const person = current === '/' ? {
 ---
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>{title ? `${title} — ${site.name}` : site.name}</title>
+<title>{tabTitles[current] ?? (title ? `${title} — ${site.name}` : site.name)}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

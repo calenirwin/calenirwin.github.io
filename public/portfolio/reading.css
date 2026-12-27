@@ -208,23 +208,6 @@ summary {
   height: auto;
   margin: 1.75rem auto;
 }
-.project-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2rem;
-  margin: 1rem 0 2rem;
-}
-.project-visual {
-  max-width: 19rem;
-  margin-inline: auto;
-}
-.project-visual img {
-  width: 100%;
-  height: auto;
-}
-.project-board {
-  color: var(--deep);
-}
 #inside .prose :is(p, ul, ol, blockquote, table) {
   font-size: clamp(1.05rem, 1.36vw, 1.27rem);
   line-height: 1.75;

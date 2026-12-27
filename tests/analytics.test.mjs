@@ -7,26 +7,27 @@ function harness({ gpc = false, dnt, origin = 'https://calenirwin.com', config =
   const events = [], scripts = [], winHandlers = {}, docHandlers = {};
   let time = 0;
   const initial = classify('/', hash);
-  const doc = { documentElement: { dataset: { analyticsRoute: initial?.section, analyticsProject: initial?.project } }, visibilityState: 'visible', addEventListener: (k, f) => docHandlers[k] = f,
+  const doc = { documentElement: { dataset: { analyticsRoute: initial?.section } }, visibilityState: 'visible', addEventListener: (k, f) => docHandlers[k] = f,
     getElementById: () => ({ textContent: JSON.stringify(catalog) }), querySelector: () => scripts[0],
     createElement: () => ({ dataset: {} }), head: { append: s => scripts.push(s) } };
   const win = { location: { origin, pathname: '/', hash }, navigator: { globalPrivacyControl: gpc, doNotTrack: dnt },
     performance: { now: () => time }, addEventListener: (k,f) => winHandlers[k] = f, setInterval: f => winHandlers.timer = f,
     fetch: (url, options) => { events.push({ url, data: JSON.parse(options.body), options }); return Promise.resolve(); } };
   startAnalytics(win, doc, config);
-  const start = () => { delete doc.documentElement.dataset.analyticsRoute; delete doc.documentElement.dataset.analyticsProject; winHandlers['portfolio:route-start'](); };
-  const commit = (section, project) => { doc.documentElement.dataset.analyticsRoute = section; doc.documentElement.dataset.analyticsProject = project; winHandlers['portfolio:route-ready'](); };
+  const start = () => { delete doc.documentElement.dataset.analyticsRoute; winHandlers['portfolio:route-start'](); };
+  const commit = section => { doc.documentElement.dataset.analyticsRoute = section; winHandlers['portfolio:route-ready'](); };
   return { events, scripts, win, doc, winHandlers, docHandlers, time: t => time = t, start, commit };
 }
 test('canonical paths and hash routes share the same bounded dimensions', () => {
-  assert.deepEqual(classify('/projects/hnefatafl/', ''), classify('/', '#projects/hnef'));
-  for (const [path, hash] of [['/projects/composable-engineering/', ''], ['/', '#projects/composable-engineering']]) {
-    assert.deepEqual(classify(path, hash), { section: 'projects', project: 'composable-engineering' });
+  for (const [path, hash] of [['/projects/glatisant/', ''], ['/', '#projects/composable-engineering']]) {
+    assert.deepEqual(classify(path, hash), { section: 'projects' });
   }
   assert.deepEqual(classify('/', '#about/resume'), { section: 'about' });
-  assert.deepEqual(classify('/', '#library/listen'), { section: 'about' });
+  assert.deepEqual(classify('/cv/', ''), { section: 'about' });
+  assert.equal(classify('/', '#library/listen'), null);
+  assert.equal(classify('/library/', ''), null);
   assert.deepEqual(classify('/blog/a-private-slug/', ''), { section: 'writing' });
-  assert.deepEqual(classify('/', '#projects/unknown'), { section: 'projects', project: undefined });
+  assert.deepEqual(classify('/', '#projects/unknown'), { section: 'projects' });
   assert.equal(classify('/user/data/', ''), null);
 });
 test('privacy preferences and preview hosts suppress all collection', () => {
@@ -40,7 +41,7 @@ test('privacy preferences and preview hosts suppress all collection', () => {
 test('hash navigation, hidden time, appearance, and CV clicks are counted without identifiers', () => {
   const h = harness();
   assert.deepEqual(h.events.map(x => x.data), [{ event: 'section_view', section: 'home' }]);
-  h.time(5000); h.start(); h.win.location.hash = '#projects/hnef'; h.commit('projects', 'hnef');
+  h.time(5000); h.start(); h.win.location.hash = '#projects/glatisant'; h.commit('projects');
   h.winHandlers['portfolio:route-ready'](); // duplicate route never double-counts
   h.time(8000); h.doc.visibilityState = 'hidden'; h.docHandlers.visibilitychange();
   h.time(108000); h.doc.visibilityState = 'visible'; h.docHandlers.visibilitychange();
@@ -51,9 +52,8 @@ test('hash navigation, hidden time, appearance, and CV clicks are counted withou
     { event: 'section_view', section: 'home' },
     { event: 'active_time', section: 'home', seconds: 5 },
     { event: 'section_view', section: 'projects' },
-    { event: 'project_open', section: 'projects', detail: 'hnefatafl' },
-    { event: 'active_time', section: 'projects', detail: 'hnefatafl', seconds: 3 },
-    { event: 'active_time', section: 'projects', detail: 'hnefatafl', seconds: 2 },
+    { event: 'active_time', section: 'projects', seconds: 3 },
+    { event: 'active_time', section: 'projects', seconds: 2 },
     { event: 'section_view', section: 'about' },
     { event: 'appearance_theme', section: 'about', detail: 'dusk' },
     { event: 'cv_click', section: 'about' },
@@ -71,14 +71,27 @@ test('Web Analytics script is independently optional and never added twice', () 
   assert.equal(h.scripts.length, 1);
 });
 
-test('project transitions do not inflate section-entry counts', () => {
+test('only uncancelled outgoing clicks on known project tiles count as opens', () => {
   const h = harness({hash:'#projects/dumb-gull'});
-  h.start(); h.win.location.hash = '#projects/pellinore'; h.commit('projects', 'pellinore');
+  const press = (project, defaultPrevented = false) => h.docHandlers.click({
+    target: { closest: () => ({ dataset: { project } }) }, defaultPrevented,
+  });
+  press('glatisant', true);
+  press('https://example.com/private');
+  press('pellinore');
+  press('__proto__');
+  press('dumb-gull');
+  h.start(); h.win.location.hash = '#projects/glatisant';
+  press('glatisant'); // A stale tile during a route transition.
+  h.commit('projects');
+  press('glatisant');
   h.start(); h.win.location.hash = '#projects'; h.commit('projects');
+  press('composable-engineering');
   assert.deepEqual(h.events.map(x => x.data), [
     {event:'section_view',section:'projects'},
     {event:'project_open',section:'projects',detail:'dumb-gull'},
-    {event:'project_open',section:'projects',detail:'pellinore'},
+    {event:'project_open',section:'projects',detail:'glatisant'},
+    {event:'project_open',section:'projects',detail:'composable-engineering'},
   ]);
 });
 
@@ -86,15 +99,15 @@ test('pending or canceled routes and random choices do not inflate preferences o
   const h = harness();
   h.time(2000); h.start(); h.win.location.hash='#projects/dumb-gull';
   assert.equal(h.winHandlers.hashchange, undefined);
-  h.time(12000); h.start(); h.win.location.hash='#projects/pellinore';
-  h.time(20000); h.commit('projects','pellinore');
+  h.time(12000); h.start(); h.win.location.hash='#projects/glatisant';
+  h.time(20000); h.commit('projects');
   h.winHandlers['portfolio:appearance']({detail:{source:'roll',changed:{theme:'quest',font:'arcade'}}});
   h.winHandlers['portfolio:appearance']({detail:{source:'reset',changed:{theme:'dusk'}}});
   h.winHandlers['portfolio:appearance']({detail:{source:'preview',changed:{font:'arcade'}}});
   h.winHandlers['portfolio:appearance']({detail:{source:'selection',changed:{font:'arcade'}}});
   assert.deepEqual(h.events.map(x=>x.data),[
     {event:'section_view',section:'home'}, {event:'active_time',section:'home',seconds:2},
-    {event:'section_view',section:'projects'}, {event:'project_open',section:'projects',detail:'pellinore'},
+    {event:'section_view',section:'projects'},
     {event:'appearance_roll',section:'projects'}, {event:'appearance_reset',section:'projects'},
     {event:'appearance_font',section:'projects',detail:'arcade'}
   ]);

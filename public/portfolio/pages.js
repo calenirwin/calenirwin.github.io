@@ -1,117 +1,97 @@
-import { scenes, escapeText } from './content.js';
-// Use the same rendered covers, copy and links as the standalone project pages.
-const books = scenes.projects.map(({ id, name, project }) => {
-  const template = document.getElementById('book-' + id)?.content;
-  return {
-    id: escapeText(id),
-    name: escapeText(name),
-    url: '/projects/' + encodeURIComponent(project || id) + '/',
-    cover: template?.querySelector('.cover').outerHTML,
-    summary: template?.querySelector('.project-summary').outerHTML,
-  };
-});
-const carousel = { last: '' };
-function projects(id, el) {
-  if (!books.length) return;
-  const b = books.find((d) => d.id === id);
-  if (!b) {
-    // A carousel of books: the chosen one faces you, the others turn away on either side.
-    let current = Math.max(0, books.findIndex((t) => t.id === carousel.last));
-    el.innerHTML =
-      '<section class="carousel" aria-roledescription="carousel" aria-label="Projects"><div class="track">' +
-      books
-        .map(
-          (t, i) =>
-            '<a class="volume" href="' + t.url + '" data-project="' + t.id +
-            '" aria-label="' +
-            t.name +
-            '" aria-roledescription="slide" data-i="' +
-            i +
-            '">' +
-            t.cover +
-            '</a>',
-        )
-        .join('') +
-      '</div><div class="carousel-info"><div class="carousel-caption" aria-live="polite" aria-atomic="true"></div><div class="carousel-controls"><button class="prev" aria-label="Previous project"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m15 5-7 7 7 7"/></svg></button><div class="dots">' +
-      books.map((t, i) => '<button aria-label="' + t.name + '" data-dot="' + i + '"></button>').join('') +
-      '</div><button class="next" aria-label="Next project"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 5 7 7-7 7"/></svg></button></div></div></section>';
-    const tiles = [...el.querySelectorAll('.volume')],
-      caption = el.querySelector('.carousel-caption'),
-      dotEls = [...el.querySelectorAll('[data-dot]')];
-    function show(i) {
-      current = (i + books.length) % books.length;
-      carousel.last = books[current].id;
-      tiles.forEach((t, j) => {
-        let o = j - current;
-        if (o > books.length / 2) o -= books.length;
-        if (o < -books.length / 2) o += books.length;
-        // Keep the opposite cover out of the caption when the shelf has four or more books.
-        t.hidden = Math.abs(o) > 1;
-        t.style.setProperty('--o', o);
-        t.classList.toggle('front', o === 0);
-        t.tabIndex = o === 0 ? 0 : -1;
-        t.setAttribute('aria-hidden', o !== 0);
-      });
-      dotEls.forEach((d, j) => d.setAttribute('aria-current', j === current ? 'true' : 'false'));
-      const selected = books[current];
-      caption.innerHTML =
-        '<h2><a href="' + selected.url + '" data-project="' + selected.id + '">' + selected.name + '</a></h2>' + selected.summary;
-    }
-    tiles.forEach((tile, j) => {
-      tile.onclick = (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        if (carousel.swiped) {
-          e.preventDefault();
-          carousel.swiped = false;
-          return;
-        }
-        if (j !== current) {
-          e.preventDefault();
-          show(j);
-        }
-      };
-      const cover = tile.firstElementChild;
-      tile.onpointermove = (e) => {
-        if (j !== current || e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const r = tile.getBoundingClientRect();
-        cover.style.transform =
-          'rotateY(' + ((e.clientX - r.left) / r.width - 0.5) * 20 + 'deg) rotateX(' + (0.5 - (e.clientY - r.top) / r.height) * 14 + 'deg) translateZ(22px)';
-      };
-      tile.onpointerleave = () => cover.style.removeProperty('transform');
-    });
-    el.querySelector('.prev').onclick = () => show(current - 1);
-    el.querySelector('.next').onclick = () => show(current + 1);
-    dotEls.forEach((d, j) => (d.onclick = () => show(j)));
-    const track = el.querySelector('.track');
-    let x0 = null;
-    track.addEventListener('pointerdown', (e) => (x0 = e.clientX));
-    track.addEventListener('pointerup', (e) => {
-      if (x0 !== null && Math.abs(e.clientX - x0) > 45) {
-        carousel.swiped = true;
-        setTimeout(() => (carousel.swiped = false), 400);
-        show(current + (e.clientX < x0 ? 1 : -1));
-      }
-      x0 = null;
-    });
-    el.querySelector('.carousel').addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        show(current + (e.key === 'ArrowRight' ? 1 : -1));
-        tiles[current].focus();
+// The same server-rendered figures are linked individually without JavaScript.
+export function enhanceProjects(el, id) {
+  const carousel = el.querySelector('.carousel');
+  if (!carousel) return;
+  const track = carousel.querySelector('.track');
+  const tiles = [...track.querySelectorAll('a[data-project]')];
+  if (tiles.length < 2) return;
+  const names = tiles.map(tile => tile.nextElementSibling.querySelector('h2').textContent);
+  const count = tiles.length;
+  let index = Math.max(0, tiles.findIndex(tile => tile.dataset.project === id));
+  carousel.setAttribute('aria-roledescription', 'carousel');
+  const status = document.createElement('span');
+  status.className = 'visually-hidden';
+  status.setAttribute('aria-live', 'polite');
+  carousel.append(status);
+
+  function show(next, focus = false) {
+    index = (next + count) % count;
+    tiles.forEach((tile, i) => {
+      let offset = i - index;
+      if (offset > count / 2) offset -= count;
+      if (offset < -count / 2) offset += count;
+      tile.parentElement.hidden = Math.abs(offset) > 1;
+      tile.classList.toggle('departing', !!offset && tile.classList.contains('front'));
+      tile.classList.toggle('front', !offset);
+      tile.style.setProperty('--side', offset);
+      tile.nextElementSibling.setAttribute('aria-hidden', String(offset !== 0));
+      if (offset) {
+        tile.setAttribute('role', 'button');
+        tile.setAttribute('aria-label', 'Show ' + names[i]);
+      } else {
+        tile.removeAttribute('role');
+        tile.setAttribute('aria-label', names[i] + ' (opens in a new tab)');
       }
     });
-    show(current);
-    return;
+    if (focus) tiles[index].focus({ preventScroll: true });
+    else status.textContent = names[index] + ', ' + (index + 1) + ' of ' + count;
   }
-  carousel.last = b.id;
-  el.innerHTML =
-    '<div class="project-open"><a class="back project-back" href="/projects/" data-route="projects"><span aria-hidden="true">←</span> All projects</a>' +
-    '<div class="bigbook">' + b.cover + '</div><article><h1>' + b.name + '</h1>' + b.summary + '</article></div>';
+  show(index);
+  carousel.classList.add('enhanced');
+
+  let start, blockClick = false;
+  track.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    blockClick = false;
+    start = { x: event.clientX, y: event.clientY };
+    // Capture on the actual link so a tap retains its normal browser behaviour.
+    event.target.closest('a')?.setPointerCapture(event.pointerId);
+  });
+  track.addEventListener('pointercancel', () => { start = null; });
+  track.addEventListener('pointerup', event => {
+    if (!start || !event.isPrimary) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < 32 || Math.abs(dx) <= Math.abs(dy)) return;
+    blockClick = true;
+    show(index + (dx < 0 ? 1 : -1));
+  });
+  tiles.forEach((tile, i) => {
+    tile.addEventListener('click', event => {
+      if (blockClick && event.detail) {
+        event.preventDefault();
+        blockClick = false;
+        return;
+      }
+      if (i === index || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show(i);
+    });
+    tile.addEventListener('keydown', event => {
+      if (i !== index && event.key === ' ') {
+        event.preventDefault();
+        show(i, true);
+      }
+    });
+  });
+
+  function onKey(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented ||
+      !(track.contains(event.target) || [document.body, document.getElementById('main')].includes(event.target))) return;
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    show(index + (event.key === 'ArrowRight' ? 1 : -1), true);
+  }
+  document.addEventListener('keydown', onKey);
+  return () => document.removeEventListener('keydown', onKey);
 }
 
 export function mountPage(p, sub, el, animate, feature) {
   if (p === 'about') return feature.about(el);
-  if (p === 'projects') return projects(sub, el);
+  if (p === 'projects') {
+    el.append(document.getElementById('projects-page').content.cloneNode(true));
+    return enhanceProjects(el, sub);
+  }
   if (p === 'writing') return feature.writing(sub, el, animate);
-  if (p === 'library') return feature.library(sub, el);
 }

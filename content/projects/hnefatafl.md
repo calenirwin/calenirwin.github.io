@@ -1,6 +1,6 @@
 ---
 title: "Toffle"
-published: true
+published: false
 description: "Copenhagen Hnefatafl at sea. Lead the raiders or get the king to safety against the computer or a friend."
 order: 1
 status: "Prototype"

@@ -1,28 +1,7 @@
 {
   "projects": [
-    {
-      "id": "dumb-gull",
-      "published": true,
-      "name": "Dumb Gull",
-      "body": "A marketplace for unfinished software projects and ideas.",
-      "status": "Coming soon"
-    },
-    {
-      "id": "composable-engineering",
-      "published": true,
-      "project": "composable-engineering"
-    },
-    {
-      "id": "hnef",
-      "published": true,
-      "project": "hnefatafl"
-    },
-    {
-      "id": "pellinore",
-      "published": true,
-      "name": "Pellinore",
-      "body": "Technology consulting for small businesses and entrepreneurs deciding which new tools to adopt and how to use them.",
-      "status": "Coming soon"
-    }
+    { "id": "glatisant", "published": true, "project": "glatisant" },
+    { "id": "composable-engineering", "published": true, "project": "composable-engineering" },
+    { "id": "dumb-gull", "published": true, "project": "dumb-gull" }
   ]
 }

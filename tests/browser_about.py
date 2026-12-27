@@ -45,7 +45,7 @@ try:
                 requests.clear()
                 page = new(width, height)
                 page.goto(base + route)
-                page.locator("#bio .meadow .jasper-dog").wait_for()
+                page.locator("#bio [data-action=sniff] .jasper-play").wait_for()
                 page.locator("#arrival").wait_for(state="hidden", timeout=3000)
                 page.evaluate("document.fonts.ready")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, route)
@@ -55,22 +55,41 @@ try:
                 assert page.locator("#greeting").text_content() == "Greetings, traveler! I’m Cale."
                 assert "my fluffy boy Jasper" in page.locator(".jasper-spotlight p").inner_text()
                 assert page.locator(".bio-copy a[href^='mailto:']").inner_text() == "calen[dot]irwin[at]gmail[dot]com"
-                page.locator('.meadow[data-scene="sniff"]').wait_for()
-                page.locator(".meadow .jasper-seed").first.wait_for(state="attached")
-                page.locator(".bio-copy hr").evaluate("e => e.scrollIntoView({block:'center'})")
-                stage = ".jasper-chase" if width < 900 else ".meadow"
-                page.wait_for_function("""s => document.querySelector(s+' .jasper-dog').getAnimations().length > 0
-                    && performance.getEntriesByType('resource').some(e=>e.name.includes('jasper-stride'))""", arg=stage)
-                page.locator(".jasper-spotlight").scroll_into_view_if_needed()
-                if width > 900:
-                    page.locator('.meadow[data-scene="sleep"]').wait_for()
+                assert page.title() == "About Cale"
+                assert page.locator(".bio-opening .outlets a").count() == 5
+                assert page.locator(".bio-portrait img").evaluate("img=>img.naturalWidth>0")
+                assert not page.locator('a[href*="library"]').count()
+                assert not any('library.js' in path or 'puppy.js' in path for path in requests)
+                assert not page.locator(".jasper-scene canvas").count()
+                assert any(path.endswith('/jasper-poses.webp') for path in requests)
+                boxes = page.locator(".bio-copy").evaluate_all("items=>items.map(i=>i.getBoundingClientRect().left)")
+                assert len(boxes) == 4
+                if width >= 900:
+                    assert boxes[0] > boxes[1] and boxes[0] == boxes[2] and boxes[1] == boxes[3]
                 else:
-                    assert page.locator(".jasper-rest").is_visible()
+                    assert len(set(boxes)) == 1
+                for action in ['sniff', 'chase', 'pounce', 'sleep']:
+                    scene = page.locator(f'[data-action="{action}"]')
+                    scene.locator("button").focus()
+                    page.keyboard.press("Enter")
+                    page.wait_for_function(
+                        "action => document.querySelector(`[data-action=${action}] .jasper-dog`).getAnimations().length",
+                        arg=action)
+                    assert scene.evaluate("s=>s.hasAttribute('data-playing')")
+                assert any(path.endswith('/jasper-stride.webp') for path in requests)
+                assert boxes == page.locator(".bio-copy").evaluate_all("items=>items.map(i=>i.getBoundingClientRect().left)")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.emulate_media(reduced_motion="reduce")
+                page.locator(".jasper-play:disabled").first.wait_for()
+                page.wait_for_function("!document.querySelector('[data-playing], .jasper-seed')")
+                assert page.locator('.jasper-play:disabled').count() == 4
+                assert not page.locator('.jasper-poster').evaluate_all(
+                    'scenes => scenes.some(s => s.getAnimations({subtree: true}).length)')
                 active = page.locator('.cast a[aria-current=page]')
                 assert active.get_attribute('aria-label') == 'About'
                 assert active.evaluate("""a => {
                     const stroke = getComputedStyle(a, '::after');
-                    return stroke.width === '20px' && stroke.height === '3px' && stroke.transform !== 'none';
+                    return stroke.content === 'none' && getComputedStyle(a.querySelector('.navlabel')).opacity === '1';
                 }""")
                 resume = page.get_by_role("link", name="View résumé (PDF)")
                 assert resume.get_attribute("href") == "/files/calen-irwin-cv.pdf"
@@ -80,20 +99,25 @@ try:
                 assert not any(path.endswith(("/atlas.webp", "/influences.webp")) and "/nav/" not in path for path in requests)
                 page.mouse.click(2, 180)
                 page.screenshot(path=out / f"profile-{width}.png", full_page=True)
-                page.get_by_role("button", name="Pet Jasper").click()
-                page.locator(".pet-jasper .heart").first.wait_for()
-                page.locator(".library-link").click()
-                page.wait_for_url("**/#library")
-                page.locator(".chair").wait_for()
-                page.go_back()
-                page.locator("#bio").wait_for()
+                if route == "/#about":
+                    page.locator('.cast a[data-route="projects"]').click()
+                    page.locator(".carousel.enhanced").wait_for()
+                    assert page.title() == "Cale's Projects"
+                    page.locator('.cast a[data-route="writing"]').click()
+                    page.locator('.writing-desk').wait_for()
+                    assert page.title() == "Cale's Blog"
+                    page.locator('.signature-link').click()
+                    page.locator("#home").wait_for()
+                    assert page.title() == "Calen Irwin"
+                    assert not page.locator("#bio").count()
                 no_map()
                 page.close()
-                print("Profile, dandelions, résumé and library", width, route, flush=True)
-        for route, key in (("", "christmas"), ("", "christmas-portrait"), ("#about", "jasper-poses"),
-                           ("#projects", "gull"), ("#writing", "christmas1"), ("#library", "nook-christmas")):
+                print("Profile, interactive illustrations, résumé and titles", width, route, flush=True)
+        for route, key in (("", "christmas"), ("", "christmas-portrait"), ("#about", "cale"),
+                           ("#projects", "projects/glatisant"), ("#writing", "christmas1")):
             page = new(is_mobile=True, has_touch=True)
-            directory = "/portfolio/art/" if key == "christmas-portrait" else "/portfolio/art/light/"
+            directory = ("/uploads/" if key == "cale" else "/portfolio/art/" if key in
+                         ("christmas-portrait", "projects/glatisant") else "/portfolio/art/light/")
             event = pending[directory + key + ".webp"] = threading.Event()
             page.goto(base + "/" + route, wait_until="domcontentloaded")
             loader = page.locator("#arrival")
@@ -102,13 +126,13 @@ try:
             assert loader.locator("g[stroke] path").count() == 2
             page.wait_for_timeout(560)
             assert float(loader.locator(".nib").evaluate("el => getComputedStyle(el).opacity")) > 0
-            page.screenshot(path=out / f"wait-{key}.png")
+            page.screenshot(path=out / f"wait-{key.split('/')[-1]}.png")
             if key == "christmas":
                 # A stale completion must not dismiss or displace the next navigation.
                 page.get_by_role("link", name="About", exact=True).tap()
                 page.wait_for_url("**/#about", wait_until="commit", timeout=600)
                 page.locator("#bio").wait_for()
-                page.wait_for_function("""getComputedStyle(document.querySelector('.cast a[aria-current] .navlabel')).opacity === '0'""")
+                page.wait_for_function("""getComputedStyle(document.querySelector('.cast a[aria-current] .navlabel')).opacity === '1'""")
             event.set()
             if key != "christmas":
                 page.locator("html[data-signing=settling]").wait_for()
@@ -147,13 +171,12 @@ try:
         page.goto(base + "/#about/queens")
         page.wait_for_url("**/#about")
         page.locator("#bio").wait_for()
-        page.get_by_role("button", name="Pet Jasper").click()
-        assert not page.locator("#bio .jasper-dog").evaluate_all("dogs => dogs.some(d=>d.getAnimations().length)")
-        assert not page.locator("#bio .jasper-seed").count()
+        page.locator(".jasper-play:disabled").first.wait_for()
+        assert not page.locator("#bio [data-playing]").count()
         for route in ["/#about/interests", "/about/#interests"]:
             page.goto(base + route, wait_until="commit")
-            page.locator(".chair").wait_for()
-            assert page.locator(".cast a[aria-current=location]").get_attribute("aria-label") == "About"
+            page.locator("#bio").wait_for()
+            assert page.locator(".cast a[aria-current=page]").get_attribute("aria-label") == "About"
         for route in ["/#about/resume", "/about/#cv"]:
             page.goto(base + route, wait_until="commit")
             page.wait_for_url("**/cv/")

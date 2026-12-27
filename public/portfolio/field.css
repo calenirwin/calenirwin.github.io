@@ -17,7 +17,7 @@
 .arriving > #arrival { position: absolute; inset: 0; }
 .arriving > #arrival svg { width: min(49%, 138px); }
 .arriving > .autographs, .arriving > .ground { opacity: 0; }
-.bookart.arriving > #arrival { bottom: 20%; }
+.project-preview.arriving > #arrival { background: var(--paper); }
 .desk-art.arriving::before { opacity: .15; }
 @media (prefers-reduced-motion: no-preference) {
   #arrival { animation: show-arrival .12s ease-out; }

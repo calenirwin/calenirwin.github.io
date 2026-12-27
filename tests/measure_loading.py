@@ -19,7 +19,7 @@ origin = f"http://127.0.0.1:{server.server_port}"
 try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=["--no-sandbox"])
-        for view in ("", "#about", "#library", "#projects", "#writing", "about/"):
+        for view in ("", "#about", "#projects", "#writing", "about/"):
             page = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
             page.route('https://api.open-meteo.com/**', lambda route: route.abort())
             paths = set()

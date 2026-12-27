@@ -26,6 +26,7 @@ try:
         assert "/portfolio/pages.js" not in requested
         assert "/portfolio/atlas.js" not in requested
         assert "/portfolio/jasper.js" not in requested
+        assert "/uploads/cale.webp" not in requested
         assert not any("jasper-poses" in asset or "dandelion-" in asset for asset in requested)
         assert "/portfolio/vendor/geo.js" not in requested
         assert "/portfolio/art/boop.webp" not in requested
@@ -41,12 +42,12 @@ try:
         assert about.get_attribute("href") == "/about/"
         page.locator(".signature-link").focus()
         page.keyboard.press("Tab")
-        page.wait_for_function("""getComputedStyle(document.querySelector('.cast a:focus-visible .navlabel')).opacity === '1'""")
+        page.wait_for_function("""getComputedStyle(document.querySelector('.cast a:focus-visible .navlabel')).opacity === '0'""")
         page.keyboard.press("Enter")
         page.locator("#bio #greeting").wait_for()
         assert "/portfolio/pages.js" in requested
         assert "/portfolio/jasper.js" in requested
-        assert "/portfolio/art/light/jasper-poses.webp" in requested
+        assert "/uploads/cale.webp" in requested
         assert "/portfolio/art/light/christmas1.webp" not in requested
         assert page.locator("#main").evaluate("e => e === document.activeElement")
         page.goto(base + "/#home")

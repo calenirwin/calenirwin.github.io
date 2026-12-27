@@ -71,6 +71,8 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
   }
   function showFace(id) {
     const face = find('font', id);
+    const [, , w, h] = face.box.split(' ').map(Number);
+    $('#home')?.style.setProperty('--name-aspect', String(w / h));
     lettering($('#signature .big-footer-name'), face);
     if (built) lettering($('#font-proof'), face);
     if (root.dataset.type !== id) root.dataset.type = id;
@@ -382,6 +384,12 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     $$('#looks [data-part]').forEach((b) => (b.onclick = () => pickGroup(b.dataset.part)));
     $('#roll').onclick = (e) => roll(e.currentTarget);
     $('#reset').onclick = () => {
+      const arrow = $('#reset svg');
+      if (!reduced.matches && arrow.animate) {
+        arrow.getAnimations().forEach(a => a.cancel());
+        arrow.animate({ transform: ['rotate(0)', 'rotate(-360deg)'] },
+          { duration: 390, easing: 'cubic-bezier(.25,.53,.36,1)' });
+      }
       Object.assign(choice, defaults);
       sync({ source: 'reset' });
       if (looks.classList.contains('font-view') || (phone.matches && activeTab === 'font')) revealFont();
@@ -422,8 +430,9 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     if (innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
     opener.setAttribute('aria-expanded', 'true');
     looks.showModal();
+    // Focus the dialog itself so pressing Enter again cannot reset a saved look.
+    looks.focus({ preventScroll: true });
     $('.looks-scroll').scrollTop = 0;
-    $('#looks-title').focus({ preventScroll: true });
   }
   function closeAppearance() {
     if (!looks.open) return;

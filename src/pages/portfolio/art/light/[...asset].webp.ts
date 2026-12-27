@@ -8,13 +8,11 @@ export function getStaticPaths() {
   const widths: Record<string, number> = {
     sculpt: 768, christmas: 768, dusk: 1440, atlas: 816, work: 852, writing: 852,
     'jasper-poses': 972, gull: 516, token: 832, once: 708, seba: 708,
-    'nook-dusk': 824,
     'nav/atlas': 268, 'nav/work': 268, 'nav/writing': 268,
   };
   for (const { id: skin } of themes) {
     if (skin === 'dusk') continue;
     widths[skin + 'land'] = 1440;
-    widths['nook-' + skin] = 824;
     for (const row of ['0', '1']) {
       widths[skin + row] = 852;
       widths['nav/' + skin + row] = 268;

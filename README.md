@@ -33,26 +33,26 @@ Astro renders the front page with links to About, Projects and Writing. The modu
 The Appearance panel previews art style, theme and lettering. New visitors see the Christmas theme with the Default art style and Northstar lettering. To restore the original landscape for new visitors, set `defaultTheme` in `src/lib/appearance.json` to `dusk`. Signature artwork lives in
 `src/components/Mark.astro` and `public/favicon.svg`.
 
-The CN Tower sits beside the Toronto clock and the current conditions from
+The Toronto skyline includes the CN Tower and Rogers Centre. Its weather animation follows the conditions from
 [Open-Meteo](https://open-meteo.com/). The browser requests the weather for downtown
 Toronto every 15 minutes while the home page is visible. No geolocation or API key is needed.
 The clock runs independently if the forecast is unavailable.
 
-About links to the résumé and a separate Books & music page at `/library/`.
-The playlist reflects edits on Spotify. The optional Library feed in `src/lib/library.ts`
-accepts a read-only public endpoint. Keep account management and credentials on the
-private service. Never put tokens in the static build.
+Home and About share a row of contact links and the résumé. In About, separate
+passages with Markdown thematic breaks (`---`). Each passage has a Jasper illustration.
+Click it or focus it and press Enter to replay the animation. Reduced motion keeps
+the illustrations still.
 
 ## Content
 
 - `content/pages/`: Home, About, CV.
-- `content/portfolio.json` holds the project covers. Keep the artwork keys stable. Only covers marked `published: true` are exported.
+- `content/portfolio.json` controls the order of the project previews. Keep artwork keys stable. Both the preview and its linked project need `published: true`.
 - `content/blog/`: Published Markdown and MDX appear on the illustrated desk, at permanent article URLs and in RSS. Set the optional experiment field to lens or signal to add a live figure. Leave it blank for a regular article.
-- `content/projects/`: project pages with the same publication switch.
+- `content/projects/` supplies the title, description and HTTPS `demo` link for each project.
 - `content/settings.json` holds the site identity, GitHub and LinkedIn profiles, public email and Cal.com booking URL.
 - `.pages.yml`: Pages CMS editors and image uploads.
 
-The portfolio describes and links to projects; implementation remains in its own repository, such as `gym-hnef`.
+Project previews use local versions of the landing page artwork. Each project keeps its implementation in its own repository.
 
 See [Editing with Pages CMS](docs/EDITING.md) for activation and mobile writing, and [Albion](docs/ALBION.md) for design tokens. The existing article and previous copy are saved locally outside this site as a migration backup.
 

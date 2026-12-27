@@ -19,6 +19,102 @@ BASE = f"http://127.0.0.1:{server.server_port}"
 report = []
 
 
+PROJECTS = {
+    "glatisant": ("Glatisant", "https://glatisant.ventures/"),
+    "composable-engineering": ("Composable Engineering", "https://composable.engineering/"),
+    "dumb-gull": ("Dumb Gull", "https://dumbgull.com/"),
+}
+
+
+def check_icon_links(container):
+    links = container.locator(".outlets a")
+    assert links.count() == 5
+    assert links.evaluate_all("""links => links.every(a =>
+        a.ariaLabel && !a.innerText.trim() && a.querySelector('svg') &&
+        a.offsetWidth >= 44 && a.offsetHeight >= 44
+    )""")
+    return links.evaluate_all("links => links.map(a => [a.ariaLabel, a.href])")
+
+
+def check_footer(page):
+    weather = page.locator("#weather")
+    weather.wait_for()
+    assert weather.inner_text() == "-12°C"
+    assert "Toronto · Snow" in weather.get_attribute("aria-label")
+    assert page.locator(".tower[data-sky=snow] .precipitation").is_visible()
+    assert page.locator("#clock").evaluate(r"""clock => {
+        const when = new Date(clock.dateTime);
+        const formatted = options => new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit', ...options
+        }).format(when).replaceAll('\u202f', ' ');
+        return clock.textContent === formatted(innerWidth <= 350 ? {hourCycle: 'h23', hour: '2-digit'} : {});
+    }""")
+    assert page.locator(".location").evaluate("""el => el.getBoundingClientRect().right <=
+        document.querySelector('.colophon .outlets').getBoundingClientRect().left""")
+    # The fitted lettering can be narrower than the SVG element enclosing it.
+    alignment = page.locator("#signature svg").evaluate("""el => {
+        const transform = el.getScreenCTM(), box = el.viewBox.baseVal;
+        const left = transform.e + box.x * transform.a;
+        const right = left + box.width * transform.a;
+        const tower = document.querySelector('.tower').getBoundingClientRect();
+        const resume = document.querySelector('.colophon .outlets a:last-child path').getBoundingClientRect();
+        return [left - tower.left, right - resume.right];
+    }""")
+    assert max(map(abs, alignment)) < 3, alignment
+    return check_icon_links(page.locator(".colophon"))
+
+
+def check_projects(page, width):
+    page.goto(BASE + "/projects/")
+    carousel = page.locator(".carousel.enhanced")
+    carousel.wait_for()
+    tiles = carousel.locator(".project-tile")
+    assert tiles.evaluate_all("els => els.map(el => el.dataset.project)") == list(PROJECTS)
+    assert not carousel.locator("button").count()
+    assert carousel.locator(".project-preview img").evaluate_all("images => images.every(i => i.naturalWidth > 0)")
+    assert carousel.locator(".project-tile:visible").count() == 3
+
+    def check_front(slug):
+        name, url = PROJECTS[slug]
+        front = carousel.locator(f'.front[data-project="{slug}"]')
+        front.wait_for()
+        assert front.get_attribute("href") == url and front.get_attribute("target") == "_blank"
+        assert "noopener" in front.get_attribute("rel")
+        assert carousel.locator(".front + figcaption h2").inner_text() == name
+        assert carousel.locator(".front + figcaption p").inner_text().strip()
+        assert carousel.locator("figcaption:visible").count() == 1
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        return front
+
+    front = check_front("glatisant")
+    front.focus()
+    page.keyboard.press("ArrowRight")
+    check_front("composable-engineering")
+    page.screenshot(path=str(OUT / f"composable-{width}.png"), full_page=True, animations="disabled")
+    carousel.get_by_role("button", name="Show Dumb Gull").click()
+    check_front("dumb-gull")
+    page.screenshot(path=str(OUT / f"dumb-gull-{width}.png"), full_page=True, animations="disabled")
+    page.keyboard.press("ArrowRight")
+    front = check_front("glatisant")
+    # Verify a real new tab without contacting an external site.
+    url = PROJECTS["glatisant"][1]
+    page.context.route(url, lambda route: route.fulfill(body="Glatisant", content_type="text/plain"))
+    with page.expect_popup() as popup:
+        front.click()
+    assert popup.value.url == url and page.url == BASE + "/projects/"
+    popup.value.close()
+
+    # A drag on the active screen rotates the carousel without opening a link.
+    box = front.bounding_box()
+    y = box["y"] + box["height"] / 2
+    page.mouse.move(width * .68, y)
+    page.mouse.down()
+    page.mouse.move(width * .32, y, steps=5)
+    page.mouse.up()
+    check_front("composable-engineering")
+    assert len(page.context.pages) == 1
+
+
 def check_art(locator, file, position=None):
     locator.wait_for(state="visible")
     result = locator.evaluate(
@@ -162,37 +258,32 @@ with sync_playwright() as p:
         ))
         errors = []
         page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
-        for route in [
-            "",
-            "blog/",
-            "projects/",
-            "projects/hnefatafl/",
-            "projects/dumb-gull/",
-            "projects/composable-engineering/",
-            "projects/pellinore/",
-            "about/",
-        ]:
+        titles = {"": "Calen Irwin", "blog/": "Cale's Blog", "projects/": "Cale's Projects", "about/": "About Cale"}
+        for route in [*titles, *(f"projects/{slug}/" for slug in PROJECTS)]:
             page.goto(BASE + "/" + route)
-            page.locator("#arrival").wait_for(state="hidden")
+            # Interior loads delay revealing the signature, so a hidden SVG
+            # alone does not guarantee that the page is ready for a screenshot.
+            page.locator("html.interactive:not([data-signing]) #arrival[hidden]").wait_for(state="attached")
             page.evaluate("document.fonts.ready")
             page.wait_for_timeout(300)
+            if route in titles:
+                assert page.title() == titles[route]
+            assert not page.locator('a[href*="/library/"], a[href="#library"]').count()
             if route == "":
-                weather = page.locator("#weather")
-                weather.wait_for()
-                assert weather.inner_text() == "-12°C"
-                assert "Toronto · Snow" in weather.get_attribute("aria-label")
-                assert page.locator("#clock").evaluate("""clock => {
-                    const time = new Intl.DateTimeFormat('en-US', {
-                        timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit'
-                    }).format(new Date(clock.dateTime));
-                    return time.replaceAll('\\u202f', ' ') === clock.textContent;
-                }""")
-                assert page.locator(".outlets a svg").count() == 4
-                assert page.locator(".outlets a").evaluate_all("""links => links.every(a =>
-                    a.ariaLabel && !a.innerText.trim() && a.offsetWidth >= 44 && a.offsetHeight >= 44
-                )""")
-                assert page.locator(".location").evaluate("""el => el.getBoundingClientRect().right <
-                    document.querySelector('.outlets').getBoundingClientRect().left""")
+                home_links = check_footer(page)
+            elif route == "about/":
+                assert check_icon_links(page.locator(".bio-opening")) == home_links
+                assert page.locator(".bio-portrait img").evaluate("img => !!img.alt && img.naturalWidth > 0")
+                assert page.locator("#greeting").evaluate("e => ['left', 'start'].includes(getComputedStyle(e).textAlign)")
+                columns = page.locator(".bio-row .bio-copy").evaluate_all("els => els.map(el => el.getBoundingClientRect().x)")
+                assert len(columns) >= 2
+                if w > 820:
+                    assert all((x > y) == (i % 2 == 0) for i, (x, y) in enumerate(zip(columns, columns[1:])))
+                else:
+                    assert max(columns) - min(columns) < 1
+            elif route.startswith("projects/"):
+                slug = route.split("/")[1] or "glatisant"
+                page.locator(f'.carousel.enhanced .front[data-project="{slug}"]').wait_for()
             assert page.evaluate(
                 "document.documentElement.scrollWidth <= innerWidth"
             ), (w, route, "overflow")
@@ -202,38 +293,7 @@ with sync_playwright() as p:
                 ),
                 full_page=True,
             )
-        # Covers and their details are keyboard accessible.
-        page.goto(BASE + "/projects/")
-        assert page.locator(".volume").count() == 4
-        link = page.get_by_role("link", name="Pellinore", exact=True)
-        link.focus()
-        page.keyboard.press("Enter")
-        page.wait_for_url("**/#projects/pellinore")
-        page.get_by_role("heading", name="Pellinore").wait_for()
-        assert page.locator(".project-status").inner_text() == "Coming soon"
-        page.get_by_role("link", name="All projects").click()
-        page.locator('.front[href="/projects/pellinore/"]').wait_for()
-        page.get_by_role("button", name="Next project").click()
-        page.locator('.front[href="/projects/dumb-gull/"]').wait_for()
-        assert page.locator(".project-status").inner_text() == "Coming soon"
-        page.get_by_role("button", name="Next project").click()
-        page.locator('.front[href="/projects/composable-engineering/"]').wait_for()
-        assert page.locator(".carousel .volume:visible").count() == 3
-        assert page.get_by_role("link", name="Open project").get_attribute("href") == "https://composable.engineering/"
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        page.wait_for_timeout(700)
-        page.screenshot(path=str(OUT / f"composable-{w}.png"), full_page=True)
-        page.get_by_role("button", name="Toffle").click()
-        page.locator('.front[href="/projects/hnefatafl/"]').wait_for()
-        assert page.get_by_role("link", name="Play prototype").get_attribute("href") == "https://calenirwin.com/toffle/"
-        assert page.locator(".project-summary").evaluate(
-            "(e) => ['left', 'start'].includes(getComputedStyle(e).textAlign)"
-        )
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        page.wait_for_timeout(700)
-        page.screenshot(path=str(OUT / f"carousel-{w}.png"), full_page=True)
-        page.goto(BASE + "/projects/hnefatafl/")
-        assert page.locator('a[href="https://calenirwin.com/toffle/"]').count() == 1
+        check_projects(page, w)
         page.goto(BASE + "/")
         assert page.locator("audio, #sound").count() == 0
         # The portrait returns after Jasper's animation, including for keyboard users.
@@ -274,15 +334,12 @@ with sync_playwright() as p:
                     origin = "0% 100%" if not oxford and scene == "work" else "0% 0%"
                     check_art(page.locator(f".cast .{scene}"), "nav/" + sheet, origin)
                 page.goto(BASE + "/#about")
-                meadow = page.locator("#bio .meadow")
-                check_art(meadow.locator(".jasper-dog"), "jasper-poses", "0% 0%")
-                assert "Jasper" in meadow.get_attribute("aria-label")
-                assert not page.locator("#bio .rail, #bio .station").count()
-                assert not meadow.evaluate("e => e.getAnimations({subtree:true}).length")
-                meadow.screenshot(path=str(OUT / f"jasper-{theme}.png"))
-                page.goto(BASE + "/#library")
-                check_art(page.locator(".chair"), "nook-" + theme)
-                page.locator(".chair").screenshot(path=str(OUT / f"reading-{theme}.png"))
+                scenes = page.locator(".bio-row .jasper-scene")
+                scenes.first.locator(".jasper-play").wait_for()
+                assert scenes.count() == page.locator(".bio-row").count()
+                assert scenes.locator(".jasper-play:disabled:visible").count() == scenes.count()
+                assert not scenes.evaluate_all("els => els.some(el => el.getAnimations({subtree:true}).length)")
+                scenes.first.screenshot(path=str(OUT / f"jasper-{theme}.png"))
                 page.goto(BASE + "/#home")
                 page.locator("#pet").wait_for()
         # Home enhances three real links and keeps the name still with reduced motion.
@@ -297,6 +354,7 @@ with sync_playwright() as p:
         if w >= 768:
             icons = page.locator(".cast a")
             icons.first.hover()
+            assert page.locator(".navlabel").evaluate_all("els => els.every(el => getComputedStyle(el).opacity === '0')")
             sprite = page.locator(".projection .still").element_handle()
             for i in range(1, icons.count()):
                 prev = icons.nth(i - 1).bounding_box()
@@ -312,13 +370,22 @@ with sync_playwright() as p:
             page.locator(".projection .still").wait_for(state="detached")
         page.goto(BASE + "/blog/")
         assert page.locator(".site-header .site-nav a").count() == 3
-        # Handwritten labels sit above and to the left without clipping the top edge.
+        # Hovering another illustration must leave the current label in place.
+        active = page.locator('.cast a[aria-current="page"]')
+        assert active.get_attribute("aria-label") == "Writing"
+        assert active.evaluate("el => getComputedStyle(el, '::after').content === 'none'")
         for icon in page.locator(".cast a").all():
             icon.hover()
-            label = icon.locator("svg.navlabel")
-            page.wait_for_function("el => getComputedStyle(el).opacity === '1'", arg=label.element_handle())
-            box, tag = icon.bounding_box(), label.bounding_box()
-            assert 0 <= tag["x"] < box["x"] and 0 <= tag["y"] < box["y"], (w, tag)
+            assert page.locator(".cast .navlabel").evaluate_all(
+                "els => els.map(el => getComputedStyle(el).opacity)"
+            ) == ["0", "0", "1"]
+        box, tag = active.bounding_box(), active.locator("svg.navlabel").bounding_box()
+        # The lettering sits in front of the top of the artwork, even when it lifts.
+        assert 0 <= tag["y"] < box["y"]
+        overlap = (tag["y"] + tag["height"] - box["y"]) / box["height"]
+        assert 0.32 <= overlap <= 0.6, (w, tag, box)
+        assert tag["x"] < box["x"] + box["width"] < tag["x"] + tag["width"]
+        assert active.locator("svg.navlabel").evaluate("el => Number(getComputedStyle(el).zIndex) > 0")
         # A legacy CV link opens the full printable document.
         page.goto(BASE + "/#cv")
         page.wait_for_url("**/cv/")
@@ -349,27 +416,26 @@ with sync_playwright() as p:
         page.close()
     page = b.new_page(java_script_enabled=False)
     page.goto(BASE + "/projects/")
-    page.locator('.volume[href="/projects/composable-engineering/"]').click()
-    assert page.get_by_role("heading", name="Composable Engineering").is_visible()
-    assert page.get_by_role("link", name="Open project").get_attribute("href") == "https://composable.engineering/"
-    page.goto(BASE + "/projects/")
-    page.locator('.volume[href="/projects/hnefatafl/"]').click()
-    assert page.locator('a[href="https://calenirwin.com/toffle/"]').count() == 1
+    assert page.locator(".carousel .project-tile").count() == len(PROJECTS)
+    for slug, (name, url) in PROJECTS.items():
+        link = page.locator(f'.project-tile[data-project="{slug}"]')
+        assert link.is_visible() and link.get_attribute("href") == url
+        assert link.get_attribute("target") == "_blank"
+        assert page.get_by_role("heading", name=name, exact=True).is_visible()
     page.goto(BASE + "/")
     assert page.locator(".big-footer-name").is_visible()
     check_art(page.locator("#pet .pair"), "christmas")
     assert page.get_by_role("link", name="About").get_attribute("href") == "/about/"
     page.get_by_role("link", name="About").click()
     assert "my fluffy boy Jasper" in page.locator(".jasper-spotlight").inner_text()
-    assert "Last Month in AI" in page.locator(".bio-copy").inner_text()
-    assert page.locator(".meadow .jasper-dog").is_visible()
-    assert page.locator(".pet-jasper").is_hidden()
+    assert "Last Month in AI" in page.locator("#bio").inner_text()
+    assert page.locator(".jasper-poster:visible").count() == page.locator(".bio-row").count() > 0
+    assert not page.locator(".jasper-play:visible").count()
     assert page.get_by_role("link", name="View résumé (PDF)").is_visible()
-    page.get_by_role("link", name="Books & music").click()
-    assert page.get_by_role("link", name="Seba Jun on Spotify").is_visible()
+    assert not page.get_by_role("link", name="Books & music").count()
     page.goto(BASE + "/cv/")
     assert page.locator("#cv h2", has_text="Experience").is_visible()
-    report.append({"noJavaScript": "project covers, destination links and the home footer passed"})
+    report.append({"noJavaScript": "project previews, destination links and the home footer passed"})
     b.close()
 (OUT / "portfolio-qa.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report, indent=2))

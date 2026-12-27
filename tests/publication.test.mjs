@@ -68,8 +68,10 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     const routes = [...home.matchAll(/href="(\/[^"]+\/)" data-route="[^"]+" aria-label="[^"]+" data-scene=/g)];
     assert.deepEqual(routes.map(m => m[1]), ['/about/', '/projects/', '/blog/']);
     for (const [, route] of routes) assert.ok(existsSync(join('dist', route, 'index.html')), route);
-    const scenes = JSON.parse(home.match(/id="scene-copy">([^<]+)<\/script>/)[1]);
-    assert.ok(scenes.projects.every(p => p.published === true));
+    assert.match(home, /<title>Calen Irwin<\/title>/);
+    assert.match(read('dist/about/index.html'), /<title>About Cale<\/title>/);
+    assert.match(read('dist/projects/index.html'), /<title>Cale(?:'|&#39;)s Projects<\/title>/);
+    assert.match(read('dist/blog/index.html'), /<title>Cale(?:'|&#39;)s Blog<\/title>/);
     const { imports } = JSON.parse(home.match(/type="importmap">([^<]+)<\/script>/)[1]);
     assert.ok(home.includes('src="' + imports['/portfolio/main.js'] + '"'));
     for (const file of readdirSync('dist/portfolio').filter(f => /\.(css|js)$/.test(f))) {
@@ -86,9 +88,9 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     for (const html of [home, about]) {
       assert.equal((html.match(/<svg class="navlabel"/g) ?? []).length, 3);
       assert.doesNotMatch(html, /data-tab=|id="story"|map-switch|reading-star|reading-progress|ink-stroke|Page progress/);
-      assert.match(html, /href="\/library\/" data-route="library"/);
+      assert.doesNotMatch(html, /href="\/library\/|data-route="library"|library\.js/);
     }
-    assert.ok(!('stops' in scenes));
+    assert.ok(!existsSync('dist/library'));
     assert.ok(!existsSync('dist/portfolio/atlas.js'));
     assert.ok(!existsSync('dist/portfolio/vendor/geo.js'));
     const profile = about.split('id="bio"')[1].split('</section>')[0];
@@ -103,17 +105,17 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.match(profile, /href="\/files\/calen-irwin-cv.pdf" aria-label="View résumé/);
     assert.ok(existsSync('dist/files/calen-irwin-cv.pdf'));
     assert.match(read('dist/cv/index.html'), /id="experience"/);
-    assert.match(profile, /class="jasper-scene".*class="dandelions"/s);
-    assert.ok(home.includes(profile), 'Both About routes must render the same letter and meadow');
-    assert.doesNotMatch(about, /fetch-field|night-train|Throw the ball/);
-    assert.match(read('dist/library/index.html'), /Seba Jun on Spotify/);
+    assert.match(profile, /class="bio-portrait".*src="\/uploads\/cale.webp"/s);
+    assert.deepEqual([...profile.matchAll(/class="jasper-scene" data-action="(.*?)"/g)].map(m => m[1]),
+      ['sniff', 'chase', 'pounce', 'sleep']);
+    assert.ok(home.includes(profile), 'Both About routes must render the same letter and illustrations');
     const settings = JSON.parse(read('content/settings.json'));
     for (const url of [settings.linkedin, 'mailto:' + settings.email, settings.calendar]) {
       assert.ok(profile.includes('href="' + url + '"'), url);
     }
     const footer = home.split('<footer class="signature">')[1].split('</footer>')[0];
     assert.match(footer, /aria-label="CN Tower".*id="weather".*id="clock"/s);
-    for (const url of [settings.github, settings.linkedin, 'mailto:' + settings.email, settings.calendar]) {
+    for (const url of [settings.github, settings.linkedin, 'mailto:' + settings.email, settings.calendar, '/files/calen-irwin-cv.pdf']) {
       assert.ok(footer.includes('href="' + url + '"'), url);
     }
     for (const match of read('dist/portfolio/bundle.css').matchAll(/url\((art\/light\/[^)]+)\)/g)) {
@@ -159,20 +161,20 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
   assert.match(read('dist/robots.txt'), /Sitemap: https:\/\/calenirwin.com\/sitemap-index.xml/);
   assert.ok(!existsSync('dist/breadcrumbs'));
   assert.ok(!existsSync('dist/bulletin/index.html'));
-  assert.ok(!locations.some(url => /\/(breadcrumbs|bulletin)\//.test(url)));
-  const covers = JSON.parse(read('content/portfolio.json')).projects;
-  const shelf = read('dist/projects/index.html');
-  for (const book of covers.filter(b => b.id !== 'hnef')) {
-    assert.equal(shelf.includes('data-project="' + book.id + '"'), book.published === true);
+  assert.ok(!locations.some(url => /\/(breadcrumbs|bulletin|library)\//.test(url)));
+  const gallery = read('dist/projects/index.html');
+  const expected = ['glatisant', 'composable-engineering', 'dumb-gull'];
+  for (const html of [gallery, read('dist/index.html')]) {
+    assert.deepEqual([...html.matchAll(/data-project="(.*?)"/g)].map(m => m[1]), expected);
+    assert.doesNotMatch(html, /carousel-controls|Open project|class="volume"|class="bookart"/);
+    for (const id of expected) {
+      const { title, demo, description, published } = frontmatter(`content/projects/${id}.md`);
+      assert.ok(published && html.includes(`href="${demo}" target="_blank" rel="noopener noreferrer"`));
+      assert.ok(html.includes(title) && html.includes(description));
+      assert.ok(existsSync(`dist/projects/${id}/index.html`));
+    }
   }
-  for (const book of covers.filter(b => b.published === true && !b.project)) {
-    const route = `/projects/${book.id}/`;
-    const detail = read(`dist${route}index.html`);
-    assert.ok(locations.includes(`https://calenirwin.com${route}`), route);
-    assert.ok(shelf.includes(`href="${route}"`), route);
-    assert.ok(detail.includes(`href="https://calenirwin.com${route}"`), route);
-    assert.ok(detail.includes(book.name), route);
-  }
+  assert.ok(!existsSync('dist/projects/hnefatafl') && !existsSync('dist/projects/pellinore'));
   const blog = read('dist/blog/index.html');
   assert.ok(blog.includes('writing-desk'));
   // Only Cale's own writing is published; the two constructed notes are gone.
@@ -186,7 +188,7 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
   }
   for (const f of files('dist').filter(f => f.endsWith('.html'))) {
     const html = readFileSync(f, 'utf8');
-    assert.ok(!/href="\/(breadcrumbs|bulletin)\//.test(html), 'No links to retired projects');
+    assert.ok(!/href="\/(breadcrumbs|bulletin|library)\//.test(html), 'No links to retired projects');
     assert.match(html, /class="skip-link" href="#main"/);
     assert.match(html, /<main id="main" tabindex="-1">/);
     assert.doesNotMatch(html, /Published fixture|MDX fixture|Research data scientist|The Unreasonable Effectiveness/);

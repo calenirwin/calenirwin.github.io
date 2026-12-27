@@ -1,51 +1,165 @@
 <div class="location" role="group" aria-label="Toronto, Ontario">
-  <svg class="tower" viewBox="0 0 24 48" width="24" height="48" role="img" aria-label="CN Tower"
-    fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-    <title>Toronto, Ontario</title>
-    <path d="M12 1v10m-1.1 1.5-.5 4.5m2.7-4.5.5 4.5M9.8 12h4.4"/>
-    <path d="M5 19q7-4 14 0l-1 3-4 2H10l-4-2zM5.5 20.5h13"/>
-    <path d="M10.5 24Q10 40 7 46m6.5-22Q14 40 17 46M4 46h16"/>
-    <path d="M12 34v12" stroke-width="1.3"/>
+  <svg class="tower" viewBox="0 0 130 100" width="78" height="60" role="img" aria-label="CN Tower">
+    <title>Toronto waterfront with the CN Tower and Rogers Centre</title>
+    <defs>
+      <radialGradient id="sunlight" cx=".33" cy=".25" r=".8">
+        <stop stop-color="#fffbd5"/><stop offset=".62" stop-color="#ffcf54"/><stop offset="1" stop-color="#f68424"/>
+      </radialGradient>
+      <linearGradient id="vapour" x2=".15" y2="1">
+        <stop stop-color="#fffde9"/><stop offset=".5" stop-color="#dbe6f7"/><stop offset="1" stop-color="#7897be"/>
+      </linearGradient>
+      <path id="cumulus" fill="url(#vapour)" d="M10 23C-2 23-3 9 8 9C10-2 28-4 31 7Q41 4 44 12C54 12 53 23 44 23Z"/>
+    </defs>
+    <g class="sun">
+      <circle cx="30" cy="26" r="13" fill="url(#sunlight)"/>
+      <path class="beams" d="M30 5v4m0 34v4M9 26h4m34 0h4M15 11l3 3m24 24 3 3M15 41l3-3m24-24 3-3"
+        stroke="#ffe593" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g class="moon">
+      <path fill="#fff3ca" d="M33 10a15 15 0 1 0 11 22A16 16 0 0 1 33 10"/>
+      <path class="stars" fill="#fff3ca" d="m10 12 1 4 4 1-4 1-1 4-1-4-4-1 4-1zM97 9l2 6 6 2-6 2-2 6-2-6-6-2 6-2zm-15 18 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+    </g>
+    <g class="clouds">
+      <use href="#cumulus" x="19" y="14" class="far-cloud"/>
+      <path class="bolt" fill="#ffda66" d="M36 31 25 47h9l-5 13 17-18h-9l8-11z"/>
+    </g>
+    <image href="/portfolio/art/toronto.webp" width="130" height="100"/>
+    <g transform="translate(79 22) scale(.85)">
+      <use href="#cumulus" class="near-cloud"/>
+    </g>
+    <g class="mist" stroke="#e4ebf5" stroke-linecap="round" opacity=".8" stroke-width="5">
+      <path d="M22 46h52m9 0h19M38 70h68"/>
+      <path d="M28 58h12m10 0h62" opacity=".8"/>
+    </g>
+    <g class="precipitation">
+      {[14, 31, 47, 59, 76, 98, 116, 22, 41, 71, 87, 108].map((x, i) =>
+        <g class="drop" style={`animation-delay:-${(i * 17 % 23) / 10}s`}>
+          <circle cx={x} cy={38 + (i * 23 % 30)} r={i % 3 ? 2.3 : 1.7} fill="#fff"/>
+          <path d={`M${x} ${35 + (i * 23 % 30)}l-3 9`} stroke="#a8dcff" stroke-width="2.8" stroke-linecap="round"/>
+        </g>
+      )}
+    </g>
   </svg>
   <div class="local-info">
-    <a id="weather" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden>
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path /></svg>
-      <span></span>
-    </a>
+    <a id="weather" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" hidden></a>
     <time id="clock" title="Toronto time"></time>
   </div>
 </div>
+
+<style>
+  .location {
+    display: flex;
+    position: relative;
+    align-items: center;
+    gap: clamp(6px, .8vw, 14px);
+    white-space: nowrap;
+  }
+  .tower {
+    width: auto;
+    height: min(70px, var(--foot) - 11px);
+    flex: none;
+  }
+  .local-info {
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    font: 400 clamp(.8rem, 1.04vw, 1rem)/1.2 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  #weather:hover { color: var(--deep); }
+  #weather::after { content: ''; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); transform: translateY(-50%); }
+  .location time { color: var(--muted); }
+  @media (max-width: 540px) {
+    .tower { height: min(12vw, var(--foot) - 10px); }
+    .local-info { font-size: .75rem; }
+  }
+  @media (max-width: 360px) {
+    .location { gap: 4px; }
+    .tower { height: 10vw; }
+    .local-info { font-size: .68rem; }
+  }
+
+  /* Only the layers for the observed conditions are visible. If the service is
+     unreachable, the waterfront stays in place without suggesting a forecast. */
+  .sun, .moon, .clouds, .near-cloud, .bolt, .mist, .precipitation { display: none; }
+  :is([data-sky="clear"], [data-sky="partly"])[data-light="day"] .sun,
+  :is([data-sky="clear"], [data-sky="partly"])[data-light="night"] .moon,
+  :is([data-sky="cloudy"], [data-sky="rain"], [data-sky="storm"], [data-sky="snow"]) .clouds,
+  [data-sky]:not([data-sky="clear"], [data-sky="fog"]) .near-cloud,
+  [data-sky="fog"] .mist,
+  [data-sky="storm"] .bolt,
+  :is([data-sky="rain"], [data-sky="storm"], [data-sky="snow"]) .precipitation { display: inline; }
+  [data-sky="snow"] .drop path, :not([data-sky="snow"]).tower .drop circle { display: none; }
+  .sun, .moon { filter: drop-shadow(0 0 5px #ffcb6380); }
+  .mist { filter: blur(1.8px); }
+  :is([data-sky="rain"], [data-sky="storm"]) :is(.near-cloud, .far-cloud) { filter: brightness(.8); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :is([data-sky="clear"], [data-sky="partly"])[data-light="day"] .beams {
+      transform-origin: 30px 26px;
+      animation: sunlight 20s linear infinite;
+    }
+    :is([data-sky="clear"], [data-sky="partly"])[data-light="night"] .stars {
+      animation: shimmer 2.6s ease-in-out infinite alternate;
+    }
+    :is([data-sky="cloudy"], [data-sky="rain"], [data-sky="storm"], [data-sky="snow"]) .far-cloud {
+      animation: drift 7s ease-in-out infinite alternate;
+    }
+    .near-cloud { animation: drift 5s -2s ease-in-out infinite alternate-reverse; }
+    [data-sky="fog"] .mist path { animation: drift 6s ease-in-out infinite alternate; }
+    .mist path + path { animation-direction: alternate-reverse; }
+    .bolt { animation: lightning 5s linear infinite; }
+    :is([data-sky="rain"], [data-sky="storm"]) .drop { animation: shower .84s linear infinite; }
+    [data-sky="snow"] .drop { animation: flurry 2.4s linear infinite; }
+  }
+  @keyframes sunlight { to { transform: rotate(1turn); } }
+  @keyframes shimmer { to { opacity: .2; } }
+  @keyframes drift {
+    from { transform: translate(-12px, 2px); }
+    to { transform: translate(7px, -3px); }
+  }
+  @keyframes lightning { 0%, 72%, 85%, 100% { opacity: .55; } 76%, 80% { opacity: 1; } }
+  @keyframes shower {
+    0% { transform: translate(6px, -20px); opacity: 0; }
+    15%, 55% { opacity: .95; }
+    100% { transform: translate(-10px, 30px); opacity: 0; }
+  }
+  @keyframes flurry {
+    0% { transform: translate(5px, -28px); opacity: 0; }
+    18%, 62% { opacity: 1; }
+    50% { transform: translate(-4px, 1px); }
+    100% { transform: translate(3px, 30px); opacity: 0; }
+  }
+</style>
 
 <script>
   const home = document.querySelector<HTMLElement>('#home')!;
   const clock = document.querySelector<HTMLTimeElement>('#clock')!;
   const weather = document.querySelector<HTMLAnchorElement>('#weather')!;
+  const skyline = document.querySelector<SVGSVGElement>('.tower')!;
   const time = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit', hour12: true,
   });
 
-  // WMO weather codes from Open-Meteo. All artwork is local to the footer.
-  const cloud = 'M6.5 18a4.5 4.5 0 0 1-1-8.9A6 6 0 0 1 17 10h1a4 4 0 1 1 0 8Z';
-  const showers = 'M4 15a6.5 6.5 0 1 1 11.8-6.9H18a4 4 0 0 1 2 7.5';
+  const compact = matchMedia('(max-width: 350px)');
+  const shortTime = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+
+  // WMO weather codes from Open-Meteo.
   function conditions(code: number, day: boolean) {
-    if (code === 0 || code === 1) return day
-      ? ['Sunny', 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5']
-      : ['Clear', 'M21 14A9.5 9.5 0 0 1 10 3a9 9 0 1 0 11 11Z'];
-    if (code === 2) return ['Partly cloudy', cloud + (day
-      ? 'M16.5 8a3 3 0 0 1 5 2M19 2v1m-4 .5.7.7M23 4l-.7.7'
-      : 'M14.5 6A5 5 0 0 1 19 2a5 5 0 0 0 3 7l-1 1.5')];
-    if (code === 3) return ['Overcast', cloud];
-    if (code === 45 || code === 48) return ['Fog', 'M3 6h12m4 0h2M5 10h16M3 14h8m4 0h5M6 18h12'];
-    if (code >= 95) return ['Thunderstorm', showers + 'M13 12l-4 5h5l-4 5'];
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86)
-      return ['Snow', 'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M17 19l-1-4 4-1M4 14l4 1-1 4M17 5l-1 4 4 1'];
+    if (code === 0 || code === 1) return [day ? 'Sunny' : 'Clear', 'clear'];
+    if (code === 2) return ['Partly cloudy', 'partly'];
+    if (code === 3) return ['Overcast', 'cloudy'];
+    if (code === 45 || code === 48) return ['Fog', 'fog'];
+    if (code >= 95) return ['Thunderstorm', 'storm'];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['Snow', 'snow'];
     if (code >= 51 && code <= 82) {
       const rain = code < 60 ? 'Drizzle' : 'Rain';
       const freezing = [56, 57, 66, 67].includes(code);
-      return [freezing ? 'Freezing ' + rain.toLowerCase() : rain, showers + 'M9 14l-2 5m6-4-2 6m6-7-2 5'];
+      return [freezing ? 'Freezing ' + rain.toLowerCase() : rain, 'rain'];
     }
-    return ['Current weather', cloud];
+    return ['Current weather', ''];
   }
 
   // Use downtown Toronto for everyone. No visitor location or API key is needed.
@@ -62,15 +176,19 @@
       if (!Number.isFinite(current?.temperature_2m) || !Number.isInteger(current.weather_code)) {
         throw new Error('Incomplete weather data');
       }
-      const [description, path] = conditions(current.weather_code, current.is_day === 1);
+      const [description, sky] = conditions(current.weather_code, current.is_day === 1);
       const temperature = Math.round(current.temperature_2m) + '°C';
-      weather.querySelector('path')!.setAttribute('d', path);
-      weather.querySelector('span')!.textContent = temperature;
+      if (sky) skyline.dataset.sky = sky;
+      else delete skyline.dataset.sky;
+      skyline.dataset.light = current.is_day === 1 ? 'day' : 'night';
+      weather.textContent = temperature;
       weather.title = `Toronto · ${description}, ${temperature} · Weather by Open-Meteo`;
       weather.setAttribute('aria-label', weather.title);
       weather.hidden = false;
     } catch {
       weather.hidden = true;
+      delete skyline.dataset.sky;
+      delete skyline.dataset.light;
       nextUpdate = Date.now() + 5 * 60_000;
     }
   }
@@ -80,10 +198,11 @@
     if (document.hidden || home.hidden || document.documentElement.dataset.opening) return;
     const now = new Date();
     clock.dateTime = now.toISOString();
-    clock.textContent = time.format(now).replace(/\./g, '').replace(/\s/g, ' ').toUpperCase();
+    clock.textContent = (compact.matches ? shortTime : time).format(now).replace(/\./g, '').replace(/\s/g, ' ').toUpperCase();
     if (Date.now() >= nextUpdate) void updateWeather();
     timer = window.setTimeout(refresh, 60_000 - now.getTime() % 60_000);
   }
+  compact.addEventListener('change', refresh);
   refresh();
   window.addEventListener('portfolio:route-ready', refresh);
   window.addEventListener('pageshow', refresh);

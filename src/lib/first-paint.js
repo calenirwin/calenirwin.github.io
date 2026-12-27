@@ -22,8 +22,9 @@
 window.portfolioArt = (() => {
   const root = document.documentElement;
   const phone = matchMedia('(max-width: 760px)');
-  const small = /^(sculpt|christmas|dusk|atlas|work|writing|jasper-poses|nook-\w+|nav\/\w+|\w+(?:land|0|1))$/;
+  const small = /^(sculpt|christmas|dusk|atlas|work|writing|nav\/\w+|\w+(?:land|0|1))$/;
   function url(key) {
+    if (key === 'headshot') return root.dataset.headshot;
     if (key === 'styles/scenery' || key === 'styles/portraits') return '/portfolio/art/' + key + '.webp?v=4x4';
     if (key === 'christmasland' && matchMedia('(max-aspect-ratio: 4/5)').matches)
       return '/portfolio/art/christmas-portrait.webp';
@@ -38,21 +39,16 @@ window.portfolioArt = (() => {
       return art.startsWith('chibi-') ? 'styles/' + art + '/writing' : dusk ? 'writing' : skin + '1';
     }
     if (section === 'projects') {
-      if (sub === 'hnef' || sub === 'hnefatafl') return 'light/token';
-      return !sub || sub === 'dumb-gull' ? 'light/gull' : null;
+      return 'projects/' + (['dumb-gull', 'composable-engineering'].includes(sub) ? sub : 'glatisant');
     }
-    if (section === 'library') return 'nook-' + skin;
-    if (section === 'about' && !['cv', 'resume'].includes(sub)) {
-      return 'jasper-poses';
-    }
+    if (section === 'about' && !['cv', 'resume'].includes(sub)) return root.dataset.headshot ? 'headshot' : null;
     return null;
   }
   const home = root.dataset.page === 'home';
   const [hash, part] = location.hash.slice(1).split('/');
-  const direct = home && ['about', 'cv', 'library', 'writing', 'projects'].includes(hash);
-  let section = direct ? hash : root.dataset.page;
+  const direct = home && ['about', 'cv', 'writing', 'projects'].includes(hash);
+  const section = direct ? hash : root.dataset.page;
   const sub = direct ? part : home ? '' : location.pathname.split('/')[2] || hash;
-  if (section === 'about' && sub === 'interests') section = 'library';
   if (direct) {
     root.dataset.opening = section;
     // Restore the standalone homepage even if the router fails to load.
@@ -60,12 +56,11 @@ window.portfolioArt = (() => {
   }
   // Only a known interior destination pays for the additional modules.
   // Use the versioned map so each parallel request is reused by import().
-  if (direct || section === 'about' || section === 'library') {
+  if (direct || section === 'about') {
     const { imports } = JSON.parse(document.querySelector('script[type="importmap"]').textContent);
-    const dependencies = direct ? ['pages', 'content'] : section === 'library' ? ['content'] : [];
+    const dependencies = direct ? ['pages'] : [];
     if (section === 'about') dependencies.push('jasper', 'age');
     if (section === 'writing') dependencies.push('writing');
-    if (section === 'library') dependencies.push('library');
     for (const file of dependencies) {
       const link = document.createElement('link');
       link.rel = 'modulepreload';

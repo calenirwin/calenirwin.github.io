@@ -1,0 +1,34 @@
+---
+import type { Project } from '../lib/content';
+import ProjectPreview from './ProjectPreview.astro';
+interface Props { projects: Project[]; selected?: string; }
+const { projects, selected } = Astro.props;
+const first = Math.max(0, projects.findIndex(project => project.id === selected));
+const ordered = projects.slice(first).concat(projects.slice(0, first));
+---
+<section class="carousel" aria-label="Projects">
+  <h1 class="visually-hidden">Projects</h1>
+  <div class="track">
+    {ordered.map(({ id, demo, name, body }) => (
+      <figure>
+        <a class="project-tile" data-project={id} href={demo} target="_blank" rel="noopener noreferrer"
+          aria-label={name + ' (opens in a new tab)'} draggable="false">
+          <span class="project-preview" aria-hidden="true">
+            <span class="window-bar">
+              <span class="window-lights"></span>
+              {new URL(demo).hostname}
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 16 16 4M5 4h11v11" />
+              </svg>
+            </span>
+            <ProjectPreview id={id} />
+          </span>
+        </a>
+        <figcaption class="carousel-caption">
+          <h2>{name}</h2>
+          <p>{body}</p>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
