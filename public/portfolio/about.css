@@ -3,39 +3,68 @@
 [data-opening] #home { visibility: hidden; }
 
 #bio {
-  display: grid;
-  grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
-  grid-template-rows: auto 1fr;
-  column-gap: clamp(2rem, 5vw, 5rem);
-  width: min(90%, 77rem);
+  width: min(86%, 72rem);
   margin: 0 auto;
-  padding-bottom: max(4rem, 12svh);
+  padding-block: clamp(1.65rem, 4svh, 4rem) max(5rem, 12svh);
+  text-align: left;
 }
-.bio-opening, .bio-copy { grid-column: 2; }
-.bio-opening { padding-block: clamp(1.75rem, 6svh, 5.5rem) 1.7rem; }
+.bio-opening, .bio-row {
+  display: grid;
+  align-items: center;
+  column-gap: 5%;
+  grid-template-columns: minmax(0, 57fr) minmax(0, 38fr);
+}
+.bio-opening { grid-template-columns: minmax(0, 55fr) minmax(0, 40fr); }
+.bio-row {
+  position: relative;
+  margin-top: clamp(3.75rem, 6vw, 6rem);
+}
+.bio-row:nth-child(even) { grid-template-columns: minmax(0, 38fr) minmax(0, 57fr); }
+.bio-row:nth-child(even) .bio-copy { grid-column: 2; grid-row: 1; }
+.bio-portrait {
+  position: relative;
+  width: min(100%, 25rem);
+  justify-self: center;
+  isolation: isolate;
+}
+.bio-portrait::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 15%, transparent), transparent);
+}
+.bio-portrait img { width: 100%; height: auto; }
+.bio-portrait.arriving img { opacity: 0; }
 #inside #greeting {
-  font: 400 clamp(2.9rem, 4.75vw, 4.55rem)/1.04 var(--title-face);
+  font: 400 clamp(2.9rem, 5.3vw, 4.68rem)/1.04 var(--title-face);
   letter-spacing: -.03em;
   color: var(--title-colour);
 }
 #greeting em { display: block; color: var(--gold); white-space: nowrap; }
 #inside .bio-intro {
-  margin-top: 1.05em;
+  margin-top: 1em;
+  max-width: 42ch;
   color: var(--ink);
-  font-size: clamp(1.27rem, 1.76vw, 1.6rem);
-  line-height: 1.4;
-  letter-spacing: -.02em;
+  font-size: clamp(1.25rem, 1.74vw, 1.55rem);
+  line-height: 1.42;
+  letter-spacing: -.021em;
   text-wrap: pretty;
 }
+.bio-opening .outlets {
+  margin-top: 1.2rem;
+  margin-left: calc(var(--symbol) * .46 - 22px);
+  gap: clamp(0px, 1vw, 12px);
+  color: var(--ivory);
+}
 #inside .bio-copy > p {
-  color: color-mix(in srgb, var(--ink) 48%, var(--muted));
-  font-size: clamp(1.065rem, 1.285vw, 1.18rem);
-  line-height: 1.68;
+  color: color-mix(in srgb, var(--ink) 60%, var(--muted));
+  font-size: clamp(1.065rem, 1.33vw, 1.2rem);
+  line-height: 1.63;
   letter-spacing: -.006em;
   overflow-wrap: anywhere;
 }
-.bio-copy > :is(p, hr, .jasper-chase) + p { margin-top: 1.15em; }
-.bio-copy > hr { border: 0; height: 1px; margin: 0; opacity: 0; }
+.bio-copy > * + p { margin-top: 1.1em; }
 .bio-copy p a {
   color: var(--deep);
   text-decoration: underline;
@@ -44,7 +73,7 @@
   text-underline-offset: .18em;
 }
 .bio-copy p a:is(:hover,:focus-visible) { text-decoration-color: currentColor; }
-.jasper-spotlight { margin-top: 2.25rem; }
+.jasper-spotlight { margin-top: 2rem; }
 #inside .jasper-spotlight p {
   font: italic 400 clamp(1.52rem, 2.2vw, 1.96rem)/1.28 var(--title-face);
   color: var(--ivory);
@@ -52,40 +81,18 @@
   letter-spacing: -.015em;
 }
 [data-birth] { white-space: nowrap; }
-.profile-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 1.75rem;
-  margin-top: 1.4rem;
-  font-size: 1rem;
-  font-weight: 520;
+/* Each frame is aligned at the paws, 466px down a 480px cell. */
+.jasper-scene {
+  position: relative;
+  width: min(100%, 23rem);
+  justify-self: center;
+  aspect-ratio: 4 / 3;
+  isolation: isolate;
 }
-.profile-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  min-width: 44px;
-  min-height: 44px;
-  color: var(--muted);
-  transition: color .18s;
-}
-.profile-links a:is(:hover,:focus-visible) { color: var(--gold); text-decoration: underline; text-underline-offset: .26em; }
-
-/* A single stage in the margin follows the letter. Each pose is registered
-   at the paws, 466px down a 480px cell. The meadow is 560 × 420 units. */
-.jasper-margin {
-  grid-column: 1;
-  grid-row: 1 / 3;
-  align-self: start;
-  position: sticky;
-  top: var(--bar);
-  height: calc(100svh - var(--bar) - 2rem);
-  display: grid;
-  place-items: center;
-}
-.jasper-scene { position: relative; width: min(100%, 84svh); aspect-ratio: 4/3; isolation: isolate; }
-.meadow, .dandelions, .thistledown, .pet-jasper { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jasper-poster { isolation: isolate; }
+.bio-row:nth-child(odd) .jasper-poster { transform: scaleX(-1); }
+.jasper-play { border-radius: 45%; }
+.jasper-poster, .dandelions, .thistledown, .jasper-play { position: absolute; inset: 0; width: 100%; height: 100%; }
 .meadow::before {
   content: "";
   position: absolute;
@@ -125,7 +132,7 @@
 .dandelions { overflow: visible; }
 .tall-puff { transform-origin: 458px 393px; }
 .low-puff { transform-origin: 418px 396px; }
-.meadow[data-scene="sleep"] .jasper-dog { background-position: 100% 100%; }
+[data-action="sleep"] .jasper-dog { background-position: 100% 100%; }
 .thistledown i, .jasper-seed {
   position: absolute;
   width: 5%;
@@ -139,62 +146,71 @@
 .thistledown i:nth-child(4) { left: 17%; top: 31%; rotate: -34deg; scale: .55; opacity: .66; }
 .thistledown i:nth-child(5) { left: 6%; top: 47%; rotate: 52deg; scale: .82; }
 .thistledown i:nth-child(6) { left: 9%; top: 15%; rotate: 24deg; scale: .35; opacity: .55; }
-.pet-jasper, .jasper-chase, .jasper-rest { display: none; }
-.interactive .pet-jasper { display: block; border-radius: 40%; }
-.arriving .meadow { visibility: hidden; }
-
-@media screen and (max-width: 900px), screen and (max-height: 510px) {
-  #bio {
-    display: block;
-    width: min(calc(100% - 3rem), 38rem);
-    padding-bottom: 3rem;
-  }
-  .bio-opening { text-align: center; padding-block: 1.5rem 0; }
-  #inside #greeting { font-size: clamp(1.98rem, 9.5vw, 3.55rem); }
-  #inside .bio-intro { font-size: clamp(1.16rem, 4.9vw, 1.36rem); text-wrap: balance; margin-top: .85em; }
-  .jasper-margin { position: static; height: auto; margin: 1.25rem auto 1.75rem; }
-  .jasper-scene { width: min(100%, 24rem); }
-  #inside .bio-copy > p { font-size: 1.055rem; line-height: 1.63; }
-  .jasper-chase {
-    position: relative;
-    display: block;
-    aspect-ratio: 560/262;
-    width: min(100%, 28rem);
-    margin: 1.6rem auto 1.8rem;
-    overflow: clip;
-  }
-  .jasper-chase::before {
-    content: "";
-    position: absolute;
-    left: 74%;
-    top: 24%;
-    width: 4.2%;
-    aspect-ratio: 4/5;
-    rotate: 25deg;
-    background: url(art/dandelion-seed.svg) center / contain no-repeat;
-  }
-  .jasper-chase .jasper-dog { width: 38%; bottom: 2%; left: 31%; background-position: 100% 50%; }
-  .jasper-chase .jasper-shadow { width: 40%; top: 91%; left: 30%; }
-  .jasper-spotlight { text-align: center; margin-top: 2rem; }
-  .jasper-rest { display: block; position: relative; width: min(57%, 12rem); aspect-ratio: 1.8; margin: 0 auto 1rem; }
-  .jasper-rest .jasper-dog { left: 0; width: 100%; bottom: 0; background-position: 100% 100%; }
-  .profile-links { justify-content: center; margin-top: 1rem; }
+[data-action="pounce"] .jasper-dog { background-position: 50% 0; }
+[data-action="chase"] { aspect-ratio: 560 / 360; }
+[data-action="chase"] .jasper-poster { overflow: clip; }
+[data-action="chase"] .jasper-dog { width: 53%; bottom: 2%; left: 23.5%; background-position: 100% 50%; }
+[data-action="chase"] .jasper-shadow { width: 54%; top: 91%; left: 23%; }
+[data-action="chase"]:not([data-playing]) .jasper-poster::before {
+  content: "";
+  position: absolute;
+  left: 74%;
+  top: 24%;
+  width: 4.2%;
+  aspect-ratio: 4/5;
+  rotate: 25deg;
+  background: url(art/dandelion-seed.svg) center / contain no-repeat;
 }
-@media screen and (max-width: 360px) {
-  #bio { width: calc(100% - 2.5rem); }
-  .profile-links { column-gap: 1rem; font-size: .9rem; }
+[data-action="sleep"] .jasper-poster { translate: 0 -15%; }
+[data-action="sleep"] .jasper-dog { left: 17.5%; }
+[data-action="sleep"] .jasper-shadow { left: 23%; }
+@media (max-width: 820px) {
+  #bio { width: min(calc(100% - 3rem), 38rem); padding-block: 2rem 4rem; }
+  .bio-opening, .bio-row, .bio-row:nth-child(even) { display: block; }
+  .bio-opening { position: relative; }
+  #inside #greeting { font-size: clamp(1.5rem, 6.95vw, 3.1rem); width: 71%; }
+  .bio-portrait { position: absolute; top: -.85rem; right: -2%; width: 30%; }
+  #inside .bio-intro { font-size: clamp(1.12rem, 4.8vw, 1.33rem); margin-top: max(1.7rem, 12%); }
+  .bio-opening .outlets { margin-top: .8rem; }
+  #inside .bio-copy > p { font-size: 1.055rem; line-height: 1.63; }
+  .bio-row { display: flex; flex-direction: column-reverse; margin-top: 1.2rem; }
+  .bio-row:nth-child(even) { display: flex; }
+  .jasper-scene { width: min(78vw, 20rem); margin-bottom: 2rem; }
+  .jasper-spotlight { margin-top: 1.5rem; }
 }
 @media screen {
   #inside .cv-head .print-name { display: block; font: 400 clamp(2.8rem,5vw,5rem)/1.06 var(--title-face); color: var(--ivory); }
   #inside .about-cv { padding-top: clamp(3rem, 6vw, 6rem); }
   .cv-head { top: var(--reading-top); }
 }
-.snapshots { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin: 3rem auto; }
+.snapshots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin: 3rem auto; }
 .snapshots figure { width: min(100%, 370px); }
 .snapshots img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: .35rem; }
 .snapshots figcaption { margin-top: .75rem; color: var(--muted); }
 @media print {
-  .profile-links, .jasper-margin, .jasper-chase, .jasper-rest { display: none !important; }
-  #bio { display: block; width: 100%; padding: 0; }
+  .bio-opening .outlets, .jasper-scene { display: none !important; }
+  #bio, .bio-row, .bio-opening { display: block; width: 100%; padding: 0; }
+  .bio-portrait { display: none; }
   #inside #bio :is(h1, em, p, a) { color: black; }
+}
+
+.jasper-play:disabled { cursor: default; }
+.jasper-scene:not([data-playing]) .jasper-play:not(:disabled)::after {
+  content: attr(data-hint);
+  position: absolute;
+  color: var(--gold);
+  left: 50%;
+  bottom: -8%;
+  transform: translate(-50%, 5px) rotate(-4deg);
+  white-space: nowrap;
+  font: italic 1.08rem/1.25 Edition, serif;
+  opacity: 0;
+  transition: opacity .22s, transform .22s var(--ease);
+}
+.jasper-scene:not([data-playing]) .jasper-play:not(:disabled):is(:hover,:focus-visible)::after {
+  opacity: 1;
+  transform: translate(-50%, 0) rotate(-4deg);
+}
+@media (hover: none) {
+  .jasper-scene:not([data-playing]) .jasper-play:not(:disabled)::after { opacity: .88; font-size: .95rem; }
 }

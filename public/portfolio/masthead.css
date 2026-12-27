@@ -41,29 +41,30 @@
     width: auto;
     gap: clamp(22px, 2.5vw, 44px);
   }
-  /* Touch browsers can leave :hover in place after a tap. */
-  #mast .cast a:is(:focus-visible, :active, .held) { --label: 1; z-index: 2; }
-  @media (hover: hover) {
-    #mast .cast a:hover { --label: 1; z-index: 2; }
-  }
+  /* Only the current section wears a label. Previewing another icon lifts it. */
+  #mast .cast a[aria-current] { --label: 1; z-index: 2; }
   #mast .cast a:is(:focus-visible, :active, .held) .still {
     transform: translateY(-4%) scale(1.09);
     filter: drop-shadow(0 0 10px #ffda812d);
   }
   #mast .cast .navlabel {
     position: absolute;
-    bottom: calc(100% + 6px);
-    right: 42%;
+    z-index: 1;
+    bottom: 77%;
+    right: -14%;
     height: clamp(27px, 3.8svh, 34px);
     width: auto;
     color: var(--gold);
     pointer-events: none;
     transform-origin: right bottom;
     transform: rotate(-11deg);
-    filter: drop-shadow(0 1px 2px var(--paper));
+    filter: drop-shadow(0 1px 1px var(--paper)) drop-shadow(0 0 2px var(--paper));
     opacity: var(--label, 0);
     translate: 0 calc(3px - var(--label, 0) * 3px);
-    transition: opacity .15s, translate .15s var(--ease);
+    transition: opacity .15s, translate .38s var(--ease);
+  }
+  #mast .cast a[aria-current]:is(:focus-visible, :active, .held) .navlabel {
+    translate: 0 calc(-.08 * var(--glyph));
   }
   @media (max-width: 760px) {
     :root { --dock-height: 62px; }
@@ -74,7 +75,7 @@
     html #mast.site-header .cast { gap: clamp(12px, 4.5vw, 24px); }
     html #mast .signature-link svg { width: 44px; }
     #mast #wardrobe { min-width: 44px; }
-    #mast .cast .navlabel { height: clamp(22px, 6.5vw, 27px); right: 32%; }
+    #mast .cast .navlabel { height: clamp(22px, 6.5vw, 27px); }
   }
   @media (max-width: 760px) and (orientation: portrait) {
     #home {

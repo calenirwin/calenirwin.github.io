@@ -7,7 +7,7 @@ use worker::*;
 const ORIGIN: &str = "https://calenirwin.com";
 const MAX_BODY: usize = 512;
 const SECTIONS: &[&str] = &["home", "about", "projects", "writing"];
-const PROJECTS: &[&str] = &["dumb-gull", "composable-engineering", "hnefatafl", "pellinore"];
+const PROJECTS: &[&str] = &["glatisant", "composable-engineering", "dumb-gull"];
 const STYLES: &[&str] = &["sculpt", "gouache", "low-poly", "shonen", "woodcut", "16-bit", "felt", "stained-glass", "sunday-comics", "champion", "duelist", "chibi-cel", "chibi-pixel", "chibi-round"];
 const THEMES: &[&str] = &["dusk", "quest", "north", "coast", "folly", "christmas"];
 const FONTS: &[&str] = &["northstar", "autograph", "velocity", "blackletter", "arcade", "bubble", "deco", "brush", "disco", "groove", "runway", "wide", "folio", "novel", "storybook", "legend", "marquee", "classic"];
@@ -29,12 +29,12 @@ impl Event {
             "deployment_probe" => self.section == "home" && detail.is_none() && seconds.is_none(),
             "section_view" => detail.is_none() && seconds.is_none(),
             "project_open" => self.section == "projects" && detail.is_some_and(|d| PROJECTS.contains(&d)) && seconds.is_none(),
-            "active_time" => seconds.is_some_and(|s| (1..=120).contains(&s)) && (detail.is_none() || (self.section == "projects" && detail.is_some_and(|d| PROJECTS.contains(&d)))),
+            "active_time" => seconds.is_some_and(|s| (1..=120).contains(&s)) && detail.is_none(),
             "appearance_style" => detail.is_some_and(|d| STYLES.contains(&d)) && seconds.is_none(),
             "appearance_theme" => detail.is_some_and(|d| THEMES.contains(&d)) && seconds.is_none(),
             "appearance_font" => detail.is_some_and(|d| FONTS.contains(&d)) && seconds.is_none(),
             "appearance_roll" | "appearance_reset" => detail.is_none() && seconds.is_none(),
-            "cv_click" => self.section == "about" && detail.is_none() && seconds.is_none(),
+            "cv_click" => matches!(self.section.as_str(), "home" | "about") && detail.is_none() && seconds.is_none(),
             _ => false,
         }
     }
@@ -83,9 +83,12 @@ mod tests {
     fn valid(s: &str) -> bool { serde_json::from_str::<Event>(s).is_ok_and(|e| e.valid()) }
     #[test]
     fn only_accept_bounded_events() {
-        assert!(valid(r#"{"event":"project_open","section":"projects","detail":"hnefatafl"}"#));
+        assert!(valid(r#"{"event":"project_open","section":"projects","detail":"glatisant"}"#));
         assert!(valid(r#"{"event":"project_open","section":"projects","detail":"composable-engineering"}"#));
-        assert!(valid(r#"{"event":"active_time","section":"projects","detail":"pellinore","seconds":120}"#));
+        assert!(valid(r#"{"event":"project_open","section":"projects","detail":"dumb-gull"}"#));
+        assert!(!valid(r#"{"event":"project_open","section":"projects","detail":"pellinore"}"#));
+        assert!(valid(r#"{"event":"active_time","section":"projects","seconds":120}"#));
+        assert!(!valid(r#"{"event":"active_time","section":"projects","detail":"glatisant","seconds":120}"#));
         assert!(valid(r#"{"event":"appearance_theme","section":"home","detail":"dusk"}"#));
         assert!(valid(r#"{"event":"appearance_theme","section":"home","detail":"christmas"}"#));
         assert!(!valid(r#"{"event":"active_time","section":"home","seconds":121}"#));
@@ -94,6 +97,9 @@ mod tests {
         assert!(!valid(r#"{"event":"appearance_theme","section":"home","detail":"unlisted"}"#));
         assert!(valid(r#"{"event":"appearance_roll","section":"home"}"#));
         assert!(!valid(r#"{"event":"appearance_roll","section":"home","detail":"quest"}"#));
+        assert!(valid(r#"{"event":"cv_click","section":"home"}"#));
+        assert!(valid(r#"{"event":"cv_click","section":"about"}"#));
+        assert!(!valid(r#"{"event":"cv_click","section":"projects"}"#));
         assert!(!valid(r#"{"event":"cv_click","section":"about","detail":"unexpected"}"#));
     }
 }

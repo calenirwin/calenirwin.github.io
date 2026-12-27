@@ -208,7 +208,7 @@
   max-height: calc(100dvh - 2 * var(--rim));
   overflow: hidden;
   border-radius: 28px;
-  padding: 0;
+  padding: 0 0 clamp(12px, 2.6dvh, var(--pad));
   box-sizing: border-box;
   border: 0;
   background: linear-gradient(150deg, #152a40, #0d1d2f 56%, #0e2032);
@@ -233,8 +233,7 @@
   --unit: 15px;
   grid-template:
     'head head' auto
-    'preview options' minmax(0, 1fr)
-    'actions actions' auto / minmax(0, 44fr) minmax(0, 56fr);
+    'preview options' minmax(0, 1fr) / minmax(0, 44fr) minmax(0, 56fr);
   transform: scale(.965);
   opacity: 0;
   pointer-events: none;
@@ -297,18 +296,9 @@
   grid-area: head;
   padding: clamp(14px, 2.6dvh, 24px) var(--pad) clamp(14px, 2.35dvh, 22px);
   display: flex;
-  justify-content: space-between;
+  gap: clamp(8px, 1vw, 14px);
   align-items: center;
   flex: none;
-}
-#looks h2 {
-  font:
-    400 clamp(32px, 2.7vw, 42px)/1.14 Edition,
-    Georgia,
-    serif;
-  letter-spacing: -0.035em;
-  color: var(--pale);
-  margin: 0;
 }
 #looks .dismiss {
   display: grid;
@@ -316,7 +306,8 @@
   color: var(--dim);
   width: 44px;
   height: 44px;
-  margin-right: -6px;
+  margin: 0 -6px 0 auto;
+  flex: none;
   background: #ffffff08;
   border-radius: 50%;
 }
@@ -489,30 +480,6 @@
   box-shadow: inset 0 0 0 1px #bfd9ff17;
   pointer-events: none;
 }
-#looks .looks-actions {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 14px;
-  grid-area: actions;
-  padding: 8px var(--pad) 11px;
-}
-#looks .looks-actions::before,
-#looks .looks-actions::after {
-  content: '';
-  height: 1px;
-  flex: 1;
-  background: #bdd8f222;
-}
-#looks #reset {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--dim);
-}
 #looks button:active {
   transform: scale(0.97);
 }
@@ -529,9 +496,7 @@
   #looks .looks-option:hover:not([aria-pressed='true']) .tile {
     box-shadow: 0 0 0 1.5px #9db1c2;
   }
-  #looks .looks-option:hover:not([aria-pressed='true']),
-  #looks #roll:hover,
-  #looks #reset:hover {
+  #looks .looks-option:hover:not([aria-pressed='true']) {
     color: white;
   }
 }
@@ -547,9 +512,6 @@
   }
   #looks .looks-head {
     padding-block: clamp(8px, 6dvh - 32px, 14px);
-  }
-  #looks .looks-actions {
-    padding-block: 4px 7px;
   }
   #looks .looks-scroll h3 {
     margin-bottom: 8px;
@@ -575,9 +537,6 @@
   #looks .looks-head {
     padding-top: 8px;
   }
-  #looks .looks-actions {
-    padding-block: 2px 4px;
-  }
 }
 @media (max-width: 720px) and (orientation: landscape) {
   #looks .styles {
@@ -593,8 +552,7 @@
       'head' auto
       'preview' min(23.5dvh, 230px)
       'tabs' auto
-      'options' minmax(0, 1fr)
-      'actions' auto / minmax(0, 1fr);
+      'options' minmax(0, 1fr) / minmax(0, 1fr);
     --pad: clamp(11px, calc(5vw - 6px), 46px);
     --cell: clamp(46px, min(14dvh - 61px, 17vw), 68px);
     --unit: 14px;
@@ -603,12 +561,6 @@
   }
   #looks .looks-head {
     padding: 12px var(--pad);
-  }
-  #looks h2 {
-    font-size: 27px;
-  }
-  #looks .looks-actions {
-    padding-block: 0 5px;
   }
   #looks .looks-tabs {
     grid-area: tabs;
@@ -694,7 +646,7 @@
     --cell: clamp(36px, 13dvh - 45px, 55px);
     --unit: 13px;
     height: 92dvh;
-    grid-template-rows: auto min(21dvh, 165px) auto minmax(0, 1fr) auto;
+    grid-template-rows: auto min(21dvh, 165px) auto minmax(0, 1fr);
   }
   #looks .looks-head {
     padding-block: 6px;
@@ -723,17 +675,12 @@
   }
 }
 
-/* Appearance header • one control for all three settings */
-#looks .looks-head {
-  gap: clamp(10px, 1.3vw, 22px);
-}
-#looks #roll {
+/* Reset and Roll all act on the complete look. */
+#looks .look-action {
   display: inline-flex;
-  position: relative;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  margin-left: auto;
   min-height: 44px;
   padding: 1px 16px 1px 6px;
   border-radius: 25px;
@@ -743,7 +690,7 @@
   font-weight: 620;
   white-space: nowrap;
 }
-#looks #roll .dice {
+#looks .look-action svg {
   width: 41px;
   height: 37px;
   filter: drop-shadow(0 2px 2px #0003);
@@ -751,12 +698,15 @@
   transition: rotate 0.2s;
 }
 @media (hover: hover) {
-  #looks #roll:hover {
+  #looks .look-action:hover {
     background: #304e6a;
     color: #fff4da;
   }
-  #looks #roll:hover svg {
+  #looks .look-action:hover svg {
     rotate: 12deg;
+  }
+  #looks #reset:hover svg {
+    rotate: -12deg;
   }
 }
 #looks .layer {
@@ -880,36 +830,18 @@
     height: clamp(51px, 8.35dvh, 69px);
   }
 }
-@media (max-width: 900px) and (orientation: landscape) {
-  #looks #roll {
+@media (max-width: 900px) {
+  #looks .look-action {
     font-size: 14px;
-    padding-right: 9px;
-    gap: 2px;
-  }
-  #looks #roll .dice {
-    width: 32px;
-  }
-  #looks .looks-head {
-    gap: 6px;
-  }
-  #looks h2 {
-    font-size: 28px;
-  }
-}
-@media (max-width: 900px) and (orientation: portrait) {
-  #looks #roll {
-    font-size: 14px;
-    min-height: 38px;
     padding: 1px 12px 1px 4px;
     gap: 2px;
   }
-  #looks #roll .dice {
+  #looks .look-action svg {
     width: 36px;
     height: 32px;
   }
-  #looks .looks-head {
-    gap: 12px;
-  }
+}
+@media (max-width: 900px) and (orientation: portrait) {
   #looks .looks-scroll .theme-head {
     justify-content: flex-start;
     margin: 0 0 12px;
@@ -943,22 +875,6 @@
   }
 }
 @media (max-width: 900px) and (orientation: portrait) and (max-height: 770px) {
-  #looks .looks-head {
-    gap: 4px;
-  }
-  #looks .looks-head #roll {
-    width: 43px;
-    height: 42px;
-    background: none;
-    padding: 0;
-  }
-  #looks #roll .dice {
-    width: 43px;
-    height: 40px;
-  }
-  #looks #roll span {
-    display: none;
-  }
   #looks .looks-tabs button {
     font-size: 14px;
   }
@@ -1080,9 +996,6 @@
   }
 }
 
-#looks #looks-title:focus {
-  outline: none;
-}
 #looks .type-head,
 #looks .type-return {
   display: flex;

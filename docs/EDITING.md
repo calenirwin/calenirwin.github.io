@@ -15,12 +15,12 @@ Open **Blog → New**, enter a title, date, summary, and article. Add images usi
 
 Drafts are excluded from the home page, writing list, individual URLs, RSS, and the sitemap. Their source files remain readable in this public repository. A date is descriptive, not a publication scheduler.
 
-The initial `Lorem ipsum` article is a draft. `The work around the model` is another unpublished draft for the author to edit. `Building this site` is published. About and CV use the background supplied by the owner, and Hnefatafl describes the original project with a link to its repository. See [the writing plan](WRITING.md).
+The initial `Lorem ipsum` article is a draft. `The work around the model` is another unpublished draft for the author to edit. `Building this site` is published. About and CV use the background supplied by the owner. See [the writing plan](WRITING.md).
 
 ## Edit your pages and projects
 
 - **Home**, **About**, **CV**: headings and rich-text content.
-- **Projects**: create/edit a project page; control order, status, description, repository and demo links, cover image, and publication.
+- **Projects** supplies the title, short description and HTTPS demo link for each miniature homepage. Arrange them under **Illustrated portfolio** and mark both records as published to include a project. New artwork keys need a corresponding miniature in `src/components/ProjectPreview.astro`.
 - **Site settings** holds the name, default description, GitHub and LinkedIn profiles, public email address and Cal.com booking URL.
 - Empty cover image descriptions mean decorative images; add descriptions for meaningful images.
 
@@ -46,4 +46,4 @@ References: https://pagescms.org/docs/quick-start/ and https://pagescms.org/docs
 
 ## Profile and CV
 
-Edit the current title in Site settings. In About, the first paragraph break marked with `---` cues Jasper’s chase. The closing dedication has its own field. When contact details change, update the inline links in About and the shared links in Site settings. CV supports editable rich text plus an optional uploaded PDF; the download link appears only after a file is chosen. Its profile and experience copy match the existing PDF, without invented dates or achievements. Edit the page and replace the PDF separately when your experience changes.
+Edit the current title in Site settings. In About, put `---` on a line between passages to alternate the layout. The four Jasper illustrations follow the passages in order. The closing dedication has its own field. When contact details change, update the inline links in About and the shared links in Site settings. CV supports editable rich text plus an optional uploaded PDF; the download link appears only after a file is chosen. Its profile and experience copy match the existing PDF, without invented dates or achievements. Edit the page and replace the PDF separately when your experience changes.

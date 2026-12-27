@@ -189,13 +189,10 @@ content:
     operations: { create: false, delete: false }
     fields:
       - name: projects
-        label: Project covers
+        label: Project previews
         type: object
         list: true
         fields:
           - { name: id, label: Artwork key, type: string, required: true }
           - { name: published, label: Published, type: boolean, default: false }
-          - { name: name, label: Title, type: string }
-          - { name: body, label: Introduction, type: text }
-          - { name: status, label: Status, type: string }
-          - { name: project, label: Project slug, type: string, description: "Use a published project’s filename without .md to share its title, summary and links." }
+          - { name: project, label: Project slug, type: string, required: true, description: "Use the published project’s filename without .md to share its title, summary and destination." }

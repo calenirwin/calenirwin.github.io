@@ -50,9 +50,20 @@ try:
                 )
 
             opener = page.get_by_role("button", name="Appearance", exact=True)
+            assert opener.locator("img.palette").evaluate("img => img.complete && img.naturalWidth >= 88")
             opener.click()
-            panel = page.locator("#looks")
+            panel = page.get_by_role("dialog", name="Appearance")
             page.wait_for_load_state("networkidle")
+            assert panel.evaluate("el => el === document.activeElement")
+            header = panel.locator(".looks-head")
+            assert "Appearance" not in header.inner_text()
+            buttons = header.locator("button")
+            assert buttons.all_inner_texts() == ["Reset", "Roll all", ""]
+            assert buttons.evaluate_all("""els => els.every(el =>
+                el.offsetTop === els[0].offsetTop && el.offsetHeight >= 44 &&
+                el.offsetWidth >= 44 && el.offsetWidth >= el.scrollWidth && el.querySelector("svg")
+            )""")
+            assert not panel.locator(".looks-actions").count()
             first = pending["/portfolio/art/styles/chibi-pixel/home.webp"] = threading.Event()
             second = pending["/portfolio/art/styles/felt/nav.webp"] = threading.Event()
             panel.locator('[data-value="chibi-pixel"]').click()

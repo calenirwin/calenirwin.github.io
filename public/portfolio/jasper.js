@@ -89,9 +89,9 @@ function sniff(stage) {
 function pounce(stage) {
   // A play bow, a weight shift onto the hind legs, then one airborne arc.
   perform(stage, [
-    [0, 'sit'], [230, 'watch'], [680, 'stand'], [850, 'bow'], [1330, 'gather'],
+    [0, 'watch'], [680, 'stand'], [850, 'bow'], [1330, 'gather'],
     [1480, 'reach'], [1620, 'leap'], [1820, 'catch'], [2000, 'land'], [2110, 'plant'],
-    [2210, 'bow'], [2860, 'down'], [3570, 'sit'], [3730, 'sit'],
+    [2210, 'bow'], [2860, 'down'], [3570, 'watch'], [3730, 'watch'],
   ], [
     [0, 0, 0], [660, 0, 0], [870, -4, 0, .96], [1320, -6, 0, .96],
     [1480, -7, 0, .9], [1620, -1, -6, .89], [1760, 6, -12, .88],
@@ -133,116 +133,97 @@ function stop(stage) {
   stage.querySelectorAll('.jasper-seed').forEach(seed => seed.remove());
 }
 
-function play(bio) {
-  const meadow = bio.querySelector('.meadow');
-  const button = bio.querySelector('.pet-jasper');
-  const opening = bio.querySelector('.bio-opening');
-  const marker = bio.querySelector('.bio-copy hr');
-  const closing = bio.querySelector('.jasper-spotlight');
-  const rest = bio.querySelector('.jasper-rest');
-  const interlude = document.createElement('div');
-  interlude.className = 'jasper-chase';
-  interlude.setAttribute('aria-hidden', 'true');
-  interlude.append(meadow.querySelector('.jasper-shadow').cloneNode(), meadow.querySelector('.jasper-dog').cloneNode());
-  marker?.after(interlude);
+const actions = { sniff, chase, pounce, sleep: settle };
 
+function play(bio) {
+  const scenes = [...bio.querySelectorAll('.jasper-scene')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const inline = matchMedia('(max-width: 900px), (max-height: 510px)');
-  const runningDog = new Image();
-  let loaded, current, disposed = false, revision = 0;
-  // Loading the extra running poses never delays the letter or the first scene.
-  function prepareRun() {
-    if (!loaded) {
-      runningDog.src = stride;
-      loaded = runningDog.decode().then(() => true, () => false);
+  const control = new AbortController();
+  const options = { signal: control.signal };
+  const runs = new Map();
+  let prepared;
+
+  function reset(scene) {
+    runs.delete(scene);
+    stop(scene.querySelector('.jasper-poster'));
+    delete scene.dataset.playing;
+    scene.querySelector('button').disabled = reduced.matches;
+  }
+
+  async function begin(scene) {
+    if (reduced.matches || runs.has(scene) || !scene.isConnected) return;
+    const action = scene.dataset.action;
+    const stage = scene.querySelector('.jasper-poster');
+    const run = Symbol();
+    runs.set(scene, run);
+    scene.dataset.playing = '';
+    // Only the chase and leap need the second sheet. Decode it before takeoff.
+    if (action === 'chase' || action === 'pounce') {
+      if (!prepared) {
+        const image = new Image();
+        image.src = stride;
+        prepared = image.decode().then(() => true, () => false);
+      }
+      const ready = await prepared;
+      if (runs.get(scene) !== run) return;
+      if (!ready) {
+        prepared = undefined;
+        reset(scene);
+        return;
+      }
     }
-    return loaded;
+    stage.querySelectorAll('.thistledown i').forEach((seed, n) => {
+      const direction = n % 2 ? 1 : -1;
+      seed.animate([
+        { transform: 'translate(0,0)' },
+        { transform: 'translate(' + direction * 85 + '%, -68%) rotate(' + direction * 32 + 'deg)' },
+        { transform: 'translate(0,0)' },
+      ], { duration: 3500 + n * 190, easing: 'ease-in-out' });
+    });
+    actions[action](stage);
+    await Promise.allSettled(stage.getAnimations({ subtree: true }).map(a => a.finished));
+    if (runs.get(scene) === run) reset(scene);
   }
-  async function show(part, repeat = false) {
-    if (disposed || (part === current && !repeat)) return;
-    const turn = ++revision;
-    current = part;
-    const stage = inline.matches ? [meadow, interlude, rest][part] : meadow;
-    stop(stage);
-    if (stage === meadow) meadow.dataset.scene = ['sniff', 'play', 'sleep'][part];
-    if (reduced.matches) return;
-    if (stage === meadow) {
-      stage.querySelectorAll('.thistledown i').forEach((seed, n) => {
-        const direction = n % 2 ? 1 : -1;
-        seed.animate([
-          { transform: 'translate(0,0)' },
-          { transform: 'translate(' + direction * 85 + '%, -68%) rotate(' + direction * 32 + 'deg)' },
-          { transform: 'translate(0,0)' },
-        ], { duration: 3900 + n * 190, easing: 'ease-in-out' });
-      });
+
+  // Each illustration plays once when it reaches the reader. The same drawings
+  // stay visible when animation is disabled, unavailable or interrupted.
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < .65) continue;
+      observer.unobserve(entry.target);
+      begin(entry.target);
     }
-    if (part === 0) {
-      sniff(stage);
-    } else if (part === 1) {
-      if (!await prepareRun() || disposed || turn !== revision) return;
-      if (stage === meadow) pounce(stage);
-      else chase(stage);
-    } else if (stage === meadow) {
-      settle(stage);
-    } else {
-      perform(rest, [[0, 'chin'], [860, 'sleep'], [1050, 'sleep']]);
-    }
+  }, { threshold: .65 });
+
+  for (const scene of scenes) {
+    const button = scene.querySelector('.jasper-play');
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      observer.unobserve(scene);
+      begin(scene);
+    }, options);
+    reset(scene);
   }
-  // Wait until the running strip is in view on phones. On tall monitors
-  // the second passage can already be visible alongside the greeting.
-  const reached = node => {
-    const box = node.getBoundingClientRect();
-    return box.top + box.height * .75 <= innerHeight;
-  };
-  function position() {
-    if (opening.getBoundingClientRect().top >= 0) return 0;
-    if (reached(closing)) return 2;
-    return marker && reached(inline.matches ? interlude : marker) ? 1 : 0;
-  }
-  function update() { show(position()); }
-  function reset() {
-    [meadow, interlude, rest].forEach(stop);
-    current = undefined;
-    delete meadow.dataset.scene;
-    update();
-  }
-  function pet() {
-    if (reduced.matches) return;
-    if (!inline.matches && position() === 2) show(2, true);
-    else if (inline.matches) show(0, true);
-    else show(current === 0 ? 1 : 0, true);
-  }
-  // No scroll loop. Play once as each passage arrives and leave the final
-  // pose in place until the next passage, or a tap on Jasper.
-  const observer = new IntersectionObserver(update, { threshold: [.75, 1] });
-  // On slow connections the opening signature can outlast the first
-  // gesture. Wait for the actual drawing and signature to be ready.
+  reduced.addEventListener('change', () => scenes.forEach(reset), options);
   const arrival = document.getElementById('arrival');
   const waiting = new MutationObserver(start);
   function start() {
-    if (disposed) return;
+    if (control.signal.aborted) return;
     if (arrival && !arrival.hidden) {
       waiting.observe(arrival, { attributes: true, attributeFilter: ['hidden'] });
       return;
     }
     waiting.disconnect();
-    for (const part of [opening, marker, interlude, closing]) {
-      if (part?.isConnected) observer.observe(part);
-    }
+    scenes.forEach(scene => observer.observe(scene));
   }
   const poster = new Image();
-  poster.src = window.portfolioArt.url('jasper-poses');
+  poster.src = '/portfolio/art/' + (matchMedia('(max-width: 760px)').matches ? 'light/' : '') + 'jasper-poses.webp';
   poster.decode().then(start, start);
-  reduced.addEventListener('change', reset);
-  inline.addEventListener('change', reset);
-  button.addEventListener('click', pet);
+
   return () => {
-    disposed = true;
+    control.abort();
     waiting.disconnect();
     observer.disconnect();
-    reduced.removeEventListener('change', reset);
-    inline.removeEventListener('change', reset);
-    button.removeEventListener('click', pet);
-    [meadow, interlude, rest].forEach(stop);
+    scenes.forEach(reset);
   };
 }

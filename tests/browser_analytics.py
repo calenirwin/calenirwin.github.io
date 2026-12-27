@@ -27,6 +27,10 @@ def serve(route):
         beacon_requests.append(req.url)
         route.fulfill(status=200, content_type='text/javascript', body='export {};')
         return
+    if url.hostname in ('glatisant.ventures', 'composable.engineering', 'dumbgull.com') or (
+            url.hostname == 'calenirwin.com' and url.path == '/files/calen-irwin-cv.pdf'):
+        route.fulfill(status=200, content_type='text/html', body='<title>Intercepted</title>')
+        return
     if url.hostname not in ('calenirwin.com','calenirwin.calen-irwin.workers.dev'):
         unexpected.append(url.hostname); route.abort(); return
     file = (root / unquote(url.path).lstrip('/')).resolve()
@@ -38,15 +42,31 @@ def serve(route):
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM') or None, args=['--no-sandbox'])
     page = browser.new_page(viewport={'width':390,'height':844}, reduced_motion='reduce')
-    page.route('**/*', serve)
+    page.context.route('**/*', serve)  # Intercept the first request of each new tab too.
+    page.set_default_timeout(8000)
+
+    def open_tab(link, url):
+        with page.expect_popup() as popup:
+            link.click()
+        popup.value.wait_for_url(url)
+        popup.value.close()
+
     page.goto('https://calenirwin.com/')
     page.wait_for_function("""() => document.querySelector('script[data-cf-beacon]') !== null""")
     page.wait_for_timeout(1200)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    pdf = 'https://calenirwin.com/files/calen-irwin-cv.pdf'
+    open_tab(page.locator('.colophon .outlets a[href$=".pdf"]'), pdf)
     page.get_by_role('link',name='Projects',exact=True).click()
-    page.locator('.carousel-caption h2 a').wait_for()
-    page.locator('.carousel-caption h2 a').click()
-    page.get_by_role('heading',name='Dumb Gull',exact=True).wait_for()
+    page.locator('.project-tile.front[data-project="glatisant"]').wait_for()
+    # Side tiles rotate the carousel. Only following a link should count as an open.
+    destinations = [('composable-engineering', 'https://composable.engineering/'),
+                    ('dumb-gull', 'https://dumbgull.com/'), ('glatisant', 'https://glatisant.ventures/')]
+    for project, url in destinations:
+        tile = page.locator(f'.project-tile[data-project="{project}"]')
+        tile.press('Enter')
+        page.locator(f'.project-tile.front[data-project="{project}"]').wait_for()
+        open_tab(tile, url)
     page.get_by_role('button', name='Appearance', exact=True).click()
     page.locator('#roll').click()
     page.locator('#looks [data-part="theme"]').click()
@@ -54,24 +74,36 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close appearance').click()
     page.wait_for_timeout(400)
     assert sum(x['event']=='section_view' and x['section']=='projects' for x in events) == 1, events
-    assert {'event':'project_open','section':'projects','detail':'dumb-gull'} in events, events
+    assert [x for x in events if x['event']=='project_open'] == [
+        {'event':'project_open','section':'projects','detail':project} for project, _ in destinations
+    ], events
     assert {x['event'] for x in events} >= {'active_time','appearance_roll','appearance_theme'}, events
     assert sum(x['event']=='appearance_theme' for x in events)==1, events
     assert not any(x['event'] in ('appearance_style','appearance_font') for x in events), events
     assert len(beacon_requests)==1, beacon_requests
+    page.get_by_role('link', name='About', exact=True).click()
+    open_tab(page.locator('#bio .outlets a[href$=".pdf"]'), pdf)
+    page.goto('https://calenirwin.com/cv/')
+    page.locator('.cvlinks a[href$=".pdf"]').click()
+    page.wait_for_url(pdf)
+    page.wait_for_timeout(100)
+    assert [x for x in events if x['event']=='cv_click'] == [
+        {'event':'cv_click','section':section} for section in ('home', 'about', 'about')
+    ], events
     page.close()
-    for path in ('/#projects/hnef', '/projects/hnefatafl/'):
+    before_opens=sum(x['event']=='project_open' for x in events)
+    for path in ('/#projects/glatisant', '/projects/glatisant/'):
         page=browser.new_page(); page.route('**/*',serve)
         page.goto('https://calenirwin.com'+path)
-        page.get_by_role('heading',name='Toffle',exact=True).wait_for()
+        page.locator('.project-tile.front[data-project="glatisant"]').wait_for()
         page.wait_for_timeout(100)
         page.close()
-    assert sum(x['event']=='project_open' and x.get('detail')=='hnefatafl' for x in events)==2, events
+    assert sum(x['event']=='project_open' for x in events)==before_opens, events
     # Import failure must land on the static index without counting an unmounted project.
     before_opens=sum(x['event']=='project_open' for x in events)
     page=browser.new_page(); page.route('**/*',serve)
     page.route('**/portfolio/pages.js*', lambda route: route.abort())
-    page.goto('https://calenirwin.com/#projects/pellinore',wait_until='domcontentloaded')
+    page.goto('https://calenirwin.com/#projects/glatisant',wait_until='domcontentloaded')
     page.wait_for_url('https://calenirwin.com/projects/')
     page.wait_for_timeout(100)
     assert sum(x['event']=='project_open' for x in events)==before_opens, events

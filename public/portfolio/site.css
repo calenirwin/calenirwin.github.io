@@ -100,7 +100,6 @@
   --navB: url(art/nav/christmas1.webp);
   --setA: url(art/christmas0.webp);
   --setB: url(art/christmas1.webp);
-  --armchair: url(art/nook-christmas.webp);
 }
 * {
   box-sizing: border-box;
@@ -373,11 +372,8 @@ img {
   font-weight: 570;
   letter-spacing: -0.025em;
 }
-#wardrobe svg {
-  color: var(--deep);
-}
 .tools > *:is(:hover, :focus-visible),
-.colophon a:hover {
+.outlets a:is(:hover, :focus-visible) {
   color: var(--deep);
 }
 .cast {
@@ -416,24 +412,6 @@ img {
 .writing {
   background-image: url(art/writing.webp);
 }
-.nook {
-  background-image: var(--armchair);
-}
-[data-skin='dusk'] {
-  --armchair: url(art/nook-dusk.webp);
-}
-[data-skin='quest'] {
-  --armchair: url(art/nook-quest.webp);
-}
-[data-skin='north'] {
-  --armchair: url(art/nook-north.webp);
-}
-[data-skin='coast'] {
-  --armchair: url(art/nook-coast.webp);
-}
-[data-skin='folly'] {
-  --armchair: url(art/nook-folly.webp);
-}
 .boop {
   background-image: url(art/boop.webp);
 }
@@ -461,17 +439,6 @@ html:not([data-skin='dusk']) .still.writing {
 }
 html:not([data-skin='dusk']) .still.work {
   background-position: 0 100%;
-}
-.cast a[aria-current]:after {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  left: calc(50% - 10px);
-  background: var(--deep);
-  border-radius: 75% 35% 60% 35%;
-  transform: rotate(-5deg);
-  width: 20px;
-  height: 3px;
 }
 #home {
   position: relative;
@@ -618,6 +585,12 @@ html:not([data-skin='dusk']) .projection .still {
     transform: translate(var(--dx), -100px) rotate(var(--dr));
   }
 }
+/* Give taller typefaces enough height to clear the footer controls on phones. */
+@media (max-width: 760px), (max-height: 380px) {
+  #home {
+    --title: max(min(16vw, 20dvh), min(100vw - 2 * var(--edge), 364px) / var(--name-aspect, 6.695) / .945);
+  }
+}
 .signature {
   position: absolute;
   bottom: 0;
@@ -625,13 +598,14 @@ html:not([data-skin='dusk']) .projection .still {
   right: var(--edge);
 }
 .colophon,
-.location,
-.local-info,
 .outlets {
   display: flex;
   align-items: center;
 }
 .colophon {
+  /* Match the visible width of the fitted SVG, including height-limited fonts. */
+  width: min(100%, var(--title) * .945 * var(--name-aspect, 6.695));
+  margin-inline: auto;
   height: var(--foot);
   justify-content: space-between;
   padding-bottom: max(env(safe-area-inset-bottom), 0.5dvh);
@@ -639,7 +613,7 @@ html:not([data-skin='dusk']) .projection .still {
   letter-spacing: -0.015em;
   font-size: clamp(0.9rem, 1.15vw, 1.25rem);
 }
-.colophon a {
+.outlets a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -647,52 +621,17 @@ html:not([data-skin='dusk']) .projection .still {
   min-width: 44px;
   transition: color 0.2s;
 }
-.location {
-  gap: .55rem;
-  white-space: nowrap;
-}
-.tower {
-  color: var(--gold);
-  height: clamp(36px, 4.8dvh, 46px);
-  width: auto;
-}
-.local-info {
-  gap: 1rem;
-  font: 400 clamp(.82rem, 1.1vw, 1.05rem)/1.2 var(--mono);
-  font-variant-numeric: tabular-nums;
-}
-#weather {
-  gap: .4rem;
-}
-#weather svg {
-  color: var(--gold);
-}
-.location time {
-  color: var(--muted);
-}
 .outlets {
   gap: clamp(0px, 1.5vw - 7px, 20px);
-  margin-right: -10px;
+  --symbol: clamp(21px, 1.7vw, 27px);
+}
+.colophon .outlets {
+  /* Résumé ink occupies 17 of the icon’s 24 units in a 44px hit area. */
+  margin-right: calc(var(--symbol) * .35 - 22px);
 }
 .outlets svg {
-  width: clamp(21px, 1.7vw, 27px);
+  width: var(--symbol);
   height: auto;
-}
-@media (max-width: 540px) {
-  .location { gap: 6px; }
-  .local-info { gap: 9px; font-size: .77rem; }
-  #weather { gap: 4px; }
-  #weather svg { width: 17px; height: 17px; }
-}
-@media (max-width: 400px) {
-  .local-info {
-    position: relative;
-    flex-direction: column;
-    gap: 2px;
-    align-items: flex-start;
-  }
-  .local-info #weather { min-height: 0; }
-  #weather::after { content: ''; position: absolute; inset: -5px 0; }
 }
 @media (max-aspect-ratio: 6/5) {
   #home {

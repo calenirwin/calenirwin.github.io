@@ -1,37 +1,40 @@
 ---
 import { getEntry, render } from 'astro:content';
-import JasperMeadow from './JasperMeadow.astro';
+import SocialLinks from './SocialLinks.astro';
+import Jasper from './Jasper.astro';
 
 const page = (await getEntry('pages', 'about'))!;
 const { Content } = await render(page);
 const bio = page.data;
 const [hello, name] = (bio.greeting || '').split(/(?<=!) (.+)/s);
-const cv = (await getEntry('pages', 'cv'))!;
-const pdf = cv.data.download.startsWith('/files/') && cv.data.download;
 const [dedication, rest] = (bio.outside || '').split('{age}');
+// Group the CMS letter at its thematic breaks after Markdown sanitization.
+// If a loader supplies only an Astro component, render it as one passage.
+const passages = page.rendered?.html?.split(/<hr\s*\/?>/).filter(part => part.trim()) || [''];
+const actions = ['sniff', 'chase', 'pounce', 'sleep'] as const;
 ---
 <section id="bio" aria-labelledby="greeting">
   <header class="bio-opening">
-    <h1 id="greeting">{hello}{name && <> <em>{name}</em></>}</h1>
-    <p class="bio-intro">{bio.introduction}</p>
+    <div class="bio-hello">
+      <h1 id="greeting">{hello}{name && <> <em>{name}</em></>}</h1>
+      <p class="bio-intro">{bio.introduction}</p>
+      <SocialLinks />
+    </div>
+    {bio.portrait && <div class="bio-portrait">
+      <img src={bio.portrait} width="720" height="720" alt={bio.portraitAlt} decoding="async" fetchpriority="high" />
+    </div>}
   </header>
-  <div class="jasper-margin"><JasperMeadow /></div>
-  <div class="bio-copy">
-    <Content />
-    <div class="jasper-spotlight">
-      <div class="jasper-rest" aria-hidden="true"><span class="jasper-dog"></span></div>
-      <p>{dedication}{rest !== undefined && <><span data-birth={bio.jasperBirth}></span>{' ' + rest.trimStart()}</>}</p>
+  {passages.map((passage, i) => (
+    <div class="bio-row">
+      <div class="bio-copy">
+        {passage ? <Fragment set:html={passage} /> : <Content />}
+        {i === passages.length - 1 && <div class="jasper-spotlight">
+          <p>{dedication}{rest !== undefined && <><span data-birth={bio.jasperBirth}></span>{' ' + rest.trimStart()}</>}</p>
+        </div>}
+      </div>
+      <Jasper action={actions[i % actions.length]} index={i} />
     </div>
-    <div class="profile-links cvlinks">
-      <a href={pdf || '/cv/'} aria-label={pdf ? 'View résumé (PDF)' : 'View résumé'} target="_blank" rel="noopener">
-        <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M6 2.5h8l5.5 5.4V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5ZM14 3v5h5M8.5 12h7m-7 4h5"/>
-        </svg>
-        Résumé
-      </a>
-      <a class="library-link" href="/library/" data-route="library">Books &amp; music <span aria-hidden="true">→</span></a>
-    </div>
-  </div>
+  ))}
   {bio.photos.length > 0 && <div class="snapshots">
     {bio.photos.map(photo => <figure>
       <img src={photo.image} alt={photo.alt} width="640" height="480" loading="lazy" decoding="async" />

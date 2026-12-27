@@ -2,8 +2,7 @@ import { initAppearance, sceneryFor } from './looks.js';
 // Start independent imports together.
 function loadPages(page) {
   const feature = page === 'about' ? import('./jasper.js') :
-    page === 'writing' ? import('./writing.js') :
-    page === 'library' ? import('./library.js') : null;
+    page === 'writing' ? import('./writing.js') : null;
   return Promise.all([import('./pages.js'), feature]);
 }
 const $ = (s) => document.querySelector(s),
@@ -25,9 +24,9 @@ if (house) pet.disabled = false;
 // Only an ordinary click opts into the animated in-place experience.
 document.addEventListener('click', e => {
   if (e.defaultPrevented || !normalClick(e)) return;
-  const a = e.target.closest('a[data-route], a[data-project]');
+  const a = e.target.closest('a[data-route]');
   if (!a) return;
-  const destination = a.dataset.route || (a.dataset.project ? 'projects/' + a.dataset.project : 'home');
+  const destination = a.dataset.route;
   if (!house && (destination === 'home' || destination === 'writing')) return;
   e.preventDefault();
   if (house) location.hash = destination;
@@ -46,13 +45,8 @@ for (const name of ['scroll', 'pageshow', 'portfolio:route-ready']) {
 shadeHeader();
 
 const illustrated = () => root.dataset.art !== 'sculpt';
-const pages = {
-  home: '',
-  about: 'About',
-  library: 'Books & music',
-  projects: 'Projects',
-  writing: 'Writing',
-};
+const pages = Object.fromEntries(nav.map(link => [link.dataset.route, link.dataset.title]));
+pages.home = document.title;
 const { url: pic, first, arrival } = window.portfolioArt;
 function matchBrowserColour() {
   $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
@@ -110,8 +104,8 @@ function lookArt(style, theme) {
 }
 function waitForArt(page, sub) {
   const key = first(page, sub);
-  const host = page === 'home' ? stage : page === 'projects' ? $('.front .bookart, .bigbook .bookart, .shelf-entry .bookart') :
-    page === 'writing' ? $('.desk-art') : page === 'library' ? $('.fireside') : $('.jasper-scene');
+  const host = page === 'home' ? stage : page === 'projects' ? $('.front .project-preview, .project-preview') :
+    page === 'writing' ? $('.desk-art') : $('.bio-portrait');
   if (!key || !host) return arrival.finish();
   const end = arrival.start(host);
   const assets = [ready(key, 'high')];
@@ -134,7 +128,6 @@ function preparePicker() {
   ready('styles/portraits');
   ready('styles/scenery');
   ready('styles/chibi');
-  document.fonts?.load('1em Edition', 'Appearance').catch(() => {});
 }
 for (const event of ['pointerenter', 'pointerdown', 'focus']) {
   $('#wardrobe').addEventListener(event, preparePicker, { once: true });
@@ -176,14 +169,6 @@ const seqs = {
     [1, 180],
     [0, 670],
   ],
-  nook: [
-    [0, 860],
-    [1, 530],
-    [2, 990],
-    [3, 990],
-    [2, 240],
-    [0, 310],
-  ],
   pet: [
     [0, 80],
     [1, 390],
@@ -222,7 +207,7 @@ export function animateFrame(el, key, loop = false, done = () => {}) {
     const [frame, ms] = seqs[key][i++];
     // The other themes pair two scenes per sheet, one per row.
     let cell = frame;
-    if (skin() !== 'dusk' && key !== 'pet' && key !== 'nook') {
+    if (skin() !== 'dusk' && key !== 'pet') {
       const rowStart = key === 'work' ? 2 : 0;
       cell = rowStart + Number(frame >= 2);
     }
@@ -269,11 +254,6 @@ function hearts(target = $('#love')) {
     setTimeout(() => h.remove(), quiet() ? 900 : 2000);
   }
 }
-// About is also mounted from a template, so bind the portrait once.
-$('#main').addEventListener('click', event => {
-  const button = event.target.closest('.pet-jasper');
-  if (button && !button.childElementCount) hearts(button);
-});
 if (pet)
   pet.onclick = async () => {
     const file = petSheet();
@@ -407,7 +387,7 @@ if (house) {
 function capture(el) {
   const { backgroundImage, backgroundPosition, backgroundSize, opacity } = getComputedStyle(el);
   const frame = { backgroundImage, backgroundPosition, backgroundSize, opacity };
-  if (el.parentElement === projection || el.matches('.chair, .desk-art .writing')) {
+  if (el.parentElement === projection || el.matches('.desk-art .writing')) {
     Object.assign(frame, {
       left: el.offsetLeft + 'px', top: el.offsetTop + 'px',
       width: el.offsetWidth + 'px', height: el.offsetHeight + 'px',
@@ -480,10 +460,8 @@ function lookFiles({ style, theme }) {
   const files = [portrait, landscape, ...icons];
   if (modal.open && theme === 'christmas') files.push(christmasPreview());
   const desk = $('.desk-art .writing');
-  const chair = $('.fireside .chair');
   if (desk) files.push(first('writing', '', options));
-  if (chair) files.push('nook-' + theme);
-  return { portrait, landscape, files, desk, chair };
+  return { portrait, landscape, files, desk };
 }
 
 function warmLook(choice) {
@@ -528,7 +506,7 @@ async function applyLook({ style, theme }, tiles) {
   requested = key;
   const current = ++revision;
   const same = root.dataset.art === style && skin() === theme;
-  const { portrait, landscape, files, desk, chair } = lookFiles({ style, theme });
+  const { portrait, landscape, files, desk } = lookFiles({ style, theme });
   const prior = { style: root.dataset.art, theme: skin() };
   const previousLand = lookArt(prior.style, prior.theme).landscape;
   const previousPair = first('home');
@@ -579,7 +557,6 @@ async function applyLook({ style, theme }, tiles) {
     for (const a of nav) changing.add(a.firstElementChild);
   }
   if (desk && (sceneChanged || prior.style.startsWith('chibi-') || style.startsWith('chibi-'))) changing.add(desk);
-  if (sceneChanged && chair) changing.add(chair);
   const frames = quiet() ? [] : [...changing].filter(el => el.isConnected).map(el => [el, capture(el)]);
   for (const a of nav) freeze(a.firstElementChild);
   if (prior.style !== style) root.dataset.art = style;
@@ -618,8 +595,7 @@ document.addEventListener('keydown', (e) => {
     if (!house) location.assign($('.back')?.href || '/');
     else if (onHome()) endPreview();
     else if (location.hash.startsWith('#writing/')) location.hash = 'writing';
-    else if (location.hash === '#library/listen') location.hash = 'library';
-    else location.hash = location.hash === '#library' ? 'about' : 'home';
+    else location.hash = 'home';
   }
   if (onHome() && !e.altKey && !e.metaKey && !e.ctrlKey && !e.shiftKey &&
       !e.target.closest('input, textarea, select, [contenteditable], a, button') &&
@@ -731,22 +707,19 @@ async function route() {
   const version = ++routeVersion;
   if (version > 1) arrival.cancel();
   delete root.dataset.analyticsRoute;
-  delete root.dataset.analyticsProject;
   window.dispatchEvent(new Event('portfolio:route-start'));
   let [p, sub] = location.hash.slice(1).split('/');
   // Legacy résumé links lead straight to the printable document.
   if (p === 'cv' || (p === 'about' && ['cv', 'resume'].includes(sub))) return location.replace('/cv/');
-  // Old chapter bookmarks now land on the profile. Books and music keep their own destination.
+  // Old chapter bookmarks now land on the profile.
   if (p === 'about' && sub) {
-    if (sub === 'interests') p = 'library';
     sub = undefined;
     history.replaceState(null, '', '#' + p);
   }
-  if (p === 'library' && sub !== 'listen') sub = undefined;
   if (!Object.hasOwn(pages, p)) p = 'home';
-  if (p === 'projects' && sub === 'consulting') {
-    sub = 'pellinore';
-    history.replaceState(null, '', '#projects/pellinore');
+  if (p === 'projects' && ['consulting', 'pellinore'].includes(sub)) {
+    sub = 'glatisant';
+    history.replaceState(null, '', '#projects/glatisant');
   }
   dispose?.();
   dispose = null;
@@ -759,11 +732,9 @@ async function route() {
   const inside = $('#inside');
   inside.hidden = p === 'home';
   inside.replaceChildren();
-  const label = pages[p];
-  const section = p === 'library' ? 'about' : p;
-  document.title = (label ? label + ' · ' : '') + 'Calen Irwin';
+  document.title = pages[p];
   for (const a of nav) {
-    if (a.dataset.route === section) a.setAttribute('aria-current', section === p ? 'page' : 'location');
+    if (a.dataset.route === p) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   window.scrollTo(0, 0);
@@ -790,8 +761,7 @@ async function route() {
   if (article) document.title = article.textContent + ' · Calen Irwin';
   if (location.hash) $('#main').focus({ preventScroll: true });
   // Only committed mounts count, never the click, a pending hash or a stale load.
-  root.dataset.analyticsRoute = section;
-  if (p === 'projects' && inside.querySelector('.project-open')) root.dataset.analyticsProject = sub;
+  root.dataset.analyticsRoute = p;
   window.dispatchEvent(new Event('portfolio:route-ready'));
 }
 if (house) {
@@ -801,17 +771,11 @@ if (house) {
 } else if (root.dataset.page === 'about') {
   function legacyLinks() {
     if (['#cv', '#resume'].includes(location.hash)) location.replace('/cv/');
-    if (location.hash === '#interests') location.replace('/library/');
   }
   legacyLinks();
   window.addEventListener('hashchange', legacyLinks);
   waitForArt('about');
   import('./jasper.js').then(({ about }) => about($('#inside'))).catch(() => {});
-} else if (root.dataset.page === 'library') {
-  import('./library.js').then(({ library }) => {
-    library('', $('#inside'));
-    waitForArt('library');
-  }).catch(() => arrival.cancel());
 } else if (root.dataset.page === 'cv') {
   const print = $('#print');
   print.hidden = false;
@@ -820,5 +784,7 @@ if (house) {
   waitForArt('writing');
   import('./writing.js').then(({ enhanceWriting }) => enhanceWriting($('#inside'), animateFrame)).catch(() => {});
 } else if (root.dataset.page === 'projects') {
-  waitForArt('projects', location.pathname.split('/')[2]);
+  const slug = location.pathname.split('/')[2];
+  import('./pages.js').then(({ enhanceProjects }) => enhanceProjects($('#inside'), slug)).catch(() => {});
+  waitForArt('projects', slug);
 }
