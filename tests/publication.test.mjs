@@ -92,18 +92,25 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.ok(!existsSync('dist/portfolio/atlas.js'));
     assert.ok(!existsSync('dist/portfolio/vendor/geo.js'));
     const profile = about.split('id="bio"')[1].split('</section>')[0];
-    assert.match(profile, /id="greeting">Hi, I’m Cale<\/h1>/);
-    assert.match(profile, /Hitachi Rail.*Queen’s/s);
+    assert.match(profile, /id="greeting">Greetings, traveler! <em>I’m Cale\.<\/em><\/h1>/);
+    assert.match(profile, /Hitachi Rail.*Last Month in AI.*Glatisant Ventures.*Wart, and Claude Duet/s);
+    assert.match(profile, /This site is dedicated to my fluffy boy Jasper\./);
+    assert.match(profile, /calen\[dot\]irwin\[at\]gmail\[dot\]com/);
+    assert.doesNotMatch(profile, /class="station"|still rail|Queen’s|data-birth/);
     assert.doesNotMatch(profile, /Experience|Education|Story/);
     assert.doesNotMatch(profile, /hnefatafl|patent|some days|on the railway|profile-name|<details|puppy-switch/i);
     assert.doesNotMatch(about, /trading cards|Yu-Gi-Oh|RuneScape|League of Legends|track-bed|influence-options/i);
     assert.match(profile, /href="\/files\/calen-irwin-cv.pdf" aria-label="View résumé/);
     assert.ok(existsSync('dist/files/calen-irwin-cv.pdf'));
     assert.match(read('dist/cv/index.html'), /id="experience"/);
-    assert.match(profile, /data-birth="2024-07"/);
+    assert.match(profile, /class="jasper-scene".*class="dandelions"/s);
+    assert.ok(home.includes(profile), 'Both About routes must render the same letter and meadow');
     assert.doesNotMatch(about, /fetch-field|night-train|Throw the ball/);
     assert.match(read('dist/library/index.html'), /Seba Jun on Spotify/);
     const settings = JSON.parse(read('content/settings.json'));
+    for (const url of [settings.linkedin, 'mailto:' + settings.email, settings.calendar]) {
+      assert.ok(profile.includes('href="' + url + '"'), url);
+    }
     const footer = home.split('<footer class="signature">')[1].split('</footer>')[0];
     assert.match(footer, /aria-label="CN Tower".*id="weather".*id="clock"/s);
     for (const url of [settings.github, settings.linkedin, 'mailto:' + settings.email, settings.calendar]) {

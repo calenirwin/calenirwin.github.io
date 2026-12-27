@@ -533,7 +533,6 @@ html:not([data-skin='dusk']) .cast .still.writing { background-image: var(--navB
   .atlas { background-image: url(art/light/atlas.webp); }
   .work { background-image: url(art/light/work.webp); }
   .writing { background-image: url(art/light/writing.webp); }
-  .rail { background-image: url(art/light/rail.webp); }
   .cast .still.atlas { background-image: url(art/light/nav/atlas.webp); }
   .cast .still.work { background-image: url(art/light/nav/work.webp); }
   .cast .still.writing { background-image: url(art/light/nav/writing.webp); }

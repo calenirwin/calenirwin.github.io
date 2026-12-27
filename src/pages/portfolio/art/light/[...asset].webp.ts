@@ -7,7 +7,7 @@ import { themes } from '../../../../lib/appearance.json';
 export function getStaticPaths() {
   const widths: Record<string, number> = {
     sculpt: 768, christmas: 768, dusk: 1440, atlas: 816, work: 852, writing: 852,
-    rail: 800, gull: 516, token: 832, once: 708, seba: 708,
+    'jasper-poses': 972, gull: 516, token: 832, once: 708, seba: 708,
     'nook-dusk': 824,
     'nav/atlas': 268, 'nav/work': 268, 'nav/writing': 268,
   };

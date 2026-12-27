@@ -416,9 +416,6 @@ img {
 .writing {
   background-image: url(art/writing.webp);
 }
-.rail {
-  background-image: url(art/rail.webp);
-}
 .nook {
   background-image: var(--armchair);
 }
@@ -459,10 +456,10 @@ img {
 html:not([data-skin='dusk']) .still:is(.atlas, .work) {
   background-image: var(--setA);
 }
-html:not([data-skin='dusk']) .still:is(.writing, .rail) {
+html:not([data-skin='dusk']) .still.writing {
   background-image: var(--setB);
 }
-html:not([data-skin='dusk']) .still:is(.work, .rail) {
+html:not([data-skin='dusk']) .still.work {
   background-position: 0 100%;
 }
 .cast a[aria-current]:after {
@@ -575,7 +572,6 @@ html:not([data-skin='dusk']) .still:is(.work, .rail) {
   width: 100%;
   animation: appear 0.25s var(--ease);
 }
-.projection .rail,
 .projection .work {
   width: 110%;
   margin-left: -5%;

@@ -46,4 +46,4 @@ References: https://pagescms.org/docs/quick-start/ and https://pagescms.org/docs
 
 ## Profile and CV
 
-Edit the current title in Site settings. Add or replace the headshot in About. CV supports editable rich text plus an optional uploaded PDF; the download link appears only after a file is chosen. Its profile and experience copy match the existing PDF, without invented dates or achievements. Edit the page and replace the PDF separately when your experience changes.
+Edit the current title in Site settings. In About, the first paragraph break marked with `---` cues Jasper’s chase. The closing dedication has its own field. When contact details change, update the inline links in About and the shared links in Site settings. CV supports editable rich text plus an optional uploaded PDF; the download link appears only after a file is chosen. Its profile and experience copy match the existing PDF, without invented dates or achievements. Edit the page and replace the PDF separately when your experience changes.
