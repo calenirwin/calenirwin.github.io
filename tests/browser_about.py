@@ -45,13 +45,27 @@ try:
                 requests.clear()
                 page = new(width, height)
                 page.goto(base + route)
-                page.locator("#bio .rail").wait_for()
+                page.locator("#bio .meadow .jasper-dog").wait_for()
                 page.locator("#arrival").wait_for(state="hidden", timeout=3000)
                 page.evaluate("document.fonts.ready")
-                assert page.evaluate("document.documentElement.scrollHeight <= innerHeight"), (width, route)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, route)
+                assert not page.locator(".station, #bio .rail").count()
+                assert not any(path.endswith("/rail.webp") or (path.endswith("/christmas1.webp") and "/nav/" not in path) for path in requests)
                 assert not page.locator(".about-tabs, #story, .story-map, #bio .entries, .reading-progress, .reading-star").count()
-                assert page.locator("#greeting").inner_text() == "Hi, I’m Cale"
-                assert "year-old Australian Shepherd" in page.locator(".jasper-spotlight p").inner_text().replace("\xa0", " ")
+                assert page.locator("#greeting").text_content() == "Greetings, traveler! I’m Cale."
+                assert "my fluffy boy Jasper" in page.locator(".jasper-spotlight p").inner_text()
+                assert page.locator(".bio-copy a[href^='mailto:']").inner_text() == "calen[dot]irwin[at]gmail[dot]com"
+                page.locator('.meadow[data-scene="sniff"]').wait_for()
+                page.locator(".meadow .jasper-seed").first.wait_for(state="attached")
+                page.locator(".bio-copy hr").evaluate("e => e.scrollIntoView({block:'center'})")
+                stage = ".jasper-chase" if width < 900 else ".meadow"
+                page.wait_for_function("""s => document.querySelector(s+' .jasper-dog').getAnimations().length > 0
+                    && performance.getEntriesByType('resource').some(e=>e.name.includes('jasper-stride'))""", arg=stage)
+                page.locator(".jasper-spotlight").scroll_into_view_if_needed()
+                if width > 900:
+                    page.locator('.meadow[data-scene="sleep"]').wait_for()
+                else:
+                    assert page.locator(".jasper-rest").is_visible()
                 active = page.locator('.cast a[aria-current=page]')
                 assert active.get_attribute('aria-label') == 'About'
                 assert active.evaluate("""a => {
@@ -75,8 +89,8 @@ try:
                 page.locator("#bio").wait_for()
                 no_map()
                 page.close()
-                print("One-page profile, résumé and library", width, route, flush=True)
-        for route, key in (("", "christmas"), ("", "christmas-portrait"), ("#about", "christmas1"),
+                print("Profile, dandelions, résumé and library", width, route, flush=True)
+        for route, key in (("", "christmas"), ("", "christmas-portrait"), ("#about", "jasper-poses"),
                            ("#projects", "gull"), ("#writing", "christmas1"), ("#library", "nook-christmas")):
             page = new(is_mobile=True, has_touch=True)
             directory = "/portfolio/art/" if key == "christmas-portrait" else "/portfolio/art/light/"
@@ -133,6 +147,9 @@ try:
         page.goto(base + "/#about/queens")
         page.wait_for_url("**/#about")
         page.locator("#bio").wait_for()
+        page.get_by_role("button", name="Pet Jasper").click()
+        assert not page.locator("#bio .jasper-dog").evaluate_all("dogs => dogs.some(d=>d.getAnimations().length)")
+        assert not page.locator("#bio .jasper-seed").count()
         for route in ["/#about/interests", "/about/#interests"]:
             page.goto(base + route, wait_until="commit")
             page.locator(".chair").wait_for()

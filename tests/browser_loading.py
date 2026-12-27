@@ -25,6 +25,8 @@ try:
         page.wait_for_timeout(2000)  # Includes the home's first ambient animation cue.
         assert "/portfolio/pages.js" not in requested
         assert "/portfolio/atlas.js" not in requested
+        assert "/portfolio/jasper.js" not in requested
+        assert not any("jasper-poses" in asset or "dandelion-" in asset for asset in requested)
         assert "/portfolio/vendor/geo.js" not in requested
         assert "/portfolio/art/boop.webp" not in requested
         assert "/portfolio/art/christmaspet.webp" not in requested
@@ -43,6 +45,9 @@ try:
         page.keyboard.press("Enter")
         page.locator("#bio #greeting").wait_for()
         assert "/portfolio/pages.js" in requested
+        assert "/portfolio/jasper.js" in requested
+        assert "/portfolio/art/light/jasper-poses.webp" in requested
+        assert "/portfolio/art/light/christmas1.webp" not in requested
         assert page.locator("#main").evaluate("e => e === document.activeElement")
         page.goto(base + "/#home")
         page.get_by_role("button", name="Pet Jasper").focus()

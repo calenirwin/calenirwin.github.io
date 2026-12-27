@@ -22,7 +22,7 @@
 window.portfolioArt = (() => {
   const root = document.documentElement;
   const phone = matchMedia('(max-width: 760px)');
-  const small = /^(sculpt|christmas|dusk|atlas|work|writing|rail|nook-\w+|nav\/\w+|\w+(?:land|0|1))$/;
+  const small = /^(sculpt|christmas|dusk|atlas|work|writing|jasper-poses|nook-\w+|nav\/\w+|\w+(?:land|0|1))$/;
   function url(key) {
     if (key === 'styles/scenery' || key === 'styles/portraits') return '/portfolio/art/' + key + '.webp?v=4x4';
     if (key === 'christmasland' && matchMedia('(max-aspect-ratio: 4/5)').matches)
@@ -43,7 +43,7 @@ window.portfolioArt = (() => {
     }
     if (section === 'library') return 'nook-' + skin;
     if (section === 'about' && !['cv', 'resume'].includes(sub)) {
-      return dusk ? 'rail' : skin + '1';
+      return 'jasper-poses';
     }
     return null;
   }
@@ -62,7 +62,8 @@ window.portfolioArt = (() => {
   // Use the versioned map so each parallel request is reused by import().
   if (direct || section === 'about' || section === 'library') {
     const { imports } = JSON.parse(document.querySelector('script[type="importmap"]').textContent);
-    const dependencies = !direct && section === 'library' ? ['content'] : ['pages', 'content', 'age'];
+    const dependencies = direct ? ['pages', 'content'] : section === 'library' ? ['content'] : [];
+    if (section === 'about') dependencies.push('jasper', 'age');
     if (section === 'writing') dependencies.push('writing');
     if (section === 'library') dependencies.push('library');
     for (const file of dependencies) {

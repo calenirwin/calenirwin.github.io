@@ -1,7 +1,8 @@
 import { initAppearance, sceneryFor } from './looks.js';
 // Start independent imports together.
 function loadPages(page) {
-  const feature = page === 'writing' ? import('./writing.js') :
+  const feature = page === 'about' ? import('./jasper.js') :
+    page === 'writing' ? import('./writing.js') :
     page === 'library' ? import('./library.js') : null;
   return Promise.all([import('./pages.js'), feature]);
 }
@@ -110,7 +111,7 @@ function lookArt(style, theme) {
 function waitForArt(page, sub) {
   const key = first(page, sub);
   const host = page === 'home' ? stage : page === 'projects' ? $('.front .bookart, .bigbook .bookart, .shelf-entry .bookart') :
-    page === 'writing' ? $('.desk-art') : page === 'library' ? $('.fireside') : $('.station');
+    page === 'writing' ? $('.desk-art') : page === 'library' ? $('.fireside') : $('.jasper-scene');
   if (!key || !host) return arrival.finish();
   const end = arrival.start(host);
   const assets = [ready(key, 'high')];
@@ -155,14 +156,6 @@ const seqs = {
     [2, 150],
     [1, 140],
     [0, 650],
-  ],
-  // A short glance at the metro, then back to the viewer.
-  rail: [
-    [0, 2350],
-    [1, 210],
-    [2, 1380],
-    [1, 210],
-    [3, 1150],
   ],
   writing: [
     [0, 270],
@@ -230,9 +223,8 @@ export function animateFrame(el, key, loop = false, done = () => {}) {
     // The other themes pair two scenes per sheet, one per row.
     let cell = frame;
     if (skin() !== 'dusk' && key !== 'pet' && key !== 'nook') {
-      const rowStart = key === 'work' || key === 'rail' ? 2 : 0;
-      const alternate = key === 'rail' ? frame === 2 : frame >= 2;
-      cell = rowStart + Number(alternate);
+      const rowStart = key === 'work' ? 2 : 0;
+      cell = rowStart + Number(frame >= 2);
     }
     el.style.backgroundPosition = xy[cell];
     clips.set(el, setTimeout(step, ms));
@@ -393,8 +385,6 @@ document.addEventListener('pointerdown', (e) => {
 motion.addEventListener('change', () => {
   endPreview();
   stopPet();
-  const rail = $('#bio .rail');
-  if (rail && !quiet()) animateFrame(rail, 'rail', true);
 });
 $('.skip-link').onclick = (e) => {
   e.preventDefault();
@@ -415,10 +405,9 @@ if (house) {
 // Hold the outgoing image while the new one comes in. Capture the exact
 // sprite frame, including its crop, rather than reloading a whole scene.
 function capture(el) {
-  const { backgroundImage, backgroundPosition, backgroundSize, opacity, maskImage, maskComposite } = getComputedStyle(el);
+  const { backgroundImage, backgroundPosition, backgroundSize, opacity } = getComputedStyle(el);
   const frame = { backgroundImage, backgroundPosition, backgroundSize, opacity };
-  if (el.matches('.rail')) Object.assign(frame, { maskImage, maskComposite });
-  if (el.parentElement === projection || el.matches('.rail, .chair, .desk-art .writing')) {
+  if (el.parentElement === projection || el.matches('.chair, .desk-art .writing')) {
     Object.assign(frame, {
       left: el.offsetLeft + 'px', top: el.offsetTop + 'px',
       width: el.offsetWidth + 'px', height: el.offsetHeight + 'px',
@@ -492,11 +481,9 @@ function lookFiles({ style, theme }) {
   if (modal.open && theme === 'christmas') files.push(christmasPreview());
   const desk = $('.desk-art .writing');
   const chair = $('.fireside .chair');
-  const rail = $('#bio .rail');
   if (desk) files.push(first('writing', '', options));
   if (chair) files.push('nook-' + theme);
-  if (rail) files.push(first('about', '', options));
-  return { portrait, landscape, files, desk, chair, rail };
+  return { portrait, landscape, files, desk, chair };
 }
 
 function warmLook(choice) {
@@ -541,7 +528,7 @@ async function applyLook({ style, theme }, tiles) {
   requested = key;
   const current = ++revision;
   const same = root.dataset.art === style && skin() === theme;
-  const { portrait, landscape, files, desk, chair, rail } = lookFiles({ style, theme });
+  const { portrait, landscape, files, desk, chair } = lookFiles({ style, theme });
   const prior = { style: root.dataset.art, theme: skin() };
   const previousLand = lookArt(prior.style, prior.theme).landscape;
   const previousPair = first('home');
@@ -592,10 +579,7 @@ async function applyLook({ style, theme }, tiles) {
     for (const a of nav) changing.add(a.firstElementChild);
   }
   if (desk && (sceneChanged || prior.style.startsWith('chibi-') || style.startsWith('chibi-'))) changing.add(desk);
-  if (sceneChanged) {
-    if (chair) changing.add(chair);
-    if (rail) changing.add(rail);
-  }
+  if (sceneChanged && chair) changing.add(chair);
   const frames = quiet() ? [] : [...changing].filter(el => el.isConnected).map(el => [el, capture(el)]);
   for (const a of nav) freeze(a.firstElementChild);
   if (prior.style !== style) root.dataset.art = style;
@@ -604,7 +588,6 @@ async function applyLook({ style, theme }, tiles) {
   for (const [el, frame] of frames) dissolve(el, frame);
   if (sceneChanged) {
     matchBrowserColour();
-    if (rail?.isConnected) animateFrame(rail, 'rail', true);
     window.dispatchEvent(new Event('skin'));
   }
 }
@@ -823,7 +806,7 @@ if (house) {
   legacyLinks();
   window.addEventListener('hashchange', legacyLinks);
   waitForArt('about');
-  import('./pages.js').then(({ mountPage }) => mountPage('about', '', $('#inside'), animateFrame)).catch(() => {});
+  import('./jasper.js').then(({ about }) => about($('#inside'))).catch(() => {});
 } else if (root.dataset.page === 'library') {
   import('./library.js').then(({ library }) => {
     library('', $('#inside'));

@@ -1,4 +1,3 @@
-import { ageAdjective } from './age.js';
 import { scenes, escapeText } from './content.js';
 // Use the same rendered covers, copy and links as the standalone project pages.
 const books = scenes.projects.map(({ id, name, project }) => {
@@ -110,19 +109,8 @@ function projects(id, el) {
     '<div class="bigbook">' + b.cover + '</div><article><h1>' + b.name + '</h1>' + b.summary + '</article></div>';
 }
 
-function about(el, animate) {
-  const template = document.getElementById('about-page');
-  if (template) el.replaceChildren(template.content.cloneNode(true));
-  const birth = el.querySelector('[data-birth]');
-  if (birth) {
-    const age = ageAdjective(birth.dataset.birth);
-    birth.textContent = age || '';
-  }
-  animate(el.querySelector('.rail'), 'rail', true);
-}
-
 export function mountPage(p, sub, el, animate, feature) {
-  if (p === 'about') return about(el, animate);
+  if (p === 'about') return feature.about(el);
   if (p === 'projects') return projects(sub, el);
   if (p === 'writing') return feature.writing(sub, el, animate);
   if (p === 'library') return feature.library(sub, el);

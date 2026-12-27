@@ -1,25 +1,25 @@
 ---
 import { getEntry, render } from 'astro:content';
-import SocialLinks from './SocialLinks.astro';
+import JasperMeadow from './JasperMeadow.astro';
 
 const page = (await getEntry('pages', 'about'))!;
 const { Content } = await render(page);
 const bio = page.data;
+const [hello, name] = (bio.greeting || '').split(/(?<=!) (.+)/s);
 const cv = (await getEntry('pages', 'cv'))!;
 const pdf = cv.data.download.startsWith('/files/') && cv.data.download;
 const [dedication, rest] = (bio.outside || '').split('{age}');
 ---
 <section id="bio" aria-labelledby="greeting">
-  <div class="station" aria-hidden="true"><div class="still rail"></div></div>
-  <div class="bio-copy">
-    <h1 id="greeting">{bio.greeting}</h1>
+  <header class="bio-opening">
+    <h1 id="greeting">{hello}{name && <> <em>{name}</em></>}</h1>
     <p class="bio-intro">{bio.introduction}</p>
+  </header>
+  <div class="jasper-margin"><JasperMeadow /></div>
+  <div class="bio-copy">
     <Content />
     <div class="jasper-spotlight">
-      <div class="jasper-portrait">
-        <span class="jasper-today" role="img" aria-label="Jasper in his yellow bandana"></span>
-        <button class="pet-jasper" type="button" aria-label="Pet Jasper" title="Pet Jasper"></button>
-      </div>
+      <div class="jasper-rest" aria-hidden="true"><span class="jasper-dog"></span></div>
       <p>{dedication}{rest !== undefined && <><span data-birth={bio.jasperBirth}></span>{' ' + rest.trimStart()}</>}</p>
     </div>
     <div class="profile-links cvlinks">
@@ -29,7 +29,6 @@ const [dedication, rest] = (bio.outside || '').split('{age}');
         </svg>
         Résumé
       </a>
-      <SocialLinks />
       <a class="library-link" href="/library/" data-route="library">Books &amp; music <span aria-hidden="true">→</span></a>
     </div>
   </div>

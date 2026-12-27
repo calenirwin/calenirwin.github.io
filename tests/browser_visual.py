@@ -267,17 +267,19 @@ with sync_playwright() as p:
                 portrait = "sculpt" if theme == "dusk" else theme
                 check_art(page.locator("#pet .pair"), portrait)
                 page.screenshot(path=str(OUT / f"theme-{theme}.png"))
-                # The paired themes put Projects and the metro in the lower row.
+                # The paired themes put Projects in the lower row.
                 oxford = theme == "dusk"
                 for scene in ("atlas", "work", "writing"):
                     sheet = scene if oxford else theme + ("1" if scene == "writing" else "0")
                     origin = "0% 100%" if not oxford and scene == "work" else "0% 0%"
                     check_art(page.locator(f".cast .{scene}"), "nav/" + sheet, origin)
                 page.goto(BASE + "/#about")
-                rail = page.locator("#bio .rail")
-                check_art(rail, "rail" if oxford else theme + "1", "0% 0%" if oxford else "0% 100%")
-                assert page.locator(".station").get_attribute("aria-hidden") == "true"
-                rail.screenshot(path=str(OUT / f"metro-{theme}.png"))
+                meadow = page.locator("#bio .meadow")
+                check_art(meadow.locator(".jasper-dog"), "jasper-poses", "0% 0%")
+                assert "Jasper" in meadow.get_attribute("aria-label")
+                assert not page.locator("#bio .rail, #bio .station").count()
+                assert not meadow.evaluate("e => e.getAnimations({subtree:true}).length")
+                meadow.screenshot(path=str(OUT / f"jasper-{theme}.png"))
                 page.goto(BASE + "/#library")
                 check_art(page.locator(".chair"), "nook-" + theme)
                 page.locator(".chair").screenshot(path=str(OUT / f"reading-{theme}.png"))
@@ -358,7 +360,10 @@ with sync_playwright() as p:
     check_art(page.locator("#pet .pair"), "christmas")
     assert page.get_by_role("link", name="About").get_attribute("href") == "/about/"
     page.get_by_role("link", name="About").click()
-    assert "my Australian Shepherd" in page.locator(".jasper-spotlight").inner_text().replace("\xa0", " ")
+    assert "my fluffy boy Jasper" in page.locator(".jasper-spotlight").inner_text()
+    assert "Last Month in AI" in page.locator(".bio-copy").inner_text()
+    assert page.locator(".meadow .jasper-dog").is_visible()
+    assert page.locator(".pet-jasper").is_hidden()
     assert page.get_by_role("link", name="View résumé (PDF)").is_visible()
     page.get_by_role("link", name="Books & music").click()
     assert page.get_by_role("link", name="Seba Jun on Spotify").is_visible()
