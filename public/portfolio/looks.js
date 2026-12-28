@@ -62,7 +62,7 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     el.innerHTML = typeset(face);
     if (first || !looks.open || reduced.matches) return;
     // Keep the baseline and the surrounding layout fixed during a font swap.
-    const timing = { duration: 145, easing: 'ease-out' };
+    const timing = { ...lookTiming, duration: 320 };
     previous.classList.add('old-lettering');
     el.firstElementChild.animate({ opacity: [0, 1] }, timing);
     el.append(previous);
@@ -215,7 +215,7 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     updatePreviews();
     syncFonts();
     $('#look-status').textContent = summary();
-    applyLook(choice, previewTiles());
+    applyLook(choice);
   }
   function roll(b) {
     const dice = b.querySelector('.dice');
@@ -244,13 +244,13 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
   // landscape varies by art style, with Chibi sharing three scenery cells.
   const originals = art.filter(item => !item.scenery);
   const tiles = [];
-  function previewTiles(style = find('style', choice.style), theme = find('theme', choice.theme)) {
+  function previewTiles(style, theme) {
     const row = themes.indexOf(theme);
     const scenery = row === 0 ? originals.findIndex(a => a.id === (style.scenery || style.id))
       : originals.length + row - 1;
     return {
-      landscape: { sheet: 'styles/scenery', index: scenery, columns: 4, rows: 4 },
-      portrait: { sheet: 'styles/wardrobe', index: row * art.length + art.indexOf(style),
+      landscape: { index: scenery, columns: 4, rows: 4 },
+      portrait: { index: row * art.length + art.indexOf(style),
         columns: art.length, rows: themes.length },
     };
   }
@@ -403,7 +403,7 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     const index = themes.findIndex((t) => t.id === choice.theme);
     choice.theme = themes[(index + dir + themes.length) % themes.length].id;
     saveSelection('cycle');
-    applyLook(choice, previewTiles());
+    applyLook(choice);
   }
   opener.onclick = openPicker;
   looks.addEventListener('cancel', (e) => {

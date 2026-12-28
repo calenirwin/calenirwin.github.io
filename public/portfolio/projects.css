@@ -1,6 +1,10 @@
 /* Without scripting every preview is an ordinary external link and caption. */
 .carousel {
   --preview: min(55vw, 85dvh, 920px);
+  --spread: 86%;
+  --depth: 1350px;
+  --tilt: -23deg;
+  --scale: .73;
   overflow: clip;
   min-height: calc(100svh - var(--bar));
   display: grid;
@@ -81,37 +85,39 @@
   text-wrap: balance;
 }
 
-/* Each neighbouring screen is the control that brings it forward. */
-.carousel.enhanced .track {
-  gap: 0;
-  touch-action: pan-y pinch-zoom;
-  isolation: isolate;
-}
-.carousel.enhanced figure {
-  display: contents;
-}
-.carousel.enhanced .project-tile {
-  grid-area: 1 / 1;
-  width: var(--preview);
-  touch-action: pan-y pinch-zoom;
-  transform: translateX(calc(var(--side) * 86%)) perspective(1350px) rotateY(calc(var(--side) * -23deg)) scale(.73);
-  filter: brightness(.7) saturate(.8);
-}
-.carousel.enhanced .project-tile.front {
-  filter: none;
-  transform: translateX(0) perspective(1350px) rotateY(0deg) scale(1);
-  z-index: 2;
+/* Direct links put the requested project first. Give it its final dimensions
+   while the carousel module loads, without animating from the static list. */
+.carousel:is(.preparing, .enhanced), [data-signing] .carousel {
+  & .track {
+    gap: 0;
+    touch-action: pan-y pinch-zoom;
+    isolation: isolate;
+  }
+  & figure { display: contents; }
+  &:not(.enhanced) figure:last-child { --side: -1; }
+  &:not(.enhanced) figure:nth-child(n+3):not(:last-child) { display: none; }
+  & .project-tile {
+    grid-area: 1 / 1;
+    width: var(--preview);
+    transform: translateX(calc(var(--side, 1) * var(--spread))) perspective(var(--depth))
+      rotateY(calc(var(--side, 1) * var(--tilt))) scale(var(--scale));
+    filter: brightness(.7) saturate(.8);
+  }
+  & .window-bar svg { opacity: 0; }
+  & .carousel-caption {
+    grid-area: 2 / 1;
+    visibility: hidden;
+  }
+  & .front, &:not(.enhanced) figure:first-child .project-tile {
+    filter: none;
+    transform: translateX(0) perspective(var(--depth)) rotateY(0deg) scale(1);
+    z-index: 2;
+    & .window-bar svg { opacity: 1; }
+    & + .carousel-caption { visibility: visible; }
+  }
 }
 /* The old centre stays over the screen travelling behind both neighbours. */
 .carousel.enhanced .project-tile.departing { z-index: 1; }
-.carousel.enhanced .project-tile:not(.front) .window-bar svg { opacity: 0; }
-.carousel.enhanced .carousel-caption {
-  grid-area: 2 / 1;
-  visibility: hidden;
-}
-.carousel.enhanced .front + .carousel-caption {
-  visibility: visible;
-}
 .carousel.enhanced .project-tile:is(:hover, :focus-visible) {
   filter: none;
 }
@@ -307,11 +313,14 @@
 .gull-ideas b:last-child { margin-left: auto; }
 
 @media (max-width: 760px), (orientation: portrait) {
-  .carousel { --preview: min(72vw, 100vw - 108px, 75svh); }
-  #inside .carousel-caption p { font-size: clamp(.875rem, 4.4vw, 1.125rem); }
-  .carousel.enhanced .project-tile:not(.front) {
-    transform: translateX(calc(var(--side) * 78%)) perspective(800px) rotateY(calc(var(--side) * -32deg)) scale(.63);
+  .carousel {
+    --preview: min(72vw, 100vw - 108px, 75svh);
+    --spread: 78%;
+    --depth: 800px;
+    --tilt: -32deg;
+    --scale: .63;
   }
+  #inside .carousel-caption p { font-size: clamp(.875rem, 4.4vw, 1.125rem); }
 }
 @media (max-height: 590px) and (orientation: landscape) {
   .carousel {
@@ -322,12 +331,30 @@
   #inside .carousel-caption p { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .carousel.enhanced .project-tile {
-    transition: transform .55s var(--ease), filter .35s ease;
+  .carousel.cycling .project-tile {
+    transition: transform var(--blend), filter var(--blend);
   }
-  .front + .carousel-caption { animation: openpage .4s ease-out; }
+  /* The third screen recedes as it passes through the gap at the back. */
+  .carousel.cycling .project-tile:not(.front, .departing) {
+    animation: pass-behind 520ms ease-in-out;
+  }
+  @keyframes pass-behind {
+    0%, 100% { opacity: 1; }
+    29%, 52% { opacity: 0; }
+  }
+  .carousel.enhanced .carousel-caption p { opacity: 0; }
+  .carousel.enhanced .front + .carousel-caption p {
+    opacity: 1;
+    visibility: visible;
+  }
+  .carousel.cycling .carousel-caption p {
+    transition: opacity 175ms ease-in, visibility 0s 175ms;
+  }
+  .carousel.cycling .front + .carousel-caption p {
+    transition: opacity 330ms 160ms ease-out;
+  }
   .project-preview, .window-bar svg, .ridge, .ridge-scene::before, .catalogue-products img, .gull-sky img {
-    transition: transform .65s var(--ease), opacity .25s;
+    transition: transform var(--blend), opacity .25s;
   }
   .project-tile:is(:hover,:focus-visible) .project-preview { transform: translateY(-2.5%); }
   .front:is(:hover,:focus-visible) .window-bar svg { transform: translate(7%, -7%); }

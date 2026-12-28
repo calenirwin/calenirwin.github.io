@@ -6,8 +6,24 @@
     color-mix(in srgb, var(--tint) 9%, transparent),
     transparent 56%
   );
-  animation: openpage 0.4s var(--ease);
 }
+/* Fade the old viewport over the live page. A second snapshot would
+   intercept clicks and stretch long articles to the destination's height. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root[data-blending] { view-transition-name: none; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-old(root) {
+    animation: page-leave var(--blend) both;
+    mix-blend-mode: normal;
+    z-index: 1;
+  }
+  ::view-transition-new(root) { animation: none; }
+  @supports not (view-transition-name: none) {
+    html:not(:has(#home)) #inside { animation: page-blend var(--blend); }
+  }
+}
+@keyframes page-blend { from { opacity: 0; } to { opacity: 1; } }
+@keyframes page-leave { from { opacity: 1; } to { opacity: 0; } }
 /* Share the homepage landscape on both permanent and in-place reading routes.
    Let it shine behind illustrations, then fade it out before the body copy. */
 @media screen {
@@ -64,14 +80,6 @@
       height: min(80vw, 52svh);
       mask-image: linear-gradient(transparent, #000 30%, #000 72%, transparent);
     }
-  }
-}
-@keyframes openpage {
-  from {
-    opacity: 0.15;
-  }
-  to {
-    opacity: 1;
   }
 }
 html:not([data-page='home']) #mast {

@@ -56,7 +56,7 @@ try:
             assert page.evaluate("window.sceneFade")
             def settled():
                 # Wait on actual compositor cleanup, not a fixed number of CPU milliseconds.
-                page.locator(".old-lettering, .look-proof, .look-detail, .outgoing-art, .old-tile").first.wait_for(
+                page.locator(".old-lettering, .outgoing-art, .old-tile").first.wait_for(
                     state="detached", timeout=1800
                 )
 
@@ -88,28 +88,35 @@ try:
                 el.offsetWidth >= 44 && el.offsetWidth >= el.scrollWidth && el.querySelector("svg")
             )""")
             assert not panel.locator(".looks-actions").count()
+            def portraits():
+                return page.evaluate("""() => ['#pet .pair', '.look-pair', '.look-land'].map(selector => {
+                    const node = document.querySelector(selector);
+                    const style = getComputedStyle(node);
+                    return [style.backgroundImage, style.backgroundSize, style.backgroundPosition,
+                            node.offsetWidth, node.offsetHeight, node.childElementCount];
+                })""")
+            original = portraits()
+            assert original[0][0] == original[1][0] and 'sculpt.webp' in original[0][0]
             first = pending["/portfolio/art/styles/chibi-pixel/home.webp"] = threading.Event()
             second = pending["/portfolio/art/styles/felt/nav.webp"] = threading.Event()
             panel.locator('[data-value="chibi-pixel"]').click()
-            proof = panel.locator('.look-pair .look-proof[data-file="styles/chibi-pixel/home"]')
-            proof.wait_for()
-            assert proof.evaluate("el => el.width === 160 && el.height === 160")
-            assert panel.locator(".look-land .look-proof").evaluate("el => el.width === 430 && el.height === 160")
+            panel.locator('.look-preview[aria-busy="true"]').wait_for()
             assert page.locator("html").get_attribute("data-art") == "sculpt"
             page.wait_for_timeout(240)
-            panel.screenshot(path=out / f"instant-{width}.png")
+            assert portraits() == original
             panel.locator('[data-value="felt"]').click()
-            panel.locator('.look-pair .look-proof[data-file="styles/felt/home"]').wait_for()
             first.set()
             page.wait_for_timeout(260)
-            # The first download arrived late. Neither layer can revert.
-            assert panel.locator(".look-pair .look-proof").get_attribute("data-file") == "styles/felt/home"
-            assert page.locator("#pet .look-proof").get_attribute("data-file") == "styles/felt/home"
-            panel.screenshot(path=out / f"before-detail-{width}.png")
+            # Neither the late response nor a grid-sized substitute can replace the full portrait.
+            assert portraits() == original
+            panel.screenshot(path=out / f"before-blend-{width}.png")
             second.set()
             page.locator('html[data-art="felt"]').wait_for()
             settled()
-            panel.screenshot(path=out / f"after-detail-{width}.png")
+            final = portraits()
+            assert final[0][0] == final[1][0] and 'styles/felt/home' in final[0][0]
+            assert [item[1:] for item in final] == [item[1:] for item in original]
+            panel.screenshot(path=out / f"after-blend-{width}.png")
             pending.clear()
 
             # A rapid burst ends on a warm selection, with no queued exits.
@@ -120,13 +127,14 @@ try:
             page.locator('html[data-art="chibi-pixel"]').wait_for()
             settled()
             assert panel.locator(".look-pair").evaluate("el => getComputedStyle(el).backgroundImage.includes('chibi-pixel/home')")
-            # Closing during a cold load leaves the selected portrait on Home.
+            # Close mid-load. Home holds its sharp portrait until the new one arrives.
+            before_close = portraits()[0]
             third = pending["/portfolio/art/styles/woodcut/home.webp"] = threading.Event()
             panel.locator('[data-value="woodcut"]').click()
-            page.locator('#pet [data-file="styles/woodcut/home"]').wait_for()
+            panel.locator('.look-preview[aria-busy="true"]').wait_for()
             page.keyboard.press("Escape")
             panel.wait_for(state="hidden")
-            assert page.locator("#pet .look-proof").is_visible()
+            assert portraits()[0] == before_close
             third.set()
             page.locator('html[data-art="woodcut"]').wait_for()
             settled()
@@ -158,7 +166,7 @@ try:
                 panel.locator('[data-part="theme"]').click()
             panel.locator('[data-value="coast"]').click()
             page.locator('html[data-skin="coast"]').wait_for()
-            assert not page.locator(".old-tile, .outgoing-art, .look-detail").count()
+            assert not page.locator(".old-tile, .outgoing-art").count()
             assert not errors, errors
             page.close()
             print(f"{width}px passed cold preview, late responses, rapid changes, close during load and About.", flush=True)
