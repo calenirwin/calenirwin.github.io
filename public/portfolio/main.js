@@ -34,6 +34,29 @@ document.addEventListener('click', e => {
 });
 root.classList.add('interactive');
 
+// About is mounted from a template on each visit. Share one Toronto clock
+// across the permanent page and every in-place copy of the contact links.
+if ($('.calendar-sheet')) {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', day: 'numeric' });
+  const hour = 3_600_000;
+  let timer;
+  function refreshCalendar() {
+    window.clearTimeout(timer);
+    if (document.hidden) return;
+    const now = Date.now();
+    const date = day.format(now);
+    for (const sheet of document.querySelectorAll('.calendar-sheet')) {
+      if (sheet.dataset.day !== date) sheet.dataset.day = date;
+    }
+    // Toronto midnight always lands on the hour, even across daylight saving changes.
+    timer = window.setTimeout(refreshCalendar, hour - now % hour);
+  }
+  refreshCalendar();
+  window.addEventListener('portfolio:route-ready', refreshCalendar);
+  window.addEventListener('pageshow', refreshCalendar);
+  document.addEventListener('visibilitychange', refreshCalendar);
+}
+
 // Keep the fixed header legible when copy scrolls underneath it.
 const mast = $('#mast');
 function shadeHeader() {
