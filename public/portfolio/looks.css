@@ -89,111 +89,6 @@
   src: url(fonts/titles/classic.woff2) format('woff2');
 }
 
-[data-art='gouache'] {
-  --art-home: url(art/styles/gouache/home.webp);
-  --art-atlas: url(art/styles/gouache/atlas.webp);
-  --art-work: url(art/styles/gouache/work.webp);
-  --art-writing: url(art/styles/gouache/writing.webp);
-  --art-nav: url(art/styles/gouache/nav.webp);
-  --art-land: url(art/styles/gouache/land.webp);
-}
-[data-art='low-poly'] {
-  --art-home: url(art/styles/low-poly/home.webp);
-  --art-atlas: url(art/styles/low-poly/atlas.webp);
-  --art-work: url(art/styles/low-poly/work.webp);
-  --art-writing: url(art/styles/low-poly/writing.webp);
-  --art-nav: url(art/styles/low-poly/nav.webp);
-  --art-land: url(art/styles/low-poly/land.webp);
-}
-[data-art='shonen'] {
-  --art-home: url(art/styles/shonen/home.webp);
-  --art-atlas: url(art/styles/shonen/atlas.webp);
-  --art-work: url(art/styles/shonen/work.webp);
-  --art-writing: url(art/styles/shonen/writing.webp);
-  --art-nav: url(art/styles/shonen/nav.webp);
-  --art-land: url(art/styles/shonen/land.webp);
-}
-[data-art='woodcut'] {
-  --art-home: url(art/styles/woodcut/home.webp);
-  --art-atlas: url(art/styles/woodcut/atlas.webp);
-  --art-work: url(art/styles/woodcut/work.webp);
-  --art-writing: url(art/styles/woodcut/writing.webp);
-  --art-nav: url(art/styles/woodcut/nav.webp);
-  --art-land: url(art/styles/woodcut/land.webp);
-}
-[data-art='16-bit'] {
-  --art-home: url(art/styles/16-bit/home.webp);
-  --art-atlas: url(art/styles/16-bit/atlas.webp);
-  --art-work: url(art/styles/16-bit/work.webp);
-  --art-writing: url(art/styles/16-bit/writing.webp);
-  --art-nav: url(art/styles/16-bit/nav.webp);
-  --art-land: url(art/styles/16-bit/land.webp);
-}
-[data-art='felt'] {
-  --art-home: url(art/styles/felt/home.webp);
-  --art-atlas: url(art/styles/felt/atlas.webp);
-  --art-work: url(art/styles/felt/work.webp);
-  --art-writing: url(art/styles/felt/writing.webp);
-  --art-nav: url(art/styles/felt/nav.webp);
-  --art-land: url(art/styles/felt/land.webp);
-}
-[data-art='stained-glass'] {
-  --art-home: url(art/styles/stained-glass/home.webp);
-  --art-atlas: url(art/styles/stained-glass/atlas.webp);
-  --art-work: url(art/styles/stained-glass/work.webp);
-  --art-writing: url(art/styles/stained-glass/writing.webp);
-  --art-nav: url(art/styles/stained-glass/nav.webp);
-  --art-land: url(art/styles/stained-glass/land.webp);
-}
-[data-art='sunday-comics'] {
-  --art-home: url(art/styles/sunday-comics/home.webp);
-  --art-atlas: url(art/styles/sunday-comics/atlas.webp);
-  --art-work: url(art/styles/sunday-comics/work.webp);
-  --art-writing: url(art/styles/sunday-comics/writing.webp);
-  --art-nav: url(art/styles/sunday-comics/nav.webp);
-  --art-land: url(art/styles/sunday-comics/land.webp);
-}
-[data-art='champion'] {
-  --art-home: url(art/styles/champion/home.webp);
-  --art-atlas: url(art/styles/champion/atlas.webp);
-  --art-work: url(art/styles/champion/work.webp);
-  --art-writing: url(art/styles/champion/writing.webp);
-  --art-nav: url(art/styles/champion/nav.webp);
-  --art-land: url(art/styles/champion/land.webp);
-}
-[data-art='duelist'] {
-  --art-home: url(art/styles/duelist/home.webp);
-  --art-atlas: url(art/styles/duelist/atlas.webp);
-  --art-work: url(art/styles/duelist/work.webp);
-  --art-writing: url(art/styles/duelist/writing.webp);
-  --art-nav: url(art/styles/duelist/nav.webp);
-  --art-land: url(art/styles/duelist/land.webp);
-}
-[data-art='chibi-cel'] {
-  --art-home: url(art/styles/chibi-cel/home.webp);
-  --art-atlas: url(art/styles/chibi-cel/atlas.webp);
-  --art-work: url(art/styles/chibi-cel/work.webp);
-  --art-writing: url(art/styles/chibi-cel/writing.webp);
-  --art-nav: url(art/styles/chibi-cel/nav.webp);
-  --art-land: url(art/styles/shonen/land.webp);
-}
-[data-art='chibi-pixel'] {
-  --art-home: url(art/styles/chibi-pixel/home.webp);
-  --art-atlas: url(art/styles/chibi-pixel/atlas.webp);
-  --art-work: url(art/styles/chibi-pixel/work.webp);
-  --art-writing: url(art/styles/chibi-pixel/writing.webp);
-  --art-nav: url(art/styles/chibi-pixel/nav.webp);
-  --art-land: url(art/styles/16-bit/land.webp);
-}
-[data-art='chibi-round'] {
-  --art-home: url(art/styles/chibi-round/home.webp);
-  --art-atlas: url(art/styles/chibi-round/atlas.webp);
-  --art-work: url(art/styles/chibi-round/work.webp);
-  --art-writing: url(art/styles/chibi-round/writing.webp);
-  --art-nav: url(art/styles/chibi-round/nav.webp);
-  --art-land: url(art/styles/gouache/land.webp);
-}
-
 /* The preview and controls stay in the top layer. The page never resizes. */
 #looks {
   --rim: max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom));
@@ -349,12 +244,22 @@
   display: grid;
   gap: clamp(9px, 1.3dvh, 15px) clamp(8px, 0.83vw, 13px);
 }
+/* Give each style the same space, centring a partial final row. */
 #looks .styles {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  --columns: 4;
+  --gutter: clamp(8px, 0.83vw, 13px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--gutter);
+}
+#looks .styles .style {
+  flex: 0 0 calc((100% + var(--gutter)) / var(--columns) - var(--gutter));
+  min-width: 0;
 }
 @media (min-width: 901px) {
   #looks .styles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    --columns: 5;
   }
   #looks .styles .option-label {
     font-size: 14px;
@@ -540,7 +445,7 @@
 }
 @media (max-width: 720px) and (orientation: landscape) {
   #looks .styles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --columns: 3;
   }
 }
 @media (max-width: 900px) and (orientation: portrait) {
@@ -605,7 +510,6 @@
     display: none;
   }
   #looks .styles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: clamp(7px, 1dvh, 12px);
   }
   #looks .styles .looks-option {
@@ -709,102 +613,13 @@
     rotate: -12deg;
   }
 }
-#looks .layer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-#looks .sample[hidden] {
-  display: none;
-}
-#looks .feature {
-  grid-column: span 2;
-}
-#looks .feature .layer {
-  width: 36%;
-  isolation: isolate;
-}
-#looks .feature .before {
-  right: auto;
-  width: 39%;
-  clip-path: polygon(0 0, 100% 0, 74% 100%, 0 100%);
-}
-#looks .feature .after {
-  left: auto;
-  width: 39%;
-  clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%);
-}
-#looks .feature .main {
-  inset: 0 26%;
-  width: auto;
-  clip-path: polygon(21% 0, 100% 0, 79% 100%, 0 100%);
-}
-
-#looks .feature .main .sample {
-  scale: 0.95;
-}
-#looks .feature .before .sample {
-  margin-left: -5%;
-  top: 9% !important;
-}
-#looks .feature .after .sample {
-  margin-left: 3%;
-  top: 9% !important;
-}
-#looks .feature .option-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-}
-#looks .outfit-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 14px;
-  letter-spacing: -0.02em;
-  font-weight: 470;
-  color: var(--dim);
-}
-#looks .feature[aria-pressed='true'] .outfit-count {
-  color: #ffe7b9;
-}
-#looks .style:not(.feature) .outfit-count {
-  position: absolute;
-  bottom: calc(1.25em + 10px);
-  right: 3px;
-  border-radius: 5px;
-  background: #071628e0;
-  padding: 1px 5px;
-}
-#looks .theme-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 9px;
-  margin-bottom: clamp(8px, 1.1dvh, 15px);
-}
-#looks .theme-head h3 {
-  margin: 0;
-}
-#looks #coverage {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 14px;
-  color: var(--dim);
-  font-weight: 480;
-}
-#looks .has-outfits #coverage {
-  color: var(--accent);
-}
 #looks .themes .tile {
   height: clamp(58px, min(9dvh, 6.3vw), 93px);
 }
 #looks .themes .window {
   background: linear-gradient(170deg, #223a54, #15253c);
 }
-#looks .themes .layer:has(.sample:not([hidden])) .vista {
+#looks .themes .vista {
   opacity: 0.83;
 }
 #looks .themes .sample {
@@ -820,12 +635,6 @@
   top: 2px;
 }
 @media (min-width: 901px) and (max-height: 825px) {
-  #looks .theme-head {
-    margin-bottom: 8px;
-  }
-  #looks .looks-scroll .theme-head h3 {
-    margin: 0;
-  }
   #looks .themes .tile {
     height: clamp(51px, 8.35dvh, 69px);
   }
@@ -842,10 +651,6 @@
   }
 }
 @media (max-width: 900px) and (orientation: portrait) {
-  #looks .looks-scroll .theme-head {
-    justify-content: flex-start;
-    margin: 0 0 12px;
-  }
   #looks .themes {
     gap: clamp(9px, 1.7dvh, 16px) 12px;
   }
@@ -853,25 +658,11 @@
     height: clamp(55px, min(25.5vw, 25dvh - 110px), 118px);
   }
 
-  #looks .themes .layer {
-    left: 0;
-    right: 0;
-  }
   #looks .themes .tick {
     top: 4px;
     right: 4px;
     width: 19px;
     height: 19px;
-  }
-  #looks .feature .option-label {
-    gap: 6px;
-  }
-  #looks .outfit-count {
-    gap: 2px;
-  }
-  #looks .feature .option-label,
-  #looks .outfit-count {
-    white-space: nowrap;
   }
 }
 @media (max-width: 900px) and (orientation: portrait) and (max-height: 770px) {
@@ -881,23 +672,11 @@
   #looks .themes .tile {
     height: clamp(49px, calc(13dvh - 12px), 84px);
   }
-  #looks .looks-scroll .theme-head {
-    margin-bottom: 8px;
-  }
   #looks .themes {
     row-gap: 9px;
   }
 }
 @media (max-width: 360px) and (orientation: portrait) {
-  #looks .outfit-count svg {
-    display: none;
-  }
-  #looks .feature .option-label {
-    gap: 5px;
-  }
-  #looks .outfit-count {
-    font-stretch: 90%;
-  }
   #looks .looks-tabs button:first-child {
     flex: 1.24;
   }
@@ -1276,14 +1055,13 @@
 #looks button {
   font-family: Mona, system-ui, sans-serif;
 }
-#looks .layer .vista,
-#looks .layer .sample {
+#looks .window .vista,
+#looks .window .sample {
   display: block;
   background-size: 400% 400%;
-  background-position: var(--cell-x) var(--cell-y);
   background-repeat: no-repeat;
 }
-#looks .layer .vista {
+#looks .window .vista {
   background-image: url(art/styles/scenery.webp?v=4x4);
   position: absolute;
   height: 100%;
@@ -1297,21 +1075,14 @@
   left: 0;
   translate: -9% 0;
 }
-#looks .layer .sample {
-  background-image: url(art/styles/portraits.webp?v=4x4);
+#looks .window .sample {
+  background-image: url(art/styles/wardrobe.webp);
+  background-size: var(--sheet-size);
   aspect-ratio: 1;
   width: 100%;
   height: auto;
   top: 4%;
   left: 0;
-}
-#looks .layer .sample.chibi {
-  background-image: url(art/styles/chibi.webp);
-  background-size: 300% 100%;
-  background-position: var(--preview-x) 0;
-}
-#looks .layer .sample[hidden] {
-  display: none;
 }
 html:has(#looks[open]) {
   overflow: hidden;
@@ -1323,8 +1094,7 @@ html:has(#looks[open]) {
   }
 }
 
-/* Other styles have a single costume and three individual poses. Their
-   landscape travels with them until a different theme is chosen. */
+/* first-paint.js selects the current costume and its matching scene art. */
 html[data-art]:not([data-art='sculpt']) {
   --portrait: var(--art-home);
 }
@@ -1361,13 +1131,25 @@ html[data-art^='chibi-'] .duo .boop {
   background-size: contain;
   background-position: center bottom;
 }
-html[data-art^='chibi-'] .desk-art .still.writing {
+html:not([data-art='sculpt']) .desk-art .still.writing {
   background-size: contain;
   background-position: center bottom;
 }
-html[data-art^='chibi-'] .desk-art .still.writing,
+html:not([data-art='sculpt']) .desk-art .still.writing,
 html:not([data-art='sculpt']) #home .projection .writing {
   background-image: var(--art-writing);
+}
+/* Original illustrations are individual cutouts. The other costumes
+   share a three-cell sheet for their large previews and Writing desk. */
+html:not([data-art='sculpt'], [data-skin='dusk']) :is(#home .projection, .desk-art) .still {
+  background-size: 300% 100%;
+  background-position: 0 0;
+}
+html:not([data-art='sculpt'], [data-skin='dusk']) #home .projection .work {
+  background-position: 50% 0;
+}
+html:not([data-art='sculpt'], [data-skin='dusk']) :is(#home .projection, .desk-art) .still.writing {
+  background-position: 100% 0;
 }
 html:not([data-art='sculpt']) .callout {
   translate: none;
@@ -1375,10 +1157,10 @@ html:not([data-art='sculpt']) .callout {
 
 /* Leave the arrows clear of the taller heads on the standing portraits. */
 html[data-art^='chibi-'] #home .cale { translate: -36% 4%; }
-html[data-art^='chibi-'] #home .jasper { translate: -8% 58%; }
+html[data-art^='chibi-'] #home .jasper { translate: 0 54%; }
 @media (max-width: 760px) and (orientation: portrait) {
   html[data-art^='chibi-'] #home .cale { translate: 0 -12%; }
-  html[data-art^='chibi-'] #home .jasper { translate: 5% 47%; }
+  html[data-art^='chibi-'] #home .jasper { translate: 5% 80%; }
 }
 
 /* The quick frame and the final artwork share size, crop and baseline. */

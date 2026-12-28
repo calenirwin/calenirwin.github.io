@@ -372,8 +372,7 @@ img {
   font-weight: 570;
   letter-spacing: -0.025em;
 }
-.tools > *:is(:hover, :focus-visible),
-.outlets a:is(:hover, :focus-visible) {
+.tools > *:is(:hover, :focus-visible) {
   color: var(--deep);
 }
 .cast {
@@ -619,19 +618,29 @@ html:not([data-skin='dusk']) .projection .still {
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
-  transition: color 0.2s;
+  border-radius: 10px;
+  outline-offset: -1px;
 }
 .outlets {
-  gap: clamp(0px, 1.5vw - 7px, 20px);
-  --symbol: clamp(21px, 1.7vw, 27px);
+  gap: clamp(0px, 1.5vw - 7px, 18px);
+  --symbol: clamp(32px, 3vw, 42px);
 }
 .colophon .outlets {
-  /* Résumé ink occupies 17 of the icon’s 24 units in a 44px hit area. */
-  margin-right: calc(var(--symbol) * .35 - 22px);
+  /* Align the visible edge of the GitHub token with the lettering. */
+  margin-right: calc(var(--symbol) / 2 - 22px);
 }
-.outlets svg {
+@media (max-width: 370px) {
+  .colophon .outlets { --symbol: 28px; }
+}
+.outlets img {
   width: var(--symbol);
   height: auto;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 25%));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .outlets img { transition: transform 220ms var(--ease); }
+  .outlets a:is(:hover, :focus-visible) img { transform: translateY(-6%) scale(1.07); }
+  .outlets a:active img { transform: scale(.95); }
 }
 @media (max-aspect-ratio: 6/5) {
   #home {

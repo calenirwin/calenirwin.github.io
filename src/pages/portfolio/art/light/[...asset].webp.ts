@@ -2,7 +2,7 @@
 // Even widths keep each sprite cell aligned on an integer pixel.
 import type { APIRoute } from 'astro';
 import sharp from 'sharp';
-import { themes } from '../../../../lib/appearance.json';
+import { art, themes } from '../../../../lib/appearance.json';
 
 export function getStaticPaths() {
   const widths: Record<string, number> = {
@@ -13,6 +13,9 @@ export function getStaticPaths() {
   for (const { id: skin } of themes) {
     if (skin === 'dusk') continue;
     widths[skin + 'land'] = 1440;
+    for (const { id } of art) {
+      if (id !== 'sculpt') widths[`styles/${id}/${skin}-scenes`] = 396;
+    }
     for (const row of ['0', '1']) {
       widths[skin + row] = 852;
       widths['nav/' + skin + row] = 268;

@@ -29,6 +29,7 @@ try:
         assert "/uploads/cale.webp" not in requested
         assert not any("jasper-poses" in asset or "dandelion-" in asset for asset in requested)
         assert "/portfolio/vendor/geo.js" not in requested
+        assert "/portfolio/art/styles/wardrobe.webp" not in requested
         assert "/portfolio/art/boop.webp" not in requested
         assert "/portfolio/art/christmaspet.webp" not in requested
         assert "/portfolio/art/light/christmas.webp" in requested
@@ -61,7 +62,7 @@ try:
         page.keyboard.press("Escape")
         page.reload()
         assert page.locator("html").get_attribute("data-art") == "chibi-pixel"
-        hug = "/portfolio/art/styles/chibi-pixel/pet.webp"
+        hug = "/portfolio/art/styles/chibi-pixel/christmas-pet.webp"
         assert hug not in requested
         page.get_by_role("button", name="Pet Jasper").click()
         page.locator("#pet .boop").wait_for(state="visible")
@@ -69,7 +70,7 @@ try:
         page.locator("#pet .pair").wait_for(state="visible")
         page.goto(base + "/#writing")
         page.locator(".desk-art .still").wait_for()
-        assert "/portfolio/art/styles/chibi-pixel/writing.webp" in requested
+        assert "/portfolio/art/styles/chibi-pixel/christmas-scenes.webp" in requested
         assert not errors, errors
         browser.close()
         print("Initial mobile load, crawlable link, keyboard navigation and lazy animation passed.")

@@ -46,7 +46,7 @@
   inset: -20% -16% -2%;
   z-index: -1;
   background:
-    radial-gradient(ellipse 41% 37% at 60% 38%, #f8b6651f, transparent),
+    radial-gradient(ellipse 41% 37% at 60% 38%, color-mix(in srgb, var(--gold) 14%, transparent), transparent),
     radial-gradient(ellipse 41% 5% at 50% 93%, #0008, transparent);
 }
 .desk-art .still {
@@ -56,6 +56,24 @@
 .desk-entries {
   position: relative;
   min-width: 0;
+}
+/* With no entries, the illustration and its caption share a single axis. */
+.writing-desk.is-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1.25rem, 4svh, 3rem);
+  min-height: calc(100svh - var(--bar));
+  padding-block: 2svh 9svh;
+  text-align: center;
+}
+.writing-desk.is-empty .desk-art {
+  width: min(74vw, 55svh, 37rem);
+  margin: 0;
+}
+#inside .writing-desk.is-empty p {
+  color: var(--ivory);
+  font: italic 400 clamp(1.45rem, 2.2vw, 2rem)/1.24 var(--title-face);
 }
 .essay {
   display: grid;
@@ -117,8 +135,7 @@
 }
 .sketch {
   display: block;
-  background: var(--highlight);
-  mask: var(--drawing) center/contain no-repeat;
+  color: var(--highlight);
   opacity: 0.78;
   transition:
     transform 0.45s var(--ease),

@@ -15,7 +15,12 @@
   font-display: swap;
 }
 
-/* Theme palette */
+/* One sculpted palette per theme, stored in catalog order on one strip. */
+[data-skin='quest'] { --paint: 20%; }
+[data-skin='north'] { --paint: 40%; }
+[data-skin='coast'] { --paint: 60%; }
+[data-skin='folly'] { --paint: 80%; }
+[data-skin='christmas'] { --paint: 100%; }
 #wardrobe {
   width: 44px;
   height: 44px;
@@ -23,8 +28,9 @@
   gap: 0;
 }
 #wardrobe .palette {
-  width: clamp(36px, calc(var(--glyph) * .8), 48px);
-  height: auto;
+  width: clamp(38px, calc(var(--glyph) * .85), 51px);
+  aspect-ratio: 1;
+  background: url(art/nav/paints.webp) var(--paint, 0%) center / 600% 100% no-repeat;
   flex: none;
   filter: drop-shadow(0 4px 4px #0004);
   transition: transform 0.35s var(--ease);

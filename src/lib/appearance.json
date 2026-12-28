@@ -3,15 +3,7 @@
   "art": [
     {
       "id": "sculpt",
-      "name": "Default",
-      "outfits": [
-        "dusk",
-        "quest",
-        "north",
-        "coast",
-        "folly",
-        "christmas"
-      ]
+      "name": "Default"
     },
     {
       "id": "gouache",
