@@ -369,9 +369,9 @@ cast.onpointerleave = (e) => {
   clearTimeout(leaveTimer);
   leaveTimer = setTimeout(endPreview, 115);
 };
-cast.onfocusout = (e) => {
+cast.addEventListener('focusout', (e) => {
   if (!cast.contains(e.relatedTarget) && !cast.matches(':hover')) endPreview();
-};
+});
 window.addEventListener('blur', endPreview);
 nav.forEach((a) => {
   a.onpointerenter = (e) => {

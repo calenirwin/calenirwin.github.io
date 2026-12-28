@@ -402,6 +402,14 @@ with sync_playwright() as p:
                 assert page.locator(".stage.preview").count() == 1
             page.mouse.move(0, 0)
             page.locator(".projection .still").wait_for(state="detached")
+            # Tabbing out must release both the lettering and the scene on Home.
+            page.keyboard.press("Tab")
+            icons.last.focus()
+            assert icons.last.locator(".navlabel").evaluate("el => getComputedStyle(el).opacity === '1'")
+            assert page.locator(".stage.preview").count() == 1
+            page.keyboard.press("Tab")
+            assert page.locator(".stage.preview, .cast a.held").count() == 0
+            assert icons.last.locator(".navlabel").evaluate("el => getComputedStyle(el).opacity === '0'")
         page.goto(BASE + "/blog/")
         assert page.locator(".site-header .site-nav a").count() == 3
         # Hover temporarily moves the handwritten label, never the current page.
