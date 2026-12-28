@@ -1,4 +1,4 @@
-import { initAppearance } from './looks.js';
+import { initAppearance, lookTiming } from './looks.js';
 // Start independent imports together.
 function loadPages(page) {
   const feature = page === 'about' ? import('./jasper.js') :
@@ -371,8 +371,15 @@ if (house) {
 // Hold the outgoing image while the new one comes in. Capture the exact
 // sprite frame, including its crop, rather than reloading a whole scene.
 function capture(el) {
-  const { backgroundImage, backgroundPosition, backgroundSize, opacity } = getComputedStyle(el);
-  const frame = { backgroundImage, backgroundPosition, backgroundSize, opacity };
+  const style = getComputedStyle(el, el.id === 'inside' ? '::before' : null);
+  const { backgroundImage, backgroundPosition, backgroundSize } = style;
+  const frame = { backgroundImage, backgroundPosition, backgroundSize };
+  // The winter panorama fills a tall phone. Keep its old bounds and fade
+  // mask independent of the next landscape, including on reading pages.
+  if (el.matches('.scenery, #inside')) {
+    const { top, left, width, height, maskImage, maskComposite, transform, zIndex } = style;
+    Object.assign(frame, { top, left, width, height, maskImage, maskComposite, transform, zIndex });
+  }
   if (el.parentElement === projection || el.matches('.desk-art .writing')) {
     Object.assign(frame, {
       left: el.offsetLeft + 'px', top: el.offsetTop + 'px',
@@ -381,46 +388,59 @@ function capture(el) {
   }
   return frame;
 }
-// Every layer has at most one outgoing frame. Repeated selections replace a
-// running dissolve instead of accumulating full-screen translucent images.
+// Retarget a quick second selection from the visible blend. Keep at most
+// two outgoing frames per layer, even when an arrow key is held down.
 const transitions = new WeakMap();
-function dissolve(el, previous, duration = 180) {
+function dissolve(el, previous, duration) {
   const pending = transitions.get(el);
-  if (pending) {
-    pending.enter?.cancel();
-    pending.exit.cancel();
-    pending.old.remove();
-    transitions.delete(el);
+  const skip = !previous || previous.backgroundImage === 'none' || quiet();
+  const layers = [];
+  const progress = pending?.enter?.effect.getComputedTiming().progress ?? 1;
+  pending?.enter?.cancel();
+  for (const layer of pending?.layers || []) {
+    const { node, exit } = layer;
+    const opacity = layer.opacity * (1 - (exit.effect.getComputedTiming().progress ?? 1));
+    exit.oncancel = null;
+    exit.cancel();
+    if (!skip && !duration && opacity > .01) layers.push({ node, opacity });
+    else node.remove();
   }
-  if (!previous || previous.backgroundImage === 'none' || quiet()) {
+  transitions.delete(el);
+  if (skip) {
     if (previous instanceof Element) previous.remove();
     return;
   }
-  const backdrop = el.matches('.scenery, .look-land');
+  const backdrop = el.matches('.look-land, .palette');
   const old = previous instanceof Element ? previous : document.createElement('span');
   if (old !== previous) Object.assign(old.style, previous);
   old.className = 'outgoing-art';
   old.setAttribute('aria-hidden', 'true');
-  const timing = { duration, easing: 'cubic-bezier(.22,.68,.24,1)' };
-  let enter;
-  if (backdrop) {
-    el.append(old);
-  } else {
-    el.after(old);
-    enter = el.animate({ opacity: [0, 1] }, timing);
+  if (backdrop) el.insertBefore(old, el.querySelector('.outgoing-art'));
+  else if (el.id === 'inside') el.append(old);
+  else el.after(old);
+  const timing = duration ? { duration, easing: 'cubic-bezier(.22,.68,.24,1)' } : lookTiming;
+  const enter = backdrop ? null : el.animate({ opacity: [0, 1] }, {
+    ...timing, fill: 'backwards', pseudoElement: el.id === 'inside' ? '::before' : null,
+  });
+  layers.push({ node: old, opacity: progress });
+  layers.sort((a, b) => b.opacity - a.opacity);
+  if (layers.length > 2) {
+    layers.pop().node.remove();
+    if (!backdrop) {
+      const total = layers[0].opacity + layers[1].opacity;
+      for (const layer of layers) layer.opacity /= total;
+    }
   }
-  const exit = old.animate({ opacity: [previous.opacity ?? 1, 0] }, { ...timing, fill: 'forwards' });
-  // Anchor to this paint, even if the next composite is delayed.
-  const start = document.timeline.currentTime;
-  if (start != null) {
-    exit.startTime = start;
-    if (enter) enter.startTime = start;
+  transitions.set(el, { enter, layers });
+  for (const layer of layers) {
+    const { node, opacity } = layer;
+    node.style.opacity = opacity;
+    const exit = layer.exit = node.animate({ opacity: [opacity, 0] }, { ...timing, fill: 'both' });
+    exit.onfinish = exit.oncancel = () => {
+      node.remove();
+      if (transitions.get(el)?.layers === layers) transitions.delete(el);
+    };
   }
-  transitions.set(el, { old, enter, exit });
-  exit.onfinish = exit.oncancel = () => {
-    old.remove();
-    if (transitions.get(el)?.old === old) transitions.delete(el);
-  };
 }
 
 // The same small sheets that paint the buttons provide an immediate first
@@ -457,6 +477,8 @@ function warmLook(choice) {
 // ready. A change of selection invalidates both paths, even for A → B → A.
 async function showFirstFrame(targets, current, decoded) {
   const pending = targets.filter(([el, file, before]) => {
+    // Only the full landscape has the correct crop for the page behind the picker.
+    if (el.matches('.scenery')) return false;
     const frame = el.querySelector('.look-proof');
     return file !== (frame?.dataset.file || before);
   });
@@ -529,7 +551,7 @@ async function applyLook({ style, theme }, tiles) {
         tile.remove();
       } else {
         tile.className = 'look-detail';
-        const fade = tile.animate({ opacity: [1, 0] }, { duration: 115, easing: 'ease-out', fill: 'forwards' });
+        const fade = tile.animate({ opacity: [1, 0] }, { duration: 240, easing: 'ease-in-out', fill: 'forwards' });
         fade.onfinish = fade.oncancel = () => tile.remove();
       }
     } else if (file !== before && (modal.open || !el.closest('#looks'))) {
@@ -541,6 +563,8 @@ async function applyLook({ style, theme }, tiles) {
     for (const a of nav) changing.add(a.firstElementChild);
     if (desk) changing.add(desk);
   }
+  if (sceneChanged) changing.add($('#wardrobe .palette'));
+  if (!onHome() && landscape !== previousLand) changing.add($('#inside'));
   const frames = quiet() ? [] : [...changing].filter(el => el.isConnected).map(el => [el, capture(el)]);
   for (const a of nav) freeze(a.firstElementChild);
   if (prior.style !== style) root.dataset.art = style;
@@ -593,7 +617,9 @@ document.addEventListener('pointermove', (e) => {
 });
 function sky() {
   const canvas = $('#air'),
+    scenery = $('.scenery'),
     ctx = canvas.getContext('2d');
+  let theme = skin(), previousTheme;
   let w,
     h,
     stars,
@@ -627,9 +653,15 @@ function sky() {
     if (!resized && t - last < 33) return;
     last = t;
     ctx.clearRect(0, 0, w, h);
-    const theme = skin(),
-      snow = theme === 'north',
-      glitter = theme === 'quest';
+    // Snow and stars follow the same progress as the panorama beneath them.
+    const fade = previousTheme && !modal.open && !quiet() && transitions.get(scenery)?.enter;
+    const progress = fade ? fade.effect.getComputedTiming().progress ?? 1 : 1;
+    if (progress < 1) particles(t, previousTheme, 1 - progress);
+    else previousTheme = null;
+    particles(t, theme, progress);
+  }
+  function particles(t, theme, opacity) {
+    const snow = theme === 'north', glitter = theme === 'quest';
     if (theme === 'christmas') {
       // Large nearby flakes fall faster. Let the distant ones follow the same
       // breeze at a smaller scale, behind the figures and the lettering.
@@ -641,7 +673,7 @@ function sky() {
         const y = (a.y * h + time * (10 + depth * 30) * a.s) % (h + 8) - 4;
         const breeze = wind + 11 * Math.sin(a.p + time * a.s);
         const x = a.x * w + breeze * depth;
-        ctx.globalAlpha = (.3 + .55 * depth) * Math.min(1, Math.max(0, y / 55));
+        ctx.globalAlpha = opacity * (.3 + .55 * depth) * Math.min(1, Math.max(0, y / 55));
         ctx.beginPath();
         ctx.arc(x, y, .45 + depth * depth * 1.85, 0, Math.PI * 2);
         ctx.fill();
@@ -666,7 +698,7 @@ function sky() {
         g *= 1.35;
       }
       ctx.fillStyle = a.i % 6 ? '#dee8ff' : '#ffe6a1';
-      ctx.globalAlpha = g;
+      ctx.globalAlpha = opacity * g;
       if (a.i % 11 === 0 || (glitter && a.i % 3 === 0)) {
         r *= 2.65;
         ctx.fillRect(x - 0.65, y - r, 1.3, 2 * r);
@@ -683,7 +715,11 @@ function sky() {
   document.addEventListener('visibilitychange', size);
   motion.addEventListener('change', size);
   const redraw = () => draw(performance.now(), true);
-  window.addEventListener('skin', redraw);
+  window.addEventListener('skin', () => {
+    previousTheme = theme;
+    theme = skin();
+    redraw();
+  });
   modal.addEventListener('close', redraw);
   size();
 }

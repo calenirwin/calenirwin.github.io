@@ -41,14 +41,31 @@ try:
             page.locator("#arrival").wait_for(state="hidden")
             # The original theme changes landscapes with the selected art style.
             assert page.locator("html").get_attribute("data-skin") == "christmas"
+            # Inspect the first frame synchronously, even on a slow CI runner.
+            page.evaluate("""() => {
+                const height = document.querySelector('.scenery').offsetHeight;
+                window.addEventListener('skin', () => {
+                    const layers = ['.panorama', '#pet', '.palette'].map(selector =>
+                        document.querySelector(selector + ' > .outgoing-art'));
+                    window.sceneFade = layers[0]?.offsetHeight === height && layers.every(node =>
+                        node?.getAnimations().some(a => a.effect.getTiming().duration >= 450));
+                }, { once: true });
+            }""")
             page.keyboard.press("ArrowRight")
             page.locator('html[data-skin="dusk"]').wait_for()
+            assert page.evaluate("window.sceneFade")
             def settled():
                 # Wait on actual compositor cleanup, not a fixed number of CPU milliseconds.
-                page.locator(".old-lettering, .look-proof, .look-detail, .outgoing-art").first.wait_for(
+                page.locator(".old-lettering, .look-proof, .look-detail, .outgoing-art, .old-tile").first.wait_for(
                     state="detached", timeout=1800
                 )
 
+            # Reverse a running dissolve. The latest choice wins and all layers retire.
+            page.keyboard.press("ArrowLeft")
+            page.locator('html[data-skin="christmas"]').wait_for()
+            page.keyboard.press("ArrowRight")
+            page.locator('html[data-skin="dusk"]').wait_for()
+            settled()
             opener = page.get_by_role("button", name="Appearance", exact=True)
             assert opener.locator(".palette").evaluate("""async el => {
                 const css = getComputedStyle(el);
@@ -135,6 +152,13 @@ try:
             assert page.locator("#greeting").bounding_box() == greeting
             assert not page.locator("#bio .name-art").count()
             assert page.locator(".cast .atlas").evaluate("el => getComputedStyle(el).backgroundImage.includes('chibi-round/nav')")
+            page.emulate_media(reduced_motion="reduce")
+            opener.click()
+            if width == 390:
+                panel.locator('[data-part="theme"]').click()
+            panel.locator('[data-value="coast"]').click()
+            page.locator('html[data-skin="coast"]').wait_for()
+            assert not page.locator(".old-tile, .outgoing-art, .look-detail").count()
             assert not errors, errors
             page.close()
             print(f"{width}px passed cold preview, late responses, rapid changes, close during load and About.", flush=True)

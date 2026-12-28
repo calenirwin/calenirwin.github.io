@@ -110,11 +110,11 @@ html {
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
 }
-html, #home, .horizon {
-  transition: background-color 340ms ease;
-}
-#signature, .callout, .signature-link, .colophon {
-  transition: color 260ms ease;
+@media (prefers-reduced-motion: no-preference) {
+  html { --blend: 520ms cubic-bezier(.33,.06,.3,1); }
+  html, #home, .horizon { transition: background-color var(--blend), color var(--blend); }
+  #signature, .signature-link, .colophon { transition: color var(--blend); }
+  .callout { transition: color var(--blend), translate var(--blend), left var(--blend); }
 }
 body,
 h1,
@@ -457,6 +457,11 @@ html:not([data-skin='dusk']) .still.work {
   overflow: hidden;
   mask-image: linear-gradient(black 74%, #000e 84%, transparent 100%);
 }
+.panorama {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
 .scenery {
   position: absolute;
   inset: auto -1% -1%;
@@ -632,15 +637,44 @@ html:not([data-skin='dusk']) .projection .still {
 @media (max-width: 370px) {
   .colophon .outlets { --symbol: 28px; }
 }
-.outlets img {
+.contact-icon {
+  position: relative;
   width: var(--symbol);
-  height: auto;
   filter: drop-shadow(0 2px 2px rgb(0 0 0 / 25%));
 }
+.contact-icon img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Follow the tilt of the paper, leaving the rings and curled edges visible. */
+.calendar-sheet {
+  position: absolute;
+  left: 59%;
+  top: 59%;
+  width: 65%;
+  height: 40%;
+  transform: translate(-50%, -50%) matrix(1, -.06, .11, 1, 0, 0);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(110deg, #fbe6c9, #f7e0c1);
+  color: #21304a;
+  font: 800 calc(var(--symbol) * .43)/1 var(--sans);
+  letter-spacing: normal;
+}
+.calendar-sheet::after {
+  content: attr(data-day);
+}
+/* Without a clock, show a calendar grid instead of a fixed date. */
+.calendar-sheet:not([data-day])::after {
+  width: 83%;
+  height: 86%;
+  background: radial-gradient(circle, currentColor 38%, transparent 45%) 0 0 / 20% 33.333%;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .outlets img { transition: transform 220ms var(--ease); }
-  .outlets a:is(:hover, :focus-visible) img { transform: translateY(-6%) scale(1.07); }
-  .outlets a:active img { transform: scale(.95); }
+  .contact-icon { transition: transform 220ms var(--ease); }
+  .outlets a:is(:hover, :focus-visible) .contact-icon { transform: translateY(-6%) scale(1.07); }
+  .outlets a:active .contact-icon { transform: scale(.95); }
 }
 @media (max-aspect-ratio: 6/5) {
   #home {

@@ -1,4 +1,4 @@
-"""Exercise the Toronto footer against dist with deterministic Open-Meteo responses."""
+"""Exercise Toronto weather, clock and calendar with controlled forecasts and dates."""
 import functools
 import os
 import threading
@@ -90,8 +90,27 @@ try:
         weather.wait_for(state="hidden")
         assert skyline.get_attribute("data-sky") is None
         assert skyline.is_visible() and page.locator("#clock").inner_text()
+
+        # The contact calendar follows Toronto, even when the visitor is already in January.
+        visitor = browser.new_page(timezone_id="Asia/Tokyo", reduced_motion="reduce")
+        visitor.set_default_timeout(8000)
+        visitor.on("pageerror", lambda error: errors.append(str(error)))
+        visitor.route(endpoint, forecast)
+        visitor.clock.install(time=datetime(2027, 1, 1, 4, 59, 30, tzinfo=timezone.utc))
+        visitor.goto(base + "/")
+        visitor.locator('.colophon .calendar-sheet[data-day="31"]').wait_for()
+        visitor.clock.fast_forward(60_000)
+        visitor.locator('.colophon .calendar-sheet[data-day="1"]').wait_for()
+        assert visitor.locator("#clock").inner_text() == "12:00 AM"
+        visitor.goto(base + "/#about")
+        visitor.locator('.bio-opening .calendar-sheet[data-day="1"]').wait_for()
+        visitor.goto(base + "/about/")
+        visitor.locator('.bio-opening .calendar-sheet[data-day="1"]').wait_for()
+        visitor.clock.set_fixed_time(datetime(2027, 7, 2, 4, 0, tzinfo=timezone.utc))
+        visitor.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        visitor.locator('.bio-opening .calendar-sheet[data-day="2"]').wait_for()
         assert not errors, errors
         browser.close()
-        print("Toronto weather layers, clock, reduced motion and offline fallback passed.")
+        print("Toronto weather, clock, calendar rollover, reduced motion and offline fallback passed.")
 finally:
     server.shutdown()

@@ -16,7 +16,30 @@ const links = [
     <a href={href} aria-label={label} title={label}
       target={icon === 'mail' ? undefined : '_blank'}
       rel={icon === 'mail' ? undefined : 'noopener noreferrer'}>
-      <img src={`/portfolio/art/links/${icon}.webp`} width="128" height="128" alt="" />
+      <span class="contact-icon" aria-hidden="true">
+        <img src={`/portfolio/art/links/${icon}.webp`} width="128" height="128" alt="" />
+        {icon === 'calendar' && <span class="calendar-sheet"></span>}
+      </span>
     </a>
   ))}
 </div>
+<script>
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', day: 'numeric' });
+  const hour = 3_600_000;
+  let timer: number;
+  function refreshCalendar() {
+    window.clearTimeout(timer);
+    if (document.hidden) return;
+    const now = Date.now();
+    const date = day.format(now);
+    for (const sheet of document.querySelectorAll<HTMLElement>('.calendar-sheet')) {
+      if (sheet.dataset.day !== date) sheet.dataset.day = date;
+    }
+    // Toronto midnight always lands on the hour, even across daylight saving changes.
+    timer = window.setTimeout(refreshCalendar, hour - now % hour);
+  }
+  refreshCalendar();
+  window.addEventListener('portfolio:route-ready', refreshCalendar);
+  window.addEventListener('pageshow', refreshCalendar);
+  document.addEventListener('visibilitychange', refreshCalendar);
+</script>
