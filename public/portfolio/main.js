@@ -25,12 +25,9 @@ if (house) pet.disabled = false;
 document.addEventListener('click', e => {
   if (e.defaultPrevented || !normalClick(e)) return;
   const a = e.target.closest('a[data-route]');
-  if (!a) return;
-  const destination = a.dataset.route;
-  if (!house && (destination === 'home' || destination === 'writing')) return;
+  if (!a || !house) return;
   e.preventDefault();
-  if (house) location.hash = destination;
-  else location.assign('/#' + destination);
+  location.hash = a.dataset.route;
 });
 root.classList.add('interactive');
 
@@ -76,23 +73,46 @@ function matchBrowserColour() {
 }
 matchBrowserColour();
 const cache = new Map();
-const sheets = new Map();
 function ready(key, priority = 'auto') {
-  const url = pic(key);
+  return decode(pic(key), priority);
+}
+function decode(url, priority = 'auto') {
   if (!cache.has(url)) {
     const image = new Image();
     image.fetchPriority = priority;
     image.src = url;
     const entry = { image };
     entry.promise = image.decode().then(() => {
-      if (['styles/wardrobe', 'styles/scenery'].includes(key)) sheets.set(key, image);
       entry.image = null;
-    }).catch(() => { cache.delete(url); });
+      return true;
+    }).catch(() => { cache.delete(url); return false; });
     cache.set(url, entry);
   }
   const entry = cache.get(url);
   if (priority === 'high' && entry.image && !entry.image.complete) entry.image.fetchPriority = 'high';
   return entry.promise;
+}
+
+// Start the visible artwork alongside the module. Keep the previous page
+// intact until both are ready, with a bounded wait for slow images.
+async function preparePage(page, sub) {
+  const key = first(page, sub);
+  const images = key ? [ready(key, 'high')] : [];
+  if (page === 'projects') {
+    for (const img of $('#projects-page').content.querySelectorAll('img')) {
+      images.push(decode(img.getAttribute('src')));
+    }
+    images.push(ready('projects/sky'));
+  } else {
+    images.push(ready(artwork().land));
+    if (page === 'about') {
+      images.push(ready(matchMedia('(max-width: 760px)').matches ? 'light/jasper-poses' : 'jasper-poses'));
+    }
+  }
+  let timer;
+  const limit = new Promise(resolve => { timer = setTimeout(resolve, 900); });
+  await Promise.race([Promise.all(images), limit]);
+  clearTimeout(timer);
 }
 
 // Warm a single destination on intent. Respect data saving and avoid heavy
@@ -293,7 +313,6 @@ if (pet)
   };
 const cast = $('.cast');
 const projection = $('.projection');
-let previewExit;
 let hover, leaveTimer;
 
 function releaseIcon() {
@@ -305,21 +324,16 @@ function releaseIcon() {
 function endPreview(immediate = false) {
   clearTimeout(leaveTimer);
   releaseIcon();
+  stage?.classList.remove('preview');
   if (projection?.firstElementChild) {
     freeze(projection.firstElementChild);
-    if (quiet() || immediate === true || !onHome()) {
-      previewExit?.cancel();
-      projection.replaceChildren();
-    } else if (stage.classList.contains('preview')) {
-      previewExit = projection.animate({ opacity: [1, 0], translate: ['0', '0 5px'] }, {
-        duration: 170, easing: 'ease-out',
-      });
-      previewExit.onfinish = () => {
-        if (!stage.classList.contains('preview')) projection.replaceChildren();
-      };
-    }
+    const exit = !quiet() && immediate !== true && onHome() &&
+      projection.getAnimations().find(animation => animation.transitionProperty === 'opacity');
+    if (!exit) projection.replaceChildren();
+    else exit.finished.then(() => {
+      if (!stage.classList.contains('preview')) projection.replaceChildren();
+    }, () => {}); // Re-entering the nav reverses the running fade.
   }
-  stage?.classList.remove('preview');
 }
 async function preview(a) {
   clearTimeout(leaveTimer);
@@ -335,7 +349,6 @@ async function preview(a) {
     const file = artwork()[key];
     if (!quiet()) await ready(file, 'low');
     if (a !== hover || !onHome() || modal.open) return;
-    previewExit?.cancel();
     // The same sprite stays mounted for the entire visit to the navigation.
     // Swapping its sheet preserves the entrance animation and keeps the portrait hidden.
     const large = projection.firstElementChild || document.createElement('span');
@@ -345,7 +358,7 @@ async function preview(a) {
     if (!large.parentNode) projection.append(large);
     stage.classList.add('preview');
     animateFrame(large, key, true);
-    if (previous) dissolve(large, previous, 160);
+    if (previous) dissolve(large, previous, 360);
   }
 }
 
@@ -429,19 +442,16 @@ function dissolve(el, previous, duration) {
     else node.remove();
   }
   transitions.delete(el);
-  if (skip) {
-    if (previous instanceof Element) previous.remove();
-    return;
-  }
+  if (skip) return;
   const backdrop = el.matches('.look-land, .palette');
-  const old = previous instanceof Element ? previous : document.createElement('span');
-  if (old !== previous) Object.assign(old.style, previous);
+  const old = document.createElement('span');
+  Object.assign(old.style, previous);
   old.className = 'outgoing-art';
   old.setAttribute('aria-hidden', 'true');
   if (backdrop) el.insertBefore(old, el.querySelector('.outgoing-art'));
   else if (el.id === 'inside') el.append(old);
   else el.after(old);
-  const timing = duration ? { duration, easing: 'cubic-bezier(.22,.68,.24,1)' } : lookTiming;
+  const timing = duration ? { ...lookTiming, duration } : lookTiming;
   const enter = backdrop ? null : el.animate({ opacity: [0, 1] }, {
     ...timing, fill: 'backwards', pseudoElement: el.id === 'inside' ? '::before' : null,
   });
@@ -466,29 +476,13 @@ function dissolve(el, previous, duration) {
   }
 }
 
-// The same small sheets that paint the buttons provide an immediate first
-// frame. Extract one cell at its native size, never a full-screen bitmap.
-function proof(tile) {
-  const sheet = sheets.get(tile.sheet);
-  const w = sheet.naturalWidth / tile.columns;
-  const h = sheet.naturalHeight / tile.rows;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  canvas.className = 'look-proof';
-  canvas.setAttribute('aria-hidden', 'true');
-  canvas.getContext('2d').drawImage(sheet, tile.index % tile.columns * w,
-    Math.floor(tile.index / tile.columns) * h, w, h, 0, 0, w, h);
-  return canvas;
-}
-
 function lookFiles({ style, theme }) {
   const { land: landscape, icons, home: portrait, writing } = artwork(style, theme);
   const files = [portrait, landscape, ...icons];
   if (modal.open && theme === 'christmas') files.push(christmasPreview());
   const desk = $('.desk-art .writing');
   if (desk) files.push(writing);
-  return { portrait, landscape, files, desk };
+  return { landscape, files };
 }
 
 function warmLook(choice) {
@@ -496,104 +490,58 @@ function warmLook(choice) {
   for (const file of lookFiles(choice).files) ready(file, 'low');
 }
 
-// Show a matching preview next frame, unless the full artwork is already
-// ready. A change of selection invalidates both paths, even for A → B → A.
-async function showFirstFrame(targets, current, decoded) {
-  const pending = targets.filter(([el, file, before]) => {
-    // Only the full landscape has the correct crop for the page behind the picker.
-    if (el.matches('.scenery')) return false;
-    const frame = el.querySelector('.look-proof');
-    return file !== (frame?.dataset.file || before);
-  });
-  if (!pending.length) return;
-  const needs = new Set(pending.map(([, , , tile]) => tile.sheet));
-  let complete = false;
-  decoded.then(() => { complete = true; });
-  await Promise.all([...needs].map(sheet => ready(sheet, 'high')));
-  if (complete || current !== revision) return;
-  await new Promise(requestAnimationFrame);
-  if (complete || current !== revision) return;
-  const frames = pending.filter(([, , , tile]) => sheets.has(tile.sheet))
-    .map(([el, file, , tile]) => {
-      const canvas = proof(tile);
-      canvas.dataset.file = file;
-      return { el, canvas, previous: el.querySelector('.look-proof') || capture(el) };
-    });
-  for (const { el, canvas, previous } of frames) {
-    el.querySelector('.look-detail')?.remove();
-    el.style.backgroundImage = 'none';
-    el.append(canvas);
-    dissolve(el, previous);
-  }
-}
-
+// The small sheets are only for the grid. Hold the last sharp scene until
+// its replacement can be drawn at full size in a single crossfade.
 let requested = '';
 let revision = 0;
-async function applyLook({ style, theme }, tiles) {
+async function applyLook({ style, theme }) {
   const key = style + ':' + theme;
   if (requested === key) return;
   requested = key;
   const current = ++revision;
-  const same = root.dataset.art === style && skin() === theme;
-  const { portrait, landscape, files, desk } = lookFiles({ style, theme });
-  const prior = { style: root.dataset.art, theme: skin() };
-  const previousLand = artwork().land;
-  const previousPair = first('home');
-  const targets = [
-    [$('.look-pair'), portrait, previousPair, tiles.portrait],
-    [$('.look-land'), landscape, previousLand, tiles.landscape],
-  ];
-  if (onHome() || house?.querySelector('.look-proof')) targets.push(
-    [$('.pair'), portrait, previousPair, tiles.portrait],
-    [$('.scenery'), landscape, previousLand, tiles.landscape],
-  );
-  if (same && !targets.some(([el]) => el.querySelector('.look-proof'))) return;
+  const preview = $('.look-preview');
+  const sceneChanged = skin() !== theme;
+  const styleChanged = root.dataset.art !== style;
+  if (!styleChanged && !sceneChanged) {
+    preview.removeAttribute('aria-busy');
+    return;
+  }
 
-  if (!same) {
-    const decoded = Promise.all(files.map(file => ready(file, 'high')));
-    if (modal.open) showFirstFrame(targets, current, decoded);
-    await decoded;
-    if (current !== revision) return;
+  preview.setAttribute('aria-busy', 'true');
+  const { landscape, files } = lookFiles({ style, theme });
+  const loaded = await Promise.all(files.map(file => ready(file, 'high')));
+  if (current !== revision) return;
+  preview.removeAttribute('aria-busy');
+  if (!loaded[0] || !loaded[1]) {
+    // Retain the last scene if the new portrait or landscape failed. Allow retry.
+    requested = '';
+    return;
   }
 
   arrival.cancel();
   stopPet();
   endPreview(true);
-  const sceneChanged = prior.theme !== theme;
-  const poseChanged = prior.style !== style || sceneChanged;
-  const changing = new Set();
-  // Let an in-progress first frame finish its own fade. Sharpen it in place
-  // without an extra entrance or a second dip in opacity.
-  for (const [el, file, before] of targets) {
-    const tile = el.querySelector('.look-proof');
-    if (tile) {
-      el.style.removeProperty('background-image');
-      if (tile.dataset.file !== file) {
-        dissolve(el, tile);
-      } else if (quiet()) {
-        tile.remove();
-      } else {
-        tile.className = 'look-detail';
-        const fade = tile.animate({ opacity: [1, 0] }, { duration: 240, easing: 'ease-in-out', fill: 'forwards' });
-        fade.onfinish = fade.oncancel = () => tile.remove();
-      }
-    } else if (file !== before && (modal.open || !el.closest('#looks'))) {
-      el.querySelector('.look-detail')?.remove();
-      changing.add(el);
-    }
+  const landChanged = artwork().land !== landscape;
+  const changing = nav.map(a => a.firstElementChild);
+  if (sceneChanged) changing.push($('#wardrobe .palette'));
+  if (modal.open) {
+    changing.push($('.look-pair'));
+    if (landChanged) changing.push($('.look-land'));
   }
-  if (poseChanged) {
-    for (const a of nav) changing.add(a.firstElementChild);
-    if (desk) changing.add(desk);
+  const desk = $('.desk-art .writing');
+  if (onHome()) {
+    changing.push($('.pair'));
+    if (landChanged) changing.push($('.scenery'));
+  } else {
+    if (landChanged) changing.push($('#inside'));
+    if (desk) changing.push(desk);
   }
-  if (sceneChanged) changing.add($('#wardrobe .palette'));
-  if (!onHome() && landscape !== previousLand) changing.add($('#inside'));
-  const frames = quiet() ? [] : [...changing].filter(el => el.isConnected).map(el => [el, capture(el)]);
+  const frames = quiet() ? [] : changing.map(el => [el, capture(el)]);
   for (const a of nav) freeze(a.firstElementChild);
-  if (prior.style !== style) root.dataset.art = style;
+  if (styleChanged) root.dataset.art = style;
   if (sceneChanged) root.dataset.skin = theme;
   setArt();
-  if (!sceneChanged && desk?.isConnected) animateFrame(desk, 'writing', true);
+  if (!sceneChanged && desk) animateFrame(desk, 'writing', true);
   for (const [el, frame] of frames) dissolve(el, frame);
   if (sceneChanged) {
     matchBrowserColour();
@@ -601,7 +549,7 @@ async function applyLook({ style, theme }, tiles) {
   }
 }
 const { cycle, closeAppearance } = initAppearance(applyLook, warmLook, () => {
-  endPreview(true);
+  endPreview();
   stopPet();
 });
 
@@ -746,9 +694,34 @@ function sky() {
   modal.addEventListener('close', redraw);
   size();
 }
-let dispose, routeVersion = 0;
+let dispose, pageFade, routeVersion = 0;
+async function changePage(version, mount) {
+  const commit = () => {
+    if (version === routeVersion) mount();
+  };
+  if (version === 1 || quiet() || document.hidden) return commit();
+  if (document.startViewTransition) {
+    arrival.stopBlend();
+    const transition = document.startViewTransition(() => {
+      if (version !== routeVersion) return;
+      arrival.blend(transition);
+      mount();
+    });
+    transition.ready.catch(() => {}); // A newer navigation can skip this blend.
+    return transition.finished;
+  }
+  // Older browsers fade just the content, keeping the controls available.
+  const main = $('#main');
+  pageFade = main.animate({ opacity: [1, 0] }, { duration: 195, easing: 'ease-in', fill: 'forwards' });
+  await pageFade.finished.catch(() => {});
+  if (version !== routeVersion) return;
+  pageFade.cancel();
+  commit();
+  pageFade = main.animate({ opacity: [0, 1] }, { ...lookTiming, duration: 325, fill: 'backwards' });
+}
 async function route() {
   const version = ++routeVersion;
+  pageFade?.cancel();
   if (version > 1) arrival.cancel();
   delete root.dataset.analyticsRoute;
   window.dispatchEvent(new Event('portfolio:route-start'));
@@ -765,50 +738,53 @@ async function route() {
     sub = 'glatisant';
     history.replaceState(null, '', '#projects/glatisant');
   }
-  dispose?.();
-  dispose = null;
-  endPreview();
-  stopPet();
   if (modal.open) closeAppearance();
-  root.dataset.page = p;
-  house.hidden = p !== 'home';
-  delete root.dataset.opening;
   const inside = $('#inside');
-  inside.hidden = p === 'home';
-  inside.replaceChildren();
-  document.title = pages[p];
-  for (const a of nav) {
-    if (a.dataset.route === p) a.setAttribute('aria-current', 'page');
-    else a.removeAttribute('aria-current');
+  const main = $('#main');
+  main.setAttribute('aria-busy', 'true');
+  try {
+    const [modules] = await Promise.all([
+      p === 'home' ? null : loadPages(p),
+      version === 1 ? null : preparePage(p, sub),
+    ]);
+    if (version !== routeVersion) return;
+    await changePage(version, () => {
+      dispose?.();
+      dispose = null;
+      endPreview(true);
+      stopPet();
+      root.dataset.page = p;
+      house.hidden = p !== 'home';
+      delete root.dataset.opening;
+      inside.hidden = p === 'home';
+      inside.replaceChildren();
+      for (const a of nav) {
+        if (a.dataset.route === p) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      }
+      if (modules) {
+        const [{ mountPage }, feature] = modules;
+        dispose = mountPage(p, sub, inside, animateFrame, feature);
+      }
+      window.scrollTo(0, 0);
+      waitForArt(p, sub);
+      const article = inside.querySelector('[data-experiment] h1');
+      document.title = article ? article.textContent + ' · Calen Irwin' : pages[p];
+      main.removeAttribute('aria-busy');
+      if (version > 1 || location.hash) main.focus({ preventScroll: true });
+      // Analytics only receives committed pages, never a superseded selection.
+      root.dataset.analyticsRoute = p;
+      window.dispatchEvent(new Event('portfolio:route-ready'));
+    });
+  } catch {
+    if (version !== routeVersion) return;
+    arrival.cancel();
+    main.removeAttribute('aria-busy');
+    if (p !== 'home') location.replace(p === 'writing' ? '/blog/' : '/' + p + '/');
   }
-  window.scrollTo(0, 0);
-  if (p !== 'home') {
-    inside.setAttribute('aria-busy', 'true');
-    arrival.start();
-    const image = first(p, sub);
-    if (image) ready(image, 'high');
-    try {
-      const [{ mountPage }, feature] = await loadPages(p);
-      if (version !== routeVersion) return;
-      dispose = mountPage(p, sub, inside, animateFrame, feature);
-    } catch (error) {
-      if (version !== routeVersion) return;
-      arrival.cancel();
-      location.replace(p === 'writing' ? '/blog/' : '/' + p + '/');
-      return;
-    } finally {
-      if (version === routeVersion) inside.removeAttribute('aria-busy');
-    }
-  } else inside.removeAttribute('aria-busy');
-  waitForArt(p, sub);
-  const article = inside.querySelector('[data-experiment] h1');
-  if (article) document.title = article.textContent + ' · Calen Irwin';
-  if (location.hash) $('#main').focus({ preventScroll: true });
-  // Only committed mounts count, never the click, a pending hash or a stale load.
-  root.dataset.analyticsRoute = p;
-  window.dispatchEvent(new Event('portfolio:route-ready'));
 }
 if (house) {
+  history.scrollRestoration = 'manual';
   window.addEventListener('hashchange', route);
   route();
   sky();
@@ -829,6 +805,9 @@ if (house) {
   import('./writing.js').then(({ enhanceWriting }) => enhanceWriting($('#inside'), animateFrame)).catch(() => {});
 } else if (root.dataset.page === 'projects') {
   const slug = location.pathname.split('/')[2];
-  import('./pages.js').then(({ enhanceProjects }) => enhanceProjects($('#inside'), slug)).catch(() => {});
+  const gallery = $('.carousel');
+  gallery?.classList.add('preparing');
+  import('./pages.js').then(({ enhanceProjects }) => enhanceProjects($('#inside'), slug))
+    .catch(() => {}).finally(() => gallery?.classList.remove('preparing'));
   waitForArt('projects', slug);
 }

@@ -43,7 +43,7 @@ try:
         assert about.get_attribute("href") == "/about/"
         page.locator(".signature-link").focus()
         page.keyboard.press("Tab")
-        page.wait_for_function("""getComputedStyle(document.querySelector('.cast a:focus-visible .navlabel')).opacity === '0'""")
+        page.wait_for_function("""getComputedStyle(document.querySelector('.cast a:focus-visible .navlabel')).opacity === '1'""")
         page.keyboard.press("Enter")
         page.locator("#bio #greeting").wait_for()
         assert "/portfolio/pages.js" in requested

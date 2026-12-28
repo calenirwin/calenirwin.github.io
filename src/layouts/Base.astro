@@ -34,6 +34,12 @@ const analyticsConfig = analyticsPage && ((/^[a-f0-9]{32}$/i.test(rumToken)) || 
 <html lang="en-CA" data-headshot={headshot || undefined} data-skin={appearance.defaultTheme} data-page={section} data-type="northstar" data-art="sculpt">
 <head>
   <Metadata {...Astro.props} />
+  {/* Declare navigation before the stylesheet fetch so a cold page can accept a pending fade. */}
+  <style is:inline>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+    }
+  </style>
   {Astro.props.redirect && <meta http-equiv="refresh" content={`0; url=${Astro.props.redirect}`} />}
   {Astro.props.redirect && <meta name="robots" content="noindex" />}
   <link rel="preload" as="font" href="/portfolio/fonts/mona.woff2" type="font/woff2" crossorigin />

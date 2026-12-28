@@ -41,8 +41,13 @@
     width: auto;
     gap: clamp(22px, 2.5vw, 44px);
   }
-  /* Only the current section wears a label. Previewing another icon lifts it. */
-  #mast .cast a[aria-current] { --label: 1; z-index: 2; }
+  /* The handwritten label follows intent, then returns to the current page. */
+  #mast .cast:not(:has(a:is(:focus-visible, .held, :active))) a[aria-current],
+  #mast .cast a:is(:focus-visible, .held, :active) { --label: 1; z-index: 2; }
+  @media (hover: hover) {
+    #mast .cast a:hover { --label: 1; z-index: 2; }
+    #mast .cast:has(a:hover) a:not(:hover) { --label: 0; }
+  }
   #mast .cast a:is(:focus-visible, :active, .held) .still {
     transform: translateY(-4%) scale(1.09);
     filter: drop-shadow(0 0 10px #ffda812d);
@@ -61,9 +66,9 @@
     filter: drop-shadow(0 1px 1px var(--paper)) drop-shadow(0 0 2px var(--paper));
     opacity: var(--label, 0);
     translate: 0 calc(3px - var(--label, 0) * 3px);
-    transition: opacity .15s, translate .38s var(--ease);
+    transition: opacity .24s ease-in-out, translate .38s var(--ease);
   }
-  #mast .cast a[aria-current]:is(:focus-visible, :active, .held) .navlabel {
+  #mast .cast a:is(:focus-visible, :active, .held) .navlabel {
     translate: 0 calc(-.08 * var(--glyph));
   }
   @media (max-width: 760px) {

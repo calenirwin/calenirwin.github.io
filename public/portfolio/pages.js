@@ -15,6 +15,7 @@ export function enhanceProjects(el, id) {
   carousel.append(status);
 
   function show(next, focus = false) {
+    if (next !== index) carousel.classList.add('cycling');
     index = (next + count) % count;
     tiles.forEach((tile, i) => {
       let offset = i - index;
@@ -64,7 +65,15 @@ export function enhanceProjects(el, id) {
         blockClick = false;
         return;
       }
-      if (i === index || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      // A second tap on a neighbour can land on its link while the browser
+      // window is still travelling to centre. Don't open a tab from that tap.
+      if (i === index) {
+        if (event.detail && tile.getAnimations().some(animation =>
+          animation.transitionProperty === 'transform' && animation.effect.getComputedTiming().progress < .8
+        )) event.preventDefault();
+        return;
+      }
       event.preventDefault();
       show(i);
     });

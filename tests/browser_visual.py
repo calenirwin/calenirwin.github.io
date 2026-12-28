@@ -387,7 +387,7 @@ with sync_playwright() as p:
         if w >= 768:
             icons = page.locator(".cast a")
             icons.first.hover()
-            assert page.locator(".navlabel").evaluate_all("els => els.every(el => getComputedStyle(el).opacity === '0')")
+            assert icons.first.locator(".navlabel").evaluate("el => getComputedStyle(el).opacity === '1'")
             sprite = page.locator(".projection .still").element_handle()
             for i in range(1, icons.count()):
                 prev = icons.nth(i - 1).bounding_box()
@@ -397,21 +397,25 @@ with sync_playwright() as p:
                 page.wait_for_timeout(200)
                 assert sprite.evaluate("(el)=>el.isConnected")
                 icons.nth(i).hover()
+                assert icons.nth(i).locator(".navlabel").evaluate("el => getComputedStyle(el).opacity === '1'")
                 assert sprite.evaluate("(el)=>el.isConnected")
                 assert page.locator(".stage.preview").count() == 1
             page.mouse.move(0, 0)
             page.locator(".projection .still").wait_for(state="detached")
         page.goto(BASE + "/blog/")
         assert page.locator(".site-header .site-nav a").count() == 3
-        # Hovering another illustration must leave the current label in place.
+        # Hover temporarily moves the handwritten label, never the current page.
         active = page.locator('.cast a[aria-current="page"]')
         assert active.get_attribute("aria-label") == "Writing"
         assert active.evaluate("el => getComputedStyle(el, '::after').content === 'none'")
-        for icon in page.locator(".cast a").all():
+        for i, icon in enumerate(page.locator(".cast a").all()):
             icon.hover()
             assert page.locator(".cast .navlabel").evaluate_all(
                 "els => els.map(el => getComputedStyle(el).opacity)"
-            ) == ["0", "0", "1"]
+            ) == ["1" if n == i else "0" for n in range(3)]
+        page.mouse.move(0, 0)
+        page.wait_for_function("""getComputedStyle(document.querySelector('.cast a[aria-current] .navlabel')).opacity === '1'""")
+        active.hover()
         box, tag = active.bounding_box(), active.locator("svg.navlabel").bounding_box()
         # The lettering sits in front of the top of the artwork, even when it lifts.
         assert 0 <= tag["y"] < box["y"]

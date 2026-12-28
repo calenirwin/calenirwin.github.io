@@ -122,7 +122,31 @@ window.portfolioArt.arrival = (() => {
   for (const event of ['pointerdown', 'keydown', 'wheel', 'pagehide']) {
     window.addEventListener(event, cancel, { passive: true, capture: true });
   }
-  reduced.addEventListener('change', cancel);
+  let blending;
+  function stopBlend() {
+    blending?.skipTransition();
+    blending = null;
+    delete root.dataset.blending;
+  }
+  // Use the same outgoing viewport for hash routes and full page links.
+  // Restore capture before another route, even if this blend was cut short.
+  function blend(transition) {
+    blending = transition;
+    root.dataset.blending = '';
+    const done = () => {
+      if (blending !== transition) return;
+      blending = null;
+      delete root.dataset.blending;
+    };
+    transition.finished.then(done, done);
+  }
+  reduced.addEventListener('change', () => { cancel(); stopBlend(); });
+  window.addEventListener('pageswap', stopBlend);
+  window.addEventListener('pagereveal', event => {
+    if (!event.viewTransition) return;
+    cancel();
+    blend(event.viewTransition);
+  });
   if (window.portfolioArt.opening && !reduced.matches) start(null, true);
-  return { start, cancel, finish: () => active?.finish() };
+  return { start, cancel, finish: () => active?.finish(), blend, stopBlend };
 })();
