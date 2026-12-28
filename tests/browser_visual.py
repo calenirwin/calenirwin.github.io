@@ -206,6 +206,9 @@ def check_appearance(page, width):
     ]
     assert panel.locator(".themes .sample:not([hidden])").count() == 6
     assert panel.locator('.theme[aria-pressed=true]').get_attribute('data-value') == 'christmas'
+    assert panel.locator('.styles button').evaluate_all("""buttons => buttons.every(b =>
+        b.querySelectorAll('.sample').length === 1 && Math.abs(b.offsetWidth - buttons[0].offsetWidth) <= 1
+    )""")
     assert panel.locator("#done").count() == 0
     assert panel.evaluate("(el) => parseFloat(getComputedStyle(el).borderBottomRightRadius) > 0")
     assert panel.evaluate("el => el.matches(':modal') && !el.getAnimations().length")
@@ -226,7 +229,9 @@ def check_appearance(page, width):
     panel.locator('[data-value="duelist"]').click()
     if width < 900:
         panel.locator('[data-part="theme"]').click()
-    assert panel.locator("#coverage").inner_text() == "Outfit and scenery"
+    assert panel.locator('.themes button').evaluate_all(
+        "buttons => buttons.every(b => !b.hasAttribute('aria-label') && b.querySelectorAll('.sample').length === 1)"
+    )
     panel.locator('[data-value="coast"]').click()
     if width < 900:
         panel.locator('[data-part="font"]').click()

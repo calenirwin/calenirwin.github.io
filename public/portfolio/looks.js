@@ -211,7 +211,7 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
         b.textContent + ', ' + find(b.dataset.part, choice[b.dataset.part]).name,
       ),
     );
-    updateWardrobe();
+    updatePreviews();
     syncFonts();
     $('#look-status').textContent = summary();
     applyLook(choice, previewTiles());
@@ -238,13 +238,11 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     if (looks.classList.contains('font-view') || (phone.matches && activeTab === 'font')) revealFont();
   }
   const phone = matchMedia('(max-width:900px) and (orientation:portrait)');
-  const hanger =
-    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.5 6.2a2.5 2.5 0 1 1 4.2 1.9c-.9.8-1.7 1-1.7 2.2v1.2m0 0-9.3 5.4c-1 .6-.6 2.1.6 2.1h17.4c1.2 0 1.6-1.5.6-2.1L12 11.5Z"/></svg>';
 
   // Each theme is one row of the portrait sheet. Only the Original
   // landscape varies by art style, with Chibi sharing three scenery cells.
   const originals = art.filter(item => !item.scenery);
-  const tiles = new Map();
+  const tiles = [];
   function previewTiles(style = find('style', choice.style), theme = find('theme', choice.theme)) {
     const row = themes.indexOf(theme);
     const scenery = row === 0 ? originals.findIndex(a => a.id === (style.scenery || style.id))
@@ -256,53 +254,29 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
     };
   }
   function makeTile(button, group, item) {
-    const feature = group === 'style' && item === art[0];
-    if (feature) button.classList.add('feature');
-    const layers = feature ? ['before', 'after', 'main'] : ['main'];
-    const frames = layers
-      .map(
-        (name) =>
-          '<span class="layer ' +
-          name +
-          '"><span class="vista"></span><span class="sample"></span></span>',
-      )
-      .join('');
     button.innerHTML =
       '<span class="tile" aria-hidden="true"><span class="window">' +
-      frames +
-      '</span>' +
-      tick +
-      '</span>';
-    tiles.set(button, { group, item, layers: Array.from(button.querySelectorAll('.layer')) });
+      '<span class="vista"></span><span class="sample"></span></span>' + tick + '</span>';
+    tiles.push({ group, item, vista: button.querySelector('.vista'), sample: button.querySelector('.sample') });
   }
   function position(element, { index, columns, rows }) {
     const x = (index % columns) * 100 / (columns - 1);
     const y = Math.floor(index / columns) * 100 / (rows - 1);
     element.style.backgroundPosition = x + '% ' + y + '%';
   }
-  function frame(layer, style, theme) {
-    const { landscape, portrait } = previewTiles(style, theme);
-    position(layer.querySelector('.vista'), landscape);
-    position(layer.querySelector('.sample'), portrait);
-  }
   let shownStyle = '', shownTheme = '';
-  function updateWardrobe() {
-    if (shownStyle === choice.style && shownTheme === choice.theme) return;
+  function updatePreviews() {
     const style = find('style', choice.style);
     const theme = find('theme', choice.theme);
-    for (const [button, { group, item, layers }] of tiles) {
-      if (group === 'theme') {
-        frame(layers[0], style, item);
-        button.setAttribute('aria-label', item.name + ', ' + style.name + ' outfit and scenery');
-      } else if (layers.length === 3) {
-        const others = themes.filter(t => t !== theme);
-        [others[0], others.at(-1), theme].forEach((t, i) => frame(layers[i], item, t));
-      } else {
-        frame(layers[0], item, theme);
-      }
+    for (const { group, item, vista, sample } of tiles) {
+      // Each set of thumbnails previews the other selection.
+      if (group === 'style' ? shownTheme === theme.id : shownStyle === style.id) continue;
+      const { landscape, portrait } = group === 'style' ? previewTiles(item, theme) : previewTiles(style, item);
+      position(vista, landscape);
+      position(sample, portrait);
     }
-    shownStyle = choice.style;
-    shownTheme = choice.theme;
+    shownStyle = style.id;
+    shownTheme = theme.id;
   }
 
   // Only warm a deliberate hover, focus or press. Passing over the grid
@@ -324,7 +298,6 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
 
   function makeOptions() {
     looks.style.setProperty('--sheet-size', art.length * 100 + '% ' + themes.length * 100 + '%');
-    $('#coverage').innerHTML = hanger + 'Outfit and scenery';
     for (const [group, list] of Object.entries(options)) {
       const container = $('#' + group + '-pane .looks-grid');
       for (const opt of list) {

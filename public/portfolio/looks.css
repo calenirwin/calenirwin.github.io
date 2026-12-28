@@ -244,12 +244,22 @@
   display: grid;
   gap: clamp(9px, 1.3dvh, 15px) clamp(8px, 0.83vw, 13px);
 }
+/* Give each style the same space, centring a partial final row. */
 #looks .styles {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  --columns: 4;
+  --gutter: clamp(8px, 0.83vw, 13px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--gutter);
+}
+#looks .styles .style {
+  flex: 0 0 calc((100% + var(--gutter)) / var(--columns) - var(--gutter));
+  min-width: 0;
 }
 @media (min-width: 901px) {
   #looks .styles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    --columns: 5;
   }
   #looks .styles .option-label {
     font-size: 14px;
@@ -435,7 +445,7 @@
 }
 @media (max-width: 720px) and (orientation: landscape) {
   #looks .styles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --columns: 3;
   }
 }
 @media (max-width: 900px) and (orientation: portrait) {
@@ -500,7 +510,6 @@
     display: none;
   }
   #looks .styles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     row-gap: clamp(7px, 1dvh, 12px);
   }
   #looks .styles .looks-option {
@@ -604,63 +613,6 @@
     rotate: -12deg;
   }
 }
-#looks .layer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-#looks .feature {
-  grid-column: span 2;
-}
-#looks .feature .layer {
-  width: 36%;
-  isolation: isolate;
-}
-#looks .feature .before {
-  right: auto;
-  width: 39%;
-  clip-path: polygon(0 0, 100% 0, 74% 100%, 0 100%);
-}
-#looks .feature .after {
-  left: auto;
-  width: 39%;
-  clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%);
-}
-#looks .feature .main {
-  inset: 0 26%;
-  width: auto;
-  clip-path: polygon(21% 0, 100% 0, 79% 100%, 0 100%);
-}
-
-#looks .feature .main .sample {
-  scale: 0.95;
-}
-#looks .feature .before .sample {
-  margin-left: -5%;
-  top: 9% !important;
-}
-#looks .feature .after .sample {
-  margin-left: 3%;
-  top: 9% !important;
-}
-#looks .theme-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 9px;
-  margin-bottom: clamp(8px, 1.1dvh, 15px);
-}
-#looks .theme-head h3 {
-  margin: 0;
-}
-#looks #coverage {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 480;
-  color: var(--accent);
-}
 #looks .themes .tile {
   height: clamp(58px, min(9dvh, 6.3vw), 93px);
 }
@@ -683,12 +635,6 @@
   top: 2px;
 }
 @media (min-width: 901px) and (max-height: 825px) {
-  #looks .theme-head {
-    margin-bottom: 8px;
-  }
-  #looks .looks-scroll .theme-head h3 {
-    margin: 0;
-  }
   #looks .themes .tile {
     height: clamp(51px, 8.35dvh, 69px);
   }
@@ -705,10 +651,6 @@
   }
 }
 @media (max-width: 900px) and (orientation: portrait) {
-  #looks .looks-scroll .theme-head {
-    justify-content: flex-start;
-    margin: 0 0 12px;
-  }
   #looks .themes {
     gap: clamp(9px, 1.7dvh, 16px) 12px;
   }
@@ -716,10 +658,6 @@
     height: clamp(55px, min(25.5vw, 25dvh - 110px), 118px);
   }
 
-  #looks .themes .layer {
-    left: 0;
-    right: 0;
-  }
   #looks .themes .tick {
     top: 4px;
     right: 4px;
@@ -733,9 +671,6 @@
   }
   #looks .themes .tile {
     height: clamp(49px, calc(13dvh - 12px), 84px);
-  }
-  #looks .looks-scroll .theme-head {
-    margin-bottom: 8px;
   }
   #looks .themes {
     row-gap: 9px;
@@ -1120,13 +1055,13 @@
 #looks button {
   font-family: Mona, system-ui, sans-serif;
 }
-#looks .layer .vista,
-#looks .layer .sample {
+#looks .window .vista,
+#looks .window .sample {
   display: block;
   background-size: 400% 400%;
   background-repeat: no-repeat;
 }
-#looks .layer .vista {
+#looks .window .vista {
   background-image: url(art/styles/scenery.webp?v=4x4);
   position: absolute;
   height: 100%;
@@ -1140,7 +1075,7 @@
   left: 0;
   translate: -9% 0;
 }
-#looks .layer .sample {
+#looks .window .sample {
   background-image: url(art/styles/wardrobe.webp);
   background-size: var(--sheet-size);
   aspect-ratio: 1;

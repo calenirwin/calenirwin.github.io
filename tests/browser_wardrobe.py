@@ -45,7 +45,7 @@ try:
                         ['#pet .pair', '.look-pair', '.cast .atlas', '.cast .work', '.cast .writing'].map(decode)
                     );
                     if (pair !== preview) throw Error('Picker portrait differs from homepage');
-                    const position = axis => css('.' + axis + '[aria-pressed=true] .main .sample').backgroundPosition;
+                    const position = axis => css('.' + axis + '[aria-pressed=true] .sample').backgroundPosition;
                     if (position('style') !== position('theme')) throw Error('Picker thumbnails disagree');
                     return [pair, css('#wardrobe .palette').backgroundPosition, position('style')];
                 }""")
