@@ -315,6 +315,9 @@
   border-radius: inherit;
   pointer-events: none;
 }
+#looks .old-tile {
+  background-color: #1a324e;
+}
 #looks .sample {
   position: absolute;
   height: auto;
@@ -719,7 +722,7 @@
   border-radius: 18px;
   background: var(--paper);
   color: var(--ivory);
-  transition: background-color .3s, color .25s;
+  transition: background-color var(--blend), color var(--blend);
 }
 #looks .look-preview::after {
   content: '';
@@ -1162,6 +1165,14 @@ html[data-art^='chibi-'] #home .jasper { translate: 0 54%; }
   html[data-art^='chibi-'] #home .cale { translate: 0 -12%; }
   html[data-art^='chibi-'] #home .jasper { translate: 5% 80%; }
 }
+
+/* Blend the silhouettes in their own layer so the sky doesn't show
+   through the figures halfway into the dissolve. */
+.duo, .look-pose { isolation: isolate; }
+:is(.duo, .look-pose, .cast a, .desk-art, .panorama) > .outgoing-art {
+  mix-blend-mode: plus-lighter;
+}
+#wardrobe .palette { position: relative; }
 
 /* The quick frame and the final artwork share size, crop and baseline. */
 :is(.look-proof, .look-detail, canvas.outgoing-art) {

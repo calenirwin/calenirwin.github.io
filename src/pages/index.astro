@@ -12,7 +12,10 @@ const posts = await publishedPosts();
 ---
 <Base description={page.data.description || undefined}>
   <section id="home" aria-label="Calen and Jasper">
-    <div class="horizon" aria-hidden="true"><div class="scenery"></div><canvas id="air"></canvas></div>
+    <div class="horizon" aria-hidden="true">
+      <div class="panorama"><div class="scenery"></div></div>
+      <canvas id="air"></canvas>
+    </div>
     <div class="stage">
       <div class="ground"></div>
       <button disabled class="duo" aria-label="Pet Jasper" id="pet">

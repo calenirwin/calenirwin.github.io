@@ -10,6 +10,7 @@ const options = { style: art, theme: themes, font: fonts };
 const defaults = { style: art[0].id, theme: catalog.defaultTheme, font: fonts[0].id };
 const find = (axis, id) => options[axis].find((item) => item.id === id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+export const lookTiming = { duration: 520, easing: 'cubic-bezier(.33,.06,.3,1)' };
 
 // Don't queue entrances if the visitor is stepping through choices rapidly.
 function reveal(el, offset, duration) {
@@ -268,9 +269,21 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
   function updatePreviews() {
     const style = find('style', choice.style);
     const theme = find('theme', choice.theme);
+    const blend = looks.open && !reduced.matches;
     for (const { group, item, vista, sample } of tiles) {
       // Each set of thumbnails previews the other selection.
       if (group === 'style' ? shownTheme === theme.id : shownStyle === style.id) continue;
+      // Crossfade complete tiles. Animating sprite coordinates would scroll
+      // through all the unrelated portraits between the two choices.
+      if (blend && (!phone.matches || group === activeTab)) {
+        const tile = vista.parentElement;
+        tile.parentElement.querySelector('.old-tile')?.remove();
+        const old = tile.cloneNode(true);
+        old.classList.add('old-tile');
+        tile.after(old);
+        const fade = old.animate({ opacity: [1, 0] }, { ...lookTiming, fill: 'both' });
+        fade.onfinish = fade.oncancel = () => old.remove();
+      }
       const { landscape, portrait } = group === 'style' ? previewTiles(item, theme) : previewTiles(style, item);
       position(vista, landscape);
       position(sample, portrait);
