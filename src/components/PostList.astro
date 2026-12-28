@@ -4,7 +4,7 @@ import { dateLabel, readingMinutes } from '../lib/content';
 interface Props { posts: CollectionEntry<'posts'>[]; }
 const { posts } = Astro.props;
 ---
-<section class="writing-desk" aria-label="Writing">
+<section class:list={['writing-desk', { 'is-empty': !posts.length }]} aria-label="Writing">
   <div class="desk-art" aria-hidden="true"><span class="still writing"></span></div>
   <div class="desk-entries">
     <h1 class="visually-hidden">Writing</h1>
@@ -17,7 +17,22 @@ const { posts } = Astro.props;
             <h2>{title}</h2>
             {!experiment && description && <p>{description}</p>}
           </div>
-          {experiment ? <span class="sketch" aria-hidden="true"></span> : cover && <img src={cover} alt="" loading="lazy"/>}
+          {experiment ? (
+            <svg class="sketch" aria-hidden="true" viewBox="0 0 144 94" fill="none"
+              stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              {experiment === 'signal' ? (
+                <>
+                  <path opacity=".5" stroke-dasharray="3 7" d="M4 47h136" />
+                  <path d="M4 50c14 0 14-25 26-25s13 42 25 42 11-20 19-20l6-36 8 71 7-35c9 0 9-22 20-22s11 25 25 25" />
+                </>
+              ) : (
+                <>
+                  <path d="M19 85 68 33m57 52L76 33M6 33h132M58 45h28M45 56h54M27 72h90" />
+                  <path opacity=".6" d="M13 66V9l45 21m73 36V9L86 30" />
+                </>
+              )}
+            </svg>
+          ) : cover && <img src={cover} alt="" loading="lazy"/>}
         </a>
       );
     })}

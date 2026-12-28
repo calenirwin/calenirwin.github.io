@@ -9,7 +9,6 @@ const { art, themes, fonts } = catalog;
 const options = { style: art, theme: themes, font: fonts };
 const defaults = { style: art[0].id, theme: catalog.defaultTheme, font: fonts[0].id };
 const find = (axis, id) => options[axis].find((item) => item.id === id);
-export const sceneryFor = id => find('style', id)?.scenery || id;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Don't queue entrances if the visitor is stepping through choices rapidly.
@@ -242,26 +241,18 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
   const hanger =
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9.5 6.2a2.5 2.5 0 1 1 4.2 1.9c-.9.8-1.7 1-1.7 2.2v1.2m0 0-9.3 5.4c-1 .6-.6 2.1.6 2.1h17.4c1.2 0 1.6-1.5.6-2.1L12 11.5Z"/></svg>';
 
-  // The original sheets end with the extra costumes. Chibi portraits
-  // share a smaller strip and reuse an existing landscape in both previews.
+  // Each theme is one row of the portrait sheet. Only the Original
+  // landscape varies by art style, with Chibi sharing three scenery cells.
   const originals = art.filter(item => !item.scenery);
-  const chibis = art.filter(item => item.scenery);
-  const landscapeIndex = item => originals.findIndex(a => a.id === (item.scenery || item.id));
   const tiles = new Map();
-  const outfitCount = (style) => style.outfits?.length ?? 1;
-  const artwork = (item, group) => {
-    const theme = themes.indexOf(item);
-    return group === 'theme' && theme > 0 ? originals.length + theme - 1 : Math.max(0, landscapeIndex(item));
-  };
-  function previewTiles() {
-    const style = find('style', choice.style);
-    const theme = find('theme', choice.theme);
-    const scenery = theme === themes[0] ? landscapeIndex(style) : artwork(theme, 'theme');
-    const tile = (sheet, index, columns = 4, rows = 4) => ({ sheet: 'styles/' + sheet, index, columns, rows });
+  function previewTiles(style = find('style', choice.style), theme = find('theme', choice.theme)) {
+    const row = themes.indexOf(theme);
+    const scenery = row === 0 ? originals.findIndex(a => a.id === (style.scenery || style.id))
+      : originals.length + row - 1;
     return {
-      landscape: tile('scenery', scenery),
-      portrait: chibis.includes(style) ? tile('chibi', chibis.indexOf(style), 3, 1)
-        : tile('portraits', style === art[0] ? artwork(theme, 'theme') : landscapeIndex(style)),
+      landscape: { sheet: 'styles/scenery', index: scenery, columns: 4, rows: 4 },
+      portrait: { sheet: 'styles/wardrobe', index: row * art.length + art.indexOf(style),
+        columns: art.length, rows: themes.length },
     };
   }
   function makeTile(button, group, item) {
@@ -282,45 +273,32 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
       '</span>' +
       tick +
       '</span>';
-    if (chibis.includes(item)) {
-      const sample = button.querySelector('.sample');
-      sample.classList.add('chibi');
-      sample.style.setProperty('--preview-x', chibis.indexOf(item) * 50 + '%');
-    }
     tiles.set(button, { group, item, layers: Array.from(button.querySelectorAll('.layer')) });
   }
-  function frame(layer, index, showFigure = true) {
-    layer.style.setProperty('--cell-x', (index % 4) * 100 / 3 + '%');
-    layer.style.setProperty('--cell-y', Math.floor(index / 4) * 100 / 3 + '%');
-    layer.querySelector('.sample').hidden = !showFigure;
+  function position(element, { index, columns, rows }) {
+    const x = (index % columns) * 100 / (columns - 1);
+    const y = Math.floor(index / columns) * 100 / (rows - 1);
+    element.style.backgroundPosition = x + '% ' + y + '%';
   }
-
-  let shownStyle = '',
-    shownTheme = '';
+  function frame(layer, style, theme) {
+    const { landscape, portrait } = previewTiles(style, theme);
+    position(layer.querySelector('.vista'), landscape);
+    position(layer.querySelector('.sample'), portrait);
+  }
+  let shownStyle = '', shownTheme = '';
   function updateWardrobe() {
     if (shownStyle === choice.style && shownTheme === choice.theme) return;
     const style = find('style', choice.style);
-    const full = outfitCount(style) > 1;
-    $('#theme-pane').classList.toggle('has-outfits', full);
-    if (shownStyle !== choice.style) $('#coverage').innerHTML = full ? hanger + 'Outfit and scenery' : 'Scenery only';
-    $('#coverage').title = full
-      ? 'The theme preview shows the outfit you’ll wear with Jasper.'
-      : 'This art style uses one outfit across every setting.';
+    const theme = find('theme', choice.theme);
     for (const [button, { group, item, layers }] of tiles) {
       if (group === 'theme') {
-        const index = item === themes[0] ? landscapeIndex(style) : artwork(item, 'theme');
-        frame(layers[0], index, full);
-        button.setAttribute(
-          'aria-label',
-          item.name + (full ? ', ' + style.name + ' outfit and scenery' : ', scenery only'),
-        );
-        button.title = item.name + (full ? ' outfit and scenery' : ' scenery');
+        frame(layers[0], style, item);
+        button.setAttribute('aria-label', item.name + ', ' + style.name + ' outfit and scenery');
       } else if (layers.length === 3) {
-        const centre = find('theme', choice.theme);
-        const others = themes.filter((t) => t !== centre);
-        [others[0], others.at(-1), centre].forEach((t, i) => frame(layers[i], artwork(t, 'theme')));
+        const others = themes.filter(t => t !== theme);
+        [others[0], others.at(-1), theme].forEach((t, i) => frame(layers[i], item, t));
       } else {
-        if (!shownStyle) frame(layers[0], artwork(item, 'style'));
+        frame(layers[0], item, theme);
       }
     }
     shownStyle = choice.style;
@@ -345,6 +323,8 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
   }
 
   function makeOptions() {
+    looks.style.setProperty('--sheet-size', art.length * 100 + '% ' + themes.length * 100 + '%');
+    $('#coverage').innerHTML = hanger + 'Outfit and scenery';
     for (const [group, list] of Object.entries(options)) {
       const container = $('#' + group + '-pane .looks-grid');
       for (const opt of list) {
@@ -360,23 +340,11 @@ export function initAppearance(applyLook, warmLook, beforeOpen) {
           label.className = 'option-label';
           label.textContent = opt.name;
           b.append(label);
-          if (group === 'style' && outfitCount(opt) > 1) {
-            const count = outfitCount(opt);
-            label.insertAdjacentHTML(
-              'beforeend',
-              '<span class="outfit-count">' + hanger + count + ' outfits</span>',
-            );
-            b.title = opt.name + ' has ' + count + ' outfits. Choose a theme to try them.';
-          }
         }
         prepare(b, group, opt.id);
         b.onclick = () => {
           choice[group] = opt.id;
           sync({ axis: group });
-          if (group === 'style' && outfitCount(opt) > 1 && phone.matches) {
-            pickGroup('theme');
-            $('#theme-pane [aria-pressed=true]').focus({ preventScroll: true });
-          }
         };
         container.append(b);
       }

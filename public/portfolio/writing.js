@@ -1,4 +1,13 @@
 // The two notes use constructed data. No site requests or train telemetry.
+function figureColours() {
+  const styles = getComputedStyle(document.documentElement);
+  const colour = name => styles.getPropertyValue('--' + name).trim();
+  return {
+    ground: colour('sky'), tint: colour('tint'), muted: colour('muted'),
+    ink: colour('ink'), deep: colour('deep'),
+  };
+}
+
 function rail(el) {
   const elCanvas = el.querySelector('canvas'),
     ctx = elCanvas.getContext('2d');
@@ -63,16 +72,20 @@ function rail(el) {
     elCanvas.width = w * r;
     elCanvas.height = h * r;
     ctx.setTransform(r, 0, 0, r, 0, 0);
+    const { ground, tint, muted, ink, deep } = figureColours();
     const f = (mm * w) / 12,
-      H = h * 0.4,
-      deep = getComputedStyle(document.documentElement).getPropertyValue('--deep').trim();
+      H = h * 0.4;
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, 0, w, h);
     const sky = ctx.createRadialGradient(w * 0.5, H, 0, w * 0.5, H, w * 0.62);
-    sky.addColorStop(0, '#1b405c');
-    sky.addColorStop(1, '#06101f');
+    sky.addColorStop(0, tint);
+    sky.addColorStop(1, ground);
+    ctx.globalAlpha = 0.23;
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
     layers.forEach((layer, k) => {
-      ctx.fillStyle = ['#4f94bc74', '#93d7fb99', '#daefffdd'][k];
+      ctx.globalAlpha = [0.32, 0.6, 0.86][k];
+      ctx.fillStyle = [tint, muted, ink][k];
       ctx.beginPath();
       for (const [x, y, z] of layer) {
         const X = w * 0.5 + (f * x) / z,
@@ -86,6 +99,7 @@ function rail(el) {
     const sz = f / d,
       cx = w * 0.5,
       cy = H + sz * 0.42;
+    ctx.globalAlpha = 1;
     ctx.fillStyle = deep;
     ctx.fillRect(cx - sz / 2, cy - sz / 2, sz, sz);
     ctx.strokeStyle = deep;
@@ -143,9 +157,11 @@ function anomalies(el) {
     const x = (i) => (i * (w - 42)) / (N - 1) + 21,
       y = (v) => h * 0.535 - v * h * 0.285,
       b = (i) => (follow ? base(i) : 0);
-    ctx.fillStyle = '#08172b';
+    const { ground, tint, ink, deep } = figureColours();
+    ctx.fillStyle = ground;
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = '#76a8cc23';
+    ctx.strokeStyle = tint;
+    ctx.globalAlpha = 0.13;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 0; i < N; i += 10) {
@@ -157,24 +173,23 @@ function anomalies(el) {
       ctx.lineTo(w - 2, y(i));
     }
     ctx.stroke();
-    const deep = getComputedStyle(document.documentElement).getPropertyValue('--deep').trim();
     ctx.beginPath();
     for (let i = 0; i < N; i++) ctx.lineTo(x(i), y(b(i) + d));
     for (let i = N - 1; i >= 0; i--) ctx.lineTo(x(i), y(b(i) - d));
     ctx.closePath();
-    ctx.fillStyle = '#7ed9fa21';
+    ctx.fillStyle = tint;
     ctx.fill();
-    ctx.strokeStyle = '#9edcff77';
+    ctx.globalAlpha = 0.5;
     ctx.stroke();
     ctx.beginPath();
     for (let i = 0; i < N; i++) ctx.lineTo(x(i), y(b(i)));
     ctx.setLineDash([3, 4]);
-    ctx.strokeStyle = '#87cdfa';
+    ctx.globalAlpha = 1;
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.beginPath();
     series.forEach((v, i) => ctx.lineTo(x(i), y(v)));
-    ctx.strokeStyle = '#d7edff';
+    ctx.strokeStyle = ink;
     ctx.lineWidth = 1.4;
     ctx.stroke();
     const flagged = [];

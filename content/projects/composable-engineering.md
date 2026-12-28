@@ -1,7 +1,7 @@
 ---
 title: "Composable Engineering"
 published: true
-description: "Focused personal context for any agent"
+description: "Your personal context for any agent"
 order: 2
 status: "Live"
 github: ""

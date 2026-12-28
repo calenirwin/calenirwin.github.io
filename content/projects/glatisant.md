@@ -1,7 +1,7 @@
 ---
 title: "Glatisant"
 published: true
-description: "Glatisant actualizes ideas and builds great businesses around them."
+description: "Actualizing ideas into great businesses"
 order: 1
 status: "Live"
 demo: "https://glatisant.ventures/"

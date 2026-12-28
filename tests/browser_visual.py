@@ -28,9 +28,11 @@ PROJECTS = {
 
 def check_icon_links(container):
     links = container.locator(".outlets a")
-    assert links.count() == 5
+    assert links.evaluate_all("links => links.map(a => a.ariaLabel)") == [
+        "Email Calen", "Book a meeting on Cal.com", "View résumé (PDF)", "LinkedIn", "GitHub"
+    ]
     assert links.evaluate_all("""links => links.every(a =>
-        a.ariaLabel && !a.innerText.trim() && a.querySelector('svg') &&
+        !a.innerText.trim() && a.querySelector('img[alt=""]')?.naturalWidth > 0 &&
         a.offsetWidth >= 44 && a.offsetHeight >= 44
     )""")
     return links.evaluate_all("links => links.map(a => [a.ariaLabel, a.href])")
@@ -57,8 +59,8 @@ def check_footer(page):
         const left = transform.e + box.x * transform.a;
         const right = left + box.width * transform.a;
         const tower = document.querySelector('.tower').getBoundingClientRect();
-        const resume = document.querySelector('.colophon .outlets a:last-child path').getBoundingClientRect();
-        return [left - tower.left, right - resume.right];
+        const github = document.querySelector('.colophon .outlets a:last-child img').getBoundingClientRect();
+        return [left - tower.left, right - github.right];
     }""")
     assert max(map(abs, alignment)) < 3, alignment
     return check_icon_links(page.locator(".colophon"))
@@ -73,6 +75,8 @@ def check_projects(page, width):
     assert not carousel.locator("button").count()
     assert carousel.locator(".project-preview img").evaluate_all("images => images.every(i => i.naturalWidth > 0)")
     assert carousel.locator(".project-tile:visible").count() == 3
+    assert carousel.locator(".catalogue-products span").inner_text() == "Capture a thought"
+    assert carousel.locator(".catalogue-dock img").count() == 13
 
     def check_front(slug):
         name, url = PROJECTS[slug]
@@ -80,8 +84,11 @@ def check_projects(page, width):
         front.wait_for()
         assert front.get_attribute("href") == url and front.get_attribute("target") == "_blank"
         assert "noopener" in front.get_attribute("rel")
-        assert carousel.locator(".front + figcaption h2").inner_text() == name
-        assert carousel.locator(".front + figcaption p").inner_text().strip()
+        heading = carousel.locator(".front + figcaption h2.visually-hidden")
+        assert heading.inner_text() == name and heading.bounding_box()["height"] <= 1
+        caption = carousel.locator(".front + figcaption p")
+        assert caption.inner_text().strip()
+        assert caption.evaluate("p => p.offsetHeight <= parseFloat(getComputedStyle(p).lineHeight) + 1")
         assert carousel.locator("figcaption:visible").count() == 1
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         return front
@@ -115,6 +122,17 @@ def check_projects(page, width):
     assert len(page.context.pages) == 1
 
 
+def check_reading_scene(page, landscape=None):
+    scene = page.locator("#inside").evaluate("""el => {
+        const layer = getComputedStyle(el, '::before');
+        return [layer.backgroundImage, layer.maskImage, layer.pointerEvents];
+    }""")
+    image, mask, events = scene
+    assert image != "none" and mask != "none" and events == "none", scene
+    if landscape is not None:
+        assert image == landscape, (image, landscape)
+
+
 def check_art(locator, file, position=None):
     locator.wait_for(state="visible")
     result = locator.evaluate(
@@ -129,7 +147,10 @@ def check_art(locator, file, position=None):
     )
     path, placement, width, height = result
     assert path == f"/portfolio/art/{file}.webp", result
-    assert width == height and width > 0, result
+    if file.startswith("styles/"):
+        assert min(width, height) >= 280 and 0.55 < width / height < 1.25, result
+    else:
+        assert width == height and width > 0, result
     if position:
         # Chromium may resolve zero offsets to pixels even on a percentage grid.
         offsets = ["0%" if offset == "0px" else offset for offset in placement.split()]
@@ -183,7 +204,7 @@ def check_appearance(page, width):
     assert panel.locator('.theme .option-label').all_text_contents() == [
         "Original", "Gielinor", "Skyrim", "Leonida", "Camelot", "Christmas"
     ]
-    assert "6 outfits" in panel.locator(".feature").inner_text()
+    assert panel.locator(".themes .sample:not([hidden])").count() == 6
     assert panel.locator('.theme[aria-pressed=true]').get_attribute('data-value') == 'christmas'
     assert panel.locator("#done").count() == 0
     assert panel.evaluate("(el) => parseFloat(getComputedStyle(el).borderBottomRightRadius) > 0")
@@ -194,18 +215,18 @@ def check_appearance(page, width):
         style = "chibi-" + variant
         panel.locator(f'[data-value="{style}"]').click()
         page.locator(f'html[data-art="{style}"] #pet .pair').wait_for()
-        check_art(page.locator("#pet .pair"), f"styles/{style}/home")
+        check_art(page.locator("#pet .pair"), f"styles/{style}/christmas")
         assert panel.locator(f'[data-value="{style}"] .sample').evaluate(
-            "el => getComputedStyle(el).backgroundImage.includes('/styles/chibi.webp')"
+            "el => getComputedStyle(el).backgroundImage.includes('/styles/wardrobe.webp')"
         )
         assert page.locator(".cast .writing").evaluate(
-            "(el, style) => getComputedStyle(el).backgroundImage.includes('/' + style + '/nav.webp')", style
+            "(el, style) => getComputedStyle(el).backgroundImage.includes('/' + style + '/christmas-scenes.webp')", style
         )
     assert page.evaluate("localStorage.getItem('ci:skin')") is None
     panel.locator('[data-value="duelist"]').click()
     if width < 900:
         panel.locator('[data-part="theme"]').click()
-    assert panel.locator("#coverage").inner_text() == "Scenery only"
+    assert panel.locator("#coverage").inner_text() == "Outfit and scenery"
     panel.locator('[data-value="coast"]').click()
     if width < 900:
         panel.locator('[data-part="font"]').click()
@@ -268,6 +289,8 @@ with sync_playwright() as p:
             page.wait_for_timeout(300)
             if route in titles:
                 assert page.title() == titles[route]
+            if route in ("about/", "blog/"):
+                check_reading_scene(page)
             assert not page.locator('a[href*="/library/"], a[href="#library"]').count()
             if route == "":
                 home_links = check_footer(page)
@@ -333,13 +356,18 @@ with sync_playwright() as p:
                     sheet = scene if oxford else theme + ("1" if scene == "writing" else "0")
                     origin = "0% 100%" if not oxford and scene == "work" else "0% 0%"
                     check_art(page.locator(f".cast .{scene}"), "nav/" + sheet, origin)
+                landscape = page.locator("#home .scenery").evaluate("el => getComputedStyle(el).backgroundImage")
                 page.goto(BASE + "/#about")
                 scenes = page.locator(".bio-row .jasper-scene")
                 scenes.first.locator(".jasper-play").wait_for()
+                check_reading_scene(page, landscape)
                 assert scenes.count() == page.locator(".bio-row").count()
                 assert scenes.locator(".jasper-play:disabled:visible").count() == scenes.count()
                 assert not scenes.evaluate_all("els => els.some(el => el.getAnimations({subtree:true}).length)")
                 scenes.first.screenshot(path=str(OUT / f"jasper-{theme}.png"))
+                page.goto(BASE + "/#writing")
+                check_art(page.locator(".desk-art .writing"), "writing" if oxford else theme + "1")
+                check_reading_scene(page, landscape)
                 page.goto(BASE + "/#home")
                 page.locator("#pet").wait_for()
         # Home enhances three real links and keeps the name still with reduced motion.
@@ -383,13 +411,14 @@ with sync_playwright() as p:
         # The lettering sits in front of the top of the artwork, even when it lifts.
         assert 0 <= tag["y"] < box["y"]
         overlap = (tag["y"] + tag["height"] - box["y"]) / box["height"]
-        assert 0.32 <= overlap <= 0.6, (w, tag, box)
+        assert 0.16 <= overlap <= 0.35, (w, tag, box)
         assert tag["x"] < box["x"] + box["width"] < tag["x"] + tag["width"]
         assert active.locator("svg.navlabel").evaluate("el => Number(getComputedStyle(el).zIndex) > 0")
         # A legacy CV link opens the full printable document.
         page.goto(BASE + "/#cv")
         page.wait_for_url("**/cv/")
         page.locator("#inside .about-cv").wait_for()
+        check_reading_scene(page)
         assert page.locator("#inside .about-cv h2", has_text="Experience").count() == 1
         assert page.locator("#inside .about-cv #research-and-patents").is_visible()
         assert page.locator(".about-cv .cvlinks a[href='/files/calen-irwin-cv.pdf']").is_visible()
@@ -398,6 +427,7 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT / f"resume-{w}.png"), full_page=True)
         if w == 1440:
             page.emulate_media(media="print")
+            assert page.locator("#inside").evaluate("el => getComputedStyle(el, '::before').backgroundImage") == "none"
             assert page.locator(".about-cv .print-name").is_visible()
             assert page.locator(".about-cv #experience").is_visible()
             assert not page.locator(".bio-opening").is_visible()
@@ -424,6 +454,7 @@ with sync_playwright() as p:
         assert page.get_by_role("heading", name=name, exact=True).is_visible()
     page.goto(BASE + "/")
     assert page.locator(".big-footer-name").is_visible()
+    home_links = check_icon_links(page.locator(".colophon"))
     check_art(page.locator("#pet .pair"), "christmas")
     assert page.get_by_role("link", name="About").get_attribute("href") == "/about/"
     page.get_by_role("link", name="About").click()
@@ -431,6 +462,7 @@ with sync_playwright() as p:
     assert "Last Month in AI" in page.locator("#bio").inner_text()
     assert page.locator(".jasper-poster:visible").count() == page.locator(".bio-row").count() > 0
     assert not page.locator(".jasper-play:visible").count()
+    assert check_icon_links(page.locator(".bio-opening")) == home_links
     assert page.get_by_role("link", name="View résumé (PDF)").is_visible()
     assert not page.get_by_role("link", name="Books & music").count()
     page.goto(BASE + "/cv/")

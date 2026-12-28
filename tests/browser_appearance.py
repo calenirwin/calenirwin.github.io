@@ -50,7 +50,14 @@ try:
                 )
 
             opener = page.get_by_role("button", name="Appearance", exact=True)
-            assert opener.locator("img.palette").evaluate("img => img.complete && img.naturalWidth >= 88")
+            assert opener.locator(".palette").evaluate("""async el => {
+                const css = getComputedStyle(el);
+                const img = new Image();
+                img.src = css.backgroundImage.split('"')[1];
+                await img.decode();
+                return img.naturalWidth === 6 * img.naturalHeight &&
+                    img.naturalHeight >= 88 && css.backgroundPositionX === '0%';
+            }""")
             opener.click()
             panel = page.get_by_role("dialog", name="Appearance")
             page.wait_for_load_state("networkidle")
@@ -69,7 +76,7 @@ try:
             panel.locator('[data-value="chibi-pixel"]').click()
             proof = panel.locator('.look-pair .look-proof[data-file="styles/chibi-pixel/home"]')
             proof.wait_for()
-            assert proof.evaluate("el => el.width === 224 && el.height === 224")
+            assert proof.evaluate("el => el.width === 160 && el.height === 160")
             assert panel.locator(".look-land .look-proof").evaluate("el => el.width === 430 && el.height === 160")
             assert page.locator("html").get_attribute("data-art") == "sculpt"
             page.wait_for_timeout(240)

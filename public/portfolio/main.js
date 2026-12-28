@@ -1,4 +1,4 @@
-import { initAppearance, sceneryFor } from './looks.js';
+import { initAppearance } from './looks.js';
 // Start independent imports together.
 function loadPages(page) {
   const feature = page === 'about' ? import('./jasper.js') :
@@ -47,7 +47,7 @@ shadeHeader();
 const illustrated = () => root.dataset.art !== 'sculpt';
 const pages = Object.fromEntries(nav.map(link => [link.dataset.route, link.dataset.title]));
 pages.home = document.title;
-const { url: pic, first, arrival } = window.portfolioArt;
+const { url: pic, first, assets: artwork, setArt, arrival } = window.portfolioArt;
 function matchBrowserColour() {
   $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--paper').trim();
 }
@@ -62,7 +62,7 @@ function ready(key, priority = 'auto') {
     image.src = url;
     const entry = { image };
     entry.promise = image.decode().then(() => {
-      if (['styles/portraits', 'styles/chibi', 'styles/scenery'].includes(key)) sheets.set(key, image);
+      if (['styles/wardrobe', 'styles/scenery'].includes(key)) sheets.set(key, image);
       entry.image = null;
     }).catch(() => { cache.delete(url); });
     cache.set(url, entry);
@@ -91,17 +91,6 @@ for (const name of ['pointerover', 'focusin', 'pointerdown']) {
   }, { passive: true });
 }
 
-// Use the same files for first paint and for a new appearance. This also
-// covers a fast portrait arriving before the background or navigation.
-function lookArt(style, theme) {
-  const original = style === 'sculpt';
-  const base = 'styles/' + style + '/';
-  const landscape = theme === 'dusk' ? (original ? 'dusk' : 'styles/' + sceneryFor(style) + '/land') : theme + 'land';
-  const icons = original
-    ? (theme === 'dusk' ? ['atlas', 'work', 'writing'] : [theme + '0', theme + '1']).map(k => 'nav/' + k)
-    : [base + 'nav'];
-  return { landscape, icons };
-}
 function waitForArt(page, sub) {
   const key = first(page, sub);
   const host = page === 'home' ? stage : page === 'projects' ? $('.front .project-preview, .project-preview') :
@@ -110,7 +99,7 @@ function waitForArt(page, sub) {
   const end = arrival.start(host);
   const assets = [ready(key, 'high')];
   if (root.dataset.signing) {
-    const { landscape, icons } = lookArt(root.dataset.art, skin());
+    const { land: landscape, icons } = artwork();
     assets.push(...icons.map(file => ready(file)));
     if (page === 'home') {
       assets.push(ready(landscape, 'high'));
@@ -125,16 +114,14 @@ const christmasPreview = () => matchMedia('(max-width: 900px) and (orientation: 
   ? 'light/christmasland' : 'christmas-portrait';
 function preparePicker() {
   if (skin() === 'christmas') ready(christmasPreview());
-  ready('styles/portraits');
+  ready('styles/wardrobe');
   ready('styles/scenery');
-  ready('styles/chibi');
 }
 for (const event of ['pointerenter', 'pointerdown', 'focus']) {
   $('#wardrobe').addEventListener(event, preparePicker, { once: true });
 }
 const chibi = () => root.dataset.art.startsWith('chibi-');
-const petSheet = () => chibi() ? 'styles/' + root.dataset.art + '/pet'
-  : skin() === 'dusk' ? 'boop' : skin() + 'pet';
+const petSheet = () => artwork().pet;
 // Do not download the 454 KB pet sprite for visitors who never use it.
 for (const event of ['pointerenter', 'focus']) pet?.addEventListener(event, () => {
   if (!quiet() && (!illustrated() || chibi())) ready(petSheet());
@@ -322,8 +309,7 @@ async function preview(a) {
   if (onHome()) {
     if (limited()) return;
     // Keep the last pose on screen until its replacement has decoded.
-    const file = illustrated() ? 'styles/' + root.dataset.art + '/' + key
-      : skin() === 'dusk' ? key : skin() + (key === 'writing' ? '1' : '0');
+    const file = artwork()[key];
     if (!quiet()) await ready(file, 'low');
     if (a !== hover || !onHome() || modal.open) return;
     previewExit?.cancel();
@@ -454,13 +440,11 @@ function proof(tile) {
 }
 
 function lookFiles({ style, theme }) {
-  const options = { art: style, skin: theme };
-  const { landscape, icons } = lookArt(style, theme);
-  const portrait = first('home', '', options);
+  const { land: landscape, icons, home: portrait, writing } = artwork(style, theme);
   const files = [portrait, landscape, ...icons];
   if (modal.open && theme === 'christmas') files.push(christmasPreview());
   const desk = $('.desk-art .writing');
-  if (desk) files.push(first('writing', '', options));
+  if (desk) files.push(writing);
   return { portrait, landscape, files, desk };
 }
 
@@ -508,7 +492,7 @@ async function applyLook({ style, theme }, tiles) {
   const same = root.dataset.art === style && skin() === theme;
   const { portrait, landscape, files, desk } = lookFiles({ style, theme });
   const prior = { style: root.dataset.art, theme: skin() };
-  const previousLand = lookArt(prior.style, prior.theme).landscape;
+  const previousLand = artwork().land;
   const previousPair = first('home');
   const targets = [
     [$('.look-pair'), portrait, previousPair, tiles.portrait],
@@ -531,7 +515,7 @@ async function applyLook({ style, theme }, tiles) {
   stopPet();
   endPreview(true);
   const sceneChanged = prior.theme !== theme;
-  const poseChanged = prior.style !== style || (style === 'sculpt' && sceneChanged);
+  const poseChanged = prior.style !== style || sceneChanged;
   const changing = new Set();
   // Let an in-progress first frame finish its own fade. Sharpen it in place
   // without an extra entrance or a second dip in opacity.
@@ -555,12 +539,13 @@ async function applyLook({ style, theme }, tiles) {
   }
   if (poseChanged) {
     for (const a of nav) changing.add(a.firstElementChild);
+    if (desk) changing.add(desk);
   }
-  if (desk && (sceneChanged || prior.style.startsWith('chibi-') || style.startsWith('chibi-'))) changing.add(desk);
   const frames = quiet() ? [] : [...changing].filter(el => el.isConnected).map(el => [el, capture(el)]);
   for (const a of nav) freeze(a.firstElementChild);
   if (prior.style !== style) root.dataset.art = style;
   if (sceneChanged) root.dataset.skin = theme;
+  setArt();
   if (!sceneChanged && desk?.isConnected) animateFrame(desk, 'writing', true);
   for (const [el, frame] of frames) dissolve(el, frame);
   if (sceneChanged) {

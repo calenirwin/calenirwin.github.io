@@ -50,14 +50,14 @@
   #mast .cast .navlabel {
     position: absolute;
     z-index: 1;
-    bottom: 77%;
+    bottom: 89%;
     right: -14%;
     height: clamp(27px, 3.8svh, 34px);
     width: auto;
     color: var(--gold);
     pointer-events: none;
     transform-origin: right bottom;
-    transform: rotate(-11deg);
+    transform: rotate(-9deg);
     filter: drop-shadow(0 1px 1px var(--paper)) drop-shadow(0 0 2px var(--paper));
     opacity: var(--label, 0);
     translate: 0 calc(3px - var(--label, 0) * 3px);
