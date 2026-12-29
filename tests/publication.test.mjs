@@ -175,6 +175,11 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     }
   }
   assert.ok(!existsSync('dist/projects/hnefatafl') && !existsSync('dist/projects/pellinore'));
+  for (const old of ['gym-hnef', 'toffle']) {
+    assert.deepEqual(readdirSync('dist/' + old), ['index.html']);
+    assert.ok(read('dist/' + old + '/index.html').includes('0;url=https://games.composable.engineering/tafl/'));
+    assert.ok(read('dist/_redirects').includes('/' + old + '/ https://games.composable.engineering/tafl/ 302'));
+  }
   const blog = read('dist/blog/index.html');
   assert.ok(blog.includes('writing-desk'));
   // Only Cale's own writing is published; the two constructed notes are gone.
@@ -193,7 +198,11 @@ test('publishing, unpublishing, MDX, Markdown sanitization, and clean exported l
     assert.match(html, /<main id="main" tabindex="-1">/);
     assert.doesNotMatch(html, /Published fixture|MDX fixture|Research data scientist|The Unreasonable Effectiveness/);
     assert.match(html, /rel="alternate" type="application\/rss\+xml"/);
-    assert.match(html, /rel="canonical" href="https:\/\/calenirwin.com\//);
+    if (['dist/toffle/index.html', 'dist/gym-hnef/index.html'].includes(f)) {
+      assert.ok(html.includes('rel="canonical" href="https://games.composable.engineering/tafl/"'));
+    } else {
+      assert.match(html, /rel="canonical" href="https:\/\/calenirwin.com\//);
+    }
     for (const match of html.matchAll(/(?:href|src)="(\/[^"#?]*)[^"\s]*"/g)) {
       if (match[1].startsWith('//')) continue;
       const target = resolve('dist', '.' + decodeURI(match[1]));
